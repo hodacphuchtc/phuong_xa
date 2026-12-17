@@ -27,3 +27,4 @@ Chỉ được phụ thuộc module nền tảng (`core`) + giao tiếp qua even
 
 | Ngày | Quyết định | Lý do |
 | ---- | ---------- | ----- |
+- 18/12/2026: thêm đăng nhập thật (mat-khau.mjs, cột ten_dang_nhap/mat_khau_bam, `/api/dang-nhap` nhận ten_dang_nhap+mat_khau, khoá 5 lần/60s); test tests/dang-nhap.test.mjs.

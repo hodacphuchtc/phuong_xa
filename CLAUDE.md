@@ -47,7 +47,16 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - Chi tiết: `.claude/rules/` (workflow, security, module-boundaries, co-lap-bo-nao, tech-defaults,
   ngon-ngu-ui).
 
-## TRẠNG THÁI (cập nhật 17/12/2026 — đêm)
+## BÀN GIAO PHIÊN GẦN NHẤT (18/12/2026 — ghi đè mỗi phiên)
+
+1. **Vừa xong:** bản chạy thử local Gói A–F (commit `dcb73f8`) + đăng nhập thật tên/mật khẩu scrypt (`56cf153`), đã push `origin/master` (repo GitHub đang PUBLIC — cân nhắc chuyển Private).
+2. **Đang dở:** 1.3 · 2.2 · 3.2 · 5.1 · 0.1c · 0.1e (xem "dở — dừng ở" trong PLAN/PLAN.md). Không có file sửa dở.
+3. **Chặn:** NGƯỜI — CEO bấm thử + góp ý; chốt 4 điểm ADR-003. NGOÀI — token bot Telegram + Telegram ID lãnh đạo; văn bản/mẫu báo cáo/danh mục chỉ tiêu thật của Phường (đã xóa nhạy cảm).
+4. **Đã đo, đừng đo lại:** `npm test` 31/31, `npm run check` xanh, click-through trình duyệt thật xanh; đối chiếu bắt đủ 6/6 lỗi cài sẵn.
+5. **Cạm bẫy:** `npm run seed:lam-lai` xóa cả DB → mất 7 tài khoản thật; chạy lại `node scripts/tao-tai-khoan.mjs` (mật khẩu đổi, file ở `OUTPUT/huong-tra/tai-khoan-dang-nhap.txt`, không đọc/in). Lệnh heredoc `node -` có thể bị hook chặn nhầm → dùng Write/Edit. `/mo_session` toàn cục có thể còn tìm PLAN.md ở gốc (đã chuyển vào PLAN/).
+6. **Lệnh:** `npm run check && npm test` · `npm start` (http://127.0.0.1:3939; server đang chạy nền, tắt: `pkill -f "node app/server.mjs"`).
+
+## TRẠNG THÁI (cập nhật 18/12/2026)
 
 ### ĐÃ XONG
 
@@ -63,6 +72,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 ### ĐANG DỞ
 
 - Bản CHẠY THỬ LOCAL đã có (CEO ủy quyền 17/12/2026): chạy `npm run seed:lam-lai && npm start` → http://127.0.0.1:3939 (đăng nhập demo chọn tài khoản MẪU). Code ở `app/` + `modules/`, test `npm test` (29 test), kiểm `npm run check`. Dữ liệu trong `data/` (gitignore) là DỮ LIỆU GIẢ có lỗi cài sẵn.
+- Đăng nhập: có đăng nhập THẬT tên + mật khẩu (scrypt, khoá 60s sau 5 lần sai) + đăng nhập demo; tài khoản tạo bằng `scripts/tao-tai-khoan.mjs`; vẫn chỉ 127.0.0.1, chưa đổi mật khẩu/HTTPS.
 - Chưa làm / dở (xem PLAN/PLAN.md): 1.3 bot Telegram thật (thiếu token) · 2.2 đo độ chính xác trích xuất trên văn bản thật · 3.2 thử mẫu báo cáo thật · 5.1 kiểm thẩm quyền/thể thức + công cụ nạp/quét CHUNG (0.1e) · xuất .docx đúng mẫu Phường · xác thực thật (hiện là đăng nhập demo, chỉ 127.0.0.1) · AI ngoài (chưa gọi; trích xuất theo luật).
 
 ### BƯỚC TIẾP THEO (theo thứ tự)
@@ -89,6 +99,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 | 17/12/2026 | Dùng bộ khung chuẩn từ skill `khoi-tao-du-an` | Tái dùng hệ điều hành đã kiểm chứng: não 4 tầng, nghiệm thu bằng DEMO, decision log, sổ sẹo |
 | 17/12/2026 | CHUNG nạp thủ công + quét nguồn công khai của Nhà nước (qua hàng chờ duyệt); nội dung `mat` của đơn vị chỉ Chủ tịch xem; admin chỉ cấu hình, đọc nội dung phải "mở khóa khẩn cấp" có nhật ký + báo Chủ tịch — ADR-002 | CEO chốt 17/12/2026 |
 | 17/12/2026 | Phương án ứng dụng cho Chủ tịch phường: "Nhiệm vụ" là xương sống; số liệu do code tính, AI chỉ trích xuất/diễn đạt; có nguồn mọi nhận định; mật nhà nước bị chặn ở cổng nạp; lộ trình Gói A–F (A–C là lõi); thêm module `chi-tieu`, `cuoc-hop`, `phan-tich` | CEO duyệt phương án 17/12/2026 (nguồn: 2 tài liệu của Phường) |
+| 18/12/2026 | Đăng nhập thật bằng tên đăng nhập + mật khẩu băm scrypt; mật khẩu bản rõ chỉ ở OUTPUT (gitignore) | CEO muốn đăng nhập thật trên máy local |
 | 17/12/2026 | Thương hiệu "Trợ lý Điều hành", hướng A chàm–ngọc, không mascot; GPM dùng chung hồ sơ "gpm tool", ChatGPT = SataRobocs2 | CEO chốt 17/12/2026 |
 
 ## CẢNH BÁO / CẠM BẪY (đã trả giá, đừng lặp lại)
