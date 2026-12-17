@@ -2,16 +2,16 @@
 
 ## 1. Mục đích
 
-(1-3 câu: module này giải bài toán gì, cho ai. Cập nhật khi bắt đầu code.)
+Nền tảng: đơn vị, người dùng, vai trò, phiên, phân quyền, nhật ký, cổng độ mật, ẩn danh hóa, bộ trích xuất nhiệm vụ, đọc vault bị khóa gốc, sổ dịch vụ liên module.
 
 ## 2. Phạm vi (In / Out)
 
-- **In:** (cập nhật khi bắt đầu code.)
-- **Out:** (thứ CỐ TÌNH không thuộc module này — và nó thuộc về đâu.)
+- **In:** dv_/nd_/nk_/cfg_ (bảng); quyền; phiên ký HMAC; sổ dịch vụ; cổng độ mật; ẩn danh hóa; trích xuất theo luật; vault.
+- **Out:** Nghiệp vụ riêng của từng module; xác thực thật (chưa làm).
 
 ## 3. Cấu trúc bên trong
 
-(liệt kê thư mục con/file chính + 1 dòng vai trò mỗi cái. Cập nhật khi bắt đầu code.)
+`index.mjs` (route quản trị/đăng nhập demo) · `db.mjs` · `quyen.mjs` · `phien.mjs` · `dich-vu.mjs` · `cong-do-mat.mjs` · `an-danh.mjs` · `trich-xuat.mjs` · `vault.mjs` · `gio.mjs` · `cau-hinh.mjs`
 
 ## 4. Phụ thuộc
 
@@ -20,8 +20,8 @@ Chỉ được phụ thuộc module nền tảng (`core`) + giao tiếp qua even
 
 ## 5. Trạng thái & bước tiếp theo
 
-- **Trạng thái (17/12/2026):** vừa khởi tạo khung, chưa code.
-- **Tiếp theo:** (điền khi bắt đầu hạng mục đầu tiên của module trong PLAN.md.)
+- **Trạng thái (17/12/2026):** đã có bản chạy thử trên local, có test (`npm test`). Xem PLAN/PLAN.md để biết phần còn dở.
+- **Tiếp theo:** theo PLAN/PLAN.md (mục `(e) chặn`).
 
 ## 6. Quyết định quan trọng
 

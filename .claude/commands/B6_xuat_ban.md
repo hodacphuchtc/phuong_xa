@@ -8,7 +8,7 @@ DỪNG BẮT BUỘC, không gộp duyệt. Báo: `Mode: hỏi — cổng xuất 
 Xuất bản lên môi trường thật, cổng 2 lớp. Làm đúng thứ tự — bước nào FAIL là DỪNG
 và báo rõ lý do, không được đi tiếp:
 
-1. Chặn cửa: PLAN.md còn hạng mục dở chưa nghiệm thu trong phạm vi xuất bản →
+1. Chặn cửa: PLAN/PLAN.md còn hạng mục dở chưa nghiệm thu trong phạm vi xuất bản →
    DỪNG, gợi ý /B4_nghiem_thu trước.
 2. Quét an toàn lần cuối: `gitleaks detect` toàn repo + chạy TOÀN BỘ test — cả hai
    phải sạch/xanh, dán bằng chứng.

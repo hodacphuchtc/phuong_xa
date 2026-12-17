@@ -1,0 +1,20 @@
+{
+  "name": "lanh-dao-phuong-xa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Trợ lý Điều hành cho lãnh đạo phường/xã — chạy thử trên máy (Node ≥ 22.5, không phụ thuộc gói ngoài)",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node app/server.mjs",
+    "seed": "node app/seed-demo.mjs",
+    "seed:lam-lai": "node app/seed-demo.mjs --lam-lai",
+    "test": "node --test tests/",
+    "check:cau-truc": "node scripts/check-structure.mjs",
+    "check:co-lap": "node scripts/kiem-tra-co-lap-nao.mjs",
+    "check:ranh-gioi": "node scripts/kiem-ranh-gioi-module.mjs",
+    "check": "node scripts/check-structure.mjs && node scripts/kiem-tra-co-lap-nao.mjs && node scripts/kiem-ranh-gioi-module.mjs && node --test tests/"
+  }
+}

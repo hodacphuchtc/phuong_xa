@@ -1,0 +1,91 @@
+import { execFileSync } from "node:child_process";
+import { homNay, datNgayGiaLap } from "./gio.mjs";
+import { coThe, yeuCau, NHAN_VAI_TRO, VAI_TRO } from "./quyen.mjs";
+import * as nhatKy from "./nhat-ky.mjs";
+import { khoiTaoCore } from "./db.mjs";
+import { GOC_DU_AN } from "./cau-hinh.mjs";
+
+const loi = (msg, status = 400) => Object.assign(new Error(msg), { status });
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export function khoiTao({ db, route, demo = false, taoVault = false }) {
+  khoiTaoCore(db);
+  const ngayLuu = db.prepare("SELECT gia_tri FROM cfg_cai_dat WHERE khoa = 'ngay_gia_lap'").get();
+  if (ngayLuu?.gia_tri) datNgayGiaLap(ngayLuu.gia_tri);
+
+  const nguoiPublic = (u) => ({ id: u.id, ten: u.ten, vai_tro: u.vai_tro, nhan_vai_tro: NHAN_VAI_TRO[u.vai_tro], ma_don_vi: u.ma_don_vi, phong_id: u.phong_id });
+
+  // Đăng nhập demo CHỈ bật khi chạy local (demo=true, server chỉ lắng nghe 127.0.0.1). Bản thật: thay bằng xác thực thật (ADR-003).
+  route("GET", "/api/nguoi-dung-demo", () => {
+    if (!demo) throw loi("Đăng nhập demo đang tắt.", 404);
+    return db.prepare(`SELECT u.id, u.ten, u.vai_tro, d.ten AS don_vi FROM nd_nguoi_dung u JOIN dv_don_vi d ON d.ma = u.ma_don_vi WHERE u.hoat_dong = 1 ORDER BY d.ten, u.id`).all()
+      .map((u) => ({ ...u, nhan_vai_tro: NHAN_VAI_TRO[u.vai_tro] }));
+  }, { congKhai: true });
+  route("POST", "/api/dang-nhap", ({ body, taoPhien }) => {
+    if (!demo) throw loi("Đăng nhập demo đang tắt.", 404);
+    const u = db.prepare("SELECT * FROM nd_nguoi_dung WHERE id = ? AND hoat_dong = 1").get(+body.id);
+    if (!u) throw loi("Không tìm thấy người dùng.", 404);
+    nhatKy.ghi(db, { maDonVi: u.ma_don_vi, nguoiId: u.id, loai: "dang-nhap" });
+    return { _cookie: taoPhien(u.id), ...nguoiPublic(u) };
+  }, { congKhai: true });
+  route("POST", "/api/dang-xuat", () => ({ _cookie: "" }), { congKhai: true });
+  route("GET", "/api/toi", ({ nguoi }) => {
+    const d = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(nguoi.ma_don_vi);
+    const p = nguoi.phong_id ? db.prepare("SELECT ten FROM dv_phong WHERE id = ?").get(nguoi.phong_id) : null;
+    return { ...nguoiPublic(nguoi), don_vi: d?.ten, phong: p?.ten ?? null, hom_nay: homNay(),
+      quyen: Object.fromEntries(Object.entries(coThe).map(([k, f]) => [k, f(nguoi)])) };
+  });
+  route("GET", "/api/phong", ({ nguoi }) => db.prepare("SELECT id, ten FROM dv_phong WHERE ma_don_vi = ? ORDER BY id").all(nguoi.ma_don_vi));
+  route("GET", "/api/ngay-he-thong", () => ({ hom_nay: homNay() }));
+  route("POST", "/api/ngay-he-thong", ({ nguoi, body }) => {
+    yeuCau(demo && (coThe.xemToanDonVi(nguoi) || coThe.quanTri(nguoi)), "Chỉ dùng khi demo.");
+    datNgayGiaLap(body.ngay || null);
+    db.prepare("INSERT INTO cfg_cai_dat (khoa, gia_tri) VALUES ('ngay_gia_lap', ?) ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri").run(body.ngay || "");
+    return { hom_nay: homNay() };
+  });
+
+  // ---- Quản trị: chỉ CẤU HÌNH, không đọc nội dung (ADR-002) ----
+  route("GET", "/api/quan-tri/don-vi", ({ nguoi }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    return db.prepare(`SELECT d.ma, d.ten, d.tao_ngay, (SELECT COUNT(*) FROM nd_nguoi_dung u WHERE u.ma_don_vi = d.ma) AS so_nguoi,
+      (SELECT COUNT(*) FROM dv_phong p WHERE p.ma_don_vi = d.ma) AS so_phong FROM dv_don_vi d WHERE d.ma <> 'he-thong' ORDER BY d.ten`).all();
+  });
+  route("POST", "/api/quan-tri/don-vi", ({ nguoi, body }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    if (!SLUG.test(body.ma ?? "") || !body.ten?.trim()) throw loi("Mã đơn vị chỉ gồm a-z, 0-9, gạch ngang; cần tên đơn vị.");
+    if (body.ma === "chung" || body.ma === "he-thong") throw loi("Mã dành riêng.");
+    if (db.prepare("SELECT 1 FROM dv_don_vi WHERE ma = ?").get(body.ma)) throw loi("Mã đơn vị đã tồn tại.", 409);
+    db.prepare("INSERT INTO dv_don_vi (ma, ten, tao_ngay) VALUES (?,?,?)").run(body.ma, body.ten.trim(), homNay());
+    let vault = "bo-qua";
+    if (taoVault) { try { execFileSync("node", ["scripts/tao-don-vi.mjs", body.ma, body.ten.trim()], { cwd: GOC_DU_AN, stdio: "pipe" }); vault = "da-tao"; } catch (e) { vault = `loi: ${String(e.stderr ?? e.message).slice(0, 120)}`; } }
+    nhatKy.ghi(db, { maDonVi: body.ma, nguoiId: nguoi.id, loai: "don-vi.tao", doiTuong: body.ma });
+    return { ma: body.ma, vault };
+  });
+  route("GET", "/api/quan-tri/nguoi-dung", ({ nguoi, query }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    return db.prepare("SELECT id, ma_don_vi, ten, vai_tro, phong_id, hoat_dong, uy_quyen_den FROM nd_nguoi_dung WHERE ma_don_vi = ? ORDER BY id").all(query.ma_don_vi ?? "");
+  });
+  route("POST", "/api/quan-tri/nguoi-dung", ({ nguoi, body }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    if (!VAI_TRO.includes(body.vai_tro) || body.vai_tro === "quan_tri") throw loi("Vai trò không hợp lệ.");
+    if (!db.prepare("SELECT 1 FROM dv_don_vi WHERE ma = ?").get(body.ma_don_vi)) throw loi("Đơn vị không tồn tại.", 404);
+    if (body.phong_id && !db.prepare("SELECT 1 FROM dv_phong WHERE id = ? AND ma_don_vi = ?").get(+body.phong_id, body.ma_don_vi)) throw loi("Phòng không thuộc đơn vị.");
+    if (body.vai_tro === "truong_phong" && !body.phong_id) throw loi("Trưởng phòng phải gắn với một phòng.");
+    const r = db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, telegram_id, uy_quyen_den) VALUES (?,?,?,?,?,?)")
+      .run(body.ma_don_vi, body.ten, body.vai_tro, body.phong_id ?? null, body.telegram_id ?? null, body.uy_quyen_den ?? null);
+    nhatKy.ghi(db, { maDonVi: body.ma_don_vi, nguoiId: nguoi.id, loai: "nguoi-dung.tao", doiTuong: r.lastInsertRowid });
+    return { id: Number(r.lastInsertRowid) };
+  });
+  route("POST", "/api/quan-tri/phong", ({ nguoi, body }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    if (!db.prepare("SELECT 1 FROM dv_don_vi WHERE ma = ?").get(body.ma_don_vi) || !body.ten?.trim()) throw loi("Thiếu đơn vị/tên phòng.");
+    const r = db.prepare("INSERT INTO dv_phong (ma_don_vi, ten, ten_ngan) VALUES (?,?,?)").run(body.ma_don_vi, body.ten.trim(), JSON.stringify(body.ten_ngan ?? []));
+    return { id: Number(r.lastInsertRowid) };
+  });
+  route("GET", "/api/quan-tri/nhat-ky", ({ nguoi, query }) => { yeuCau(coThe.quanTri(nguoi)); return nhatKy.gan(db, query.ma_don_vi ?? null); });
+  route("POST", "/api/quan-tri/kiem-co-lap", ({ nguoi }) => {
+    yeuCau(coThe.quanTri(nguoi));
+    try { return { ok: true, ket_qua: execFileSync("node", ["scripts/kiem-tra-co-lap-nao.mjs"], { cwd: GOC_DU_AN, stdio: "pipe" }).toString().trim() }; }
+    catch (e) { return { ok: false, ket_qua: String(e.stderr || e.stdout || e.message).trim().slice(0, 2000) }; }
+  });
+}

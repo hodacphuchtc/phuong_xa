@@ -13,9 +13,9 @@
 ## DỰ ÁN
 
 Hệ thống hỗ trợ lãnh đạo phường/xã điều hành.
-Nguồn yêu cầu: `docs/brd/`. Lộ trình thi công: `PLAN.md` gốc dự án (checkbox, khuôn 4 dòng).
+Nguồn yêu cầu: `docs/brd/`. Lộ trình thi công: `PLAN/PLAN.md` (thư mục `PLAN/`) (checkbox, khuôn 4 dòng).
 Mỗi phường/xã có 1 bộ não Obsidian riêng (`BO_NAO/<mã-đơn-vị>/`, kèm vault CHUNG cho văn bản Nhà nước); có giao diện Quản trị (admin) và giao diện Lãnh đạo; mỗi lãnh đạo có 1 bot Telegram riêng. Dữ liệu vào/ra: `INPUT/`, `OUTPUT/` (liên kết `~/TRUYEN_DATA/LANH_DAO_PHUONG_XA/` để chuyển giữa Mac Air ↔ Mac mini).
-Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack: (chưa chốt — điền khi bắt đầu code).
+Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: Node ≥ 22.5 không gói ngoài + SQLite có sẵn (ADR-003, `.claude/rules/tech-defaults.md`).
 
 ## QUYỀN TỰ CHỦ (đã được cấp)
 
@@ -36,7 +36,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack: (chưa chốt — �
   ma trận R-cao/C-cao ở `.claude/rules/workflow.md`.
 - Hằng số/ngưỡng nghiệp vụ: đọc từ `config/`, không hardcode.
 - Sau build: chạy test/build thật, không xác nhận suông.
-- Thi công theo PLAN.md kiểu GÓI: xong MỘT hạng mục → tick checkbox (CHỈ khi đã kiểm
+- Thi công theo PLAN/PLAN.md kiểu GÓI: xong MỘT hạng mục → tick checkbox (CHỈ khi đã kiểm
   chứng) → báo cáo 3 dòng (đã làm / kiểm chứng / tiếp theo) → đi tiếp, KHÔNG dừng chờ;
   báo cáo tổng hợp cuối gói; chỉ dừng ở điểm DỪNG BẮT BUỘC.
 - Quy trình 6 bước theo handle: `/B1_y_tuong` → `/B2_lo_trinh` → `/B3_thi_cong` →
@@ -47,33 +47,37 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack: (chưa chốt — �
 - Chi tiết: `.claude/rules/` (workflow, security, module-boundaries, co-lap-bo-nao, tech-defaults,
   ngon-ngu-ui).
 
-## TRẠNG THÁI (cập nhật 17/12/2026)
+## TRẠNG THÁI (cập nhật 17/12/2026 — đêm)
 
 ### ĐÃ XONG
 
-- Khởi tạo bộ khung dự án (skill `khoi-tao-du-an`): CLAUDE.md, PLAN.md, `.claude/`,
+- Khởi tạo bộ khung dự án (skill `khoi-tao-du-an`): CLAUDE.md, PLAN/PLAN.md, `.claude/`,
   docs/, config/, `scripts/check-structure.mjs` — `node scripts/check-structure.mjs` xanh.
 - Bộ não Obsidian cô lập THEO ĐƠN VỊ + vault CHUNG (17/12, ADR-002 thay một phần ADR-001): khuôn `_MAU`/`_MAU_CHUNG`, vault `huong-tra` (Phường Hương Trà) + `CHUNG`, `scripts/tao-don-vi.mjs`, `scripts/kiem-tra-co-lap-nao.mjs` (test dương + âm xanh), rule `co-lap-bo-nao`.
 - Điều khiển GPM vẽ ảnh qua ChatGPT (CEO duyệt rule 17/12): `config/gpm.json`, `scripts/gpm/`, `.claude/rules/gpm-dieu-khien.md`.
 - Bộ nhận diện "Trợ lý Điều hành" (CEO chốt hướng A chàm–ngọc, không mascot): `config/thuong-hieu.json`, logo SVG/PNG `UI/nhan-dien/logo/`, `scripts/sinh-token-ui.mjs`→`UI/tokens.css`, rule `thuong-hieu.md` + `giao-dien.md`, trang xem `UI/nhan-dien/bo-nhan-dien.html`, mockup `UI/mockup/{hom-nay,admin-khoi-tao}.html` (dữ liệu mẫu).
+- Bản chạy thử local Gói A–C + họp + đề xuất quyết định + hỏi–đáp + báo cáo điều hành (17/12): `modules/{core,cong-viec,van-ban,chi-tieu,bao-cao,cuoc-hop,phan-tich}`, `app/` (máy chủ, giao diện, bot, seed), `tests/` 29 test xanh, `scripts/kiem-ranh-gioi-module.mjs`, cổng độ mật chặn mật nhà nước, ẩn danh hóa trước AI, kiểm đối chiếu 6 loại lỗi có nguồn.
+- Lộ trình chuyển vào thư mục `PLAN/` (PLAN/PLAN.md).
 - `INPUT/`, `OUTPUT/` + symlink `~/TRUYEN_DATA/LANH_DAO_PHUONG_XA/{INPUT,OUTPUT}` (mẫu AGENT_CEO); dữ liệu thật gitignore.
 
 ### ĐANG DỞ
 
-- Chưa có — dự án vừa khởi tạo, chưa bắt đầu hạng mục nào.
+- Bản CHẠY THỬ LOCAL đã có (CEO ủy quyền 17/12/2026): chạy `npm run seed:lam-lai && npm start` → http://127.0.0.1:3939 (đăng nhập demo chọn tài khoản MẪU). Code ở `app/` + `modules/`, test `npm test` (29 test), kiểm `npm run check`. Dữ liệu trong `data/` (gitignore) là DỮ LIỆU GIẢ có lỗi cài sẵn.
+- Chưa làm / dở (xem PLAN/PLAN.md): 1.3 bot Telegram thật (thiếu token) · 2.2 đo độ chính xác trích xuất trên văn bản thật · 3.2 thử mẫu báo cáo thật · 5.1 kiểm thẩm quyền/thể thức + công cụ nạp/quét CHUNG (0.1e) · xuất .docx đúng mẫu Phường · xác thực thật (hiện là đăng nhập demo, chỉ 127.0.0.1) · AI ngoài (chưa gọi; trích xuất theo luật).
 
 ### BƯỚC TIẾP THEO (theo thứ tự)
 
-1. Điền hồ sơ thật cho vault `huong-tra` (thông tin căn bản, chính sách riêng, lãnh đạo) — do CEO/admin tự nhập; nạp văn bản Nhà nước vào `CHUNG`; thêm phường/xã bằng `scripts/tao-don-vi.mjs`.
-1b. CEO đọc duyệt BRD `docs/brd/tro-ly-dieu-hanh-chu-tich-phuong.md` (đã viết nháp 17/12) và chốt ADR-003 (stack) — rồi thi công Gói A (PLAN GĐ1).
-2. PLAN GĐ1–3 (Gói A–C) đã lập khuôn (a)–(e); Gói D–F lập sau khi A–C nghiệm thu.
-3. Chốt stack vào `.claude/rules/tech-defaults.md` + ADR-003 (stack).
+1. CEO bấm thử bản local (README.md mục "Chạy thử") rồi góp ý — đặc biệt trang Hôm nay, Công việc, Văn bản (nạp + duyệt đề xuất), Chỉ tiêu, Báo cáo (đối chiếu/đánh giá phòng/xuất báo cáo), Trợ lý.
+2. Nạp thật (CEO/Phường): danh sách phòng/ban + chỉ tiêu năm + mẫu báo cáo + văn bản chỉ đạo không mật → đo lại 2.2 và 3.2 bằng dữ liệu Phường (đã xóa nhạy cảm).
+3. Token bot Telegram + Telegram ID lãnh đạo → hoàn tất 1.3.
+4. Điền hồ sơ thật cho vault `huong-tra`; nạp văn bản Nhà nước vào `CHUNG` (0.1e).
+5. Chốt 4 điểm ADR-003 cho bản thật (CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật trước khi cho người dùng thật vào.
 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
 - Danh sách lãnh đạo Phường Hương Trà (tên, chức vụ, Telegram user id) — để cấp quyền + allowlist bot.
 - Token bot Telegram cho MỖI lãnh đạo (BotFather) — để chạy bot riêng; điền vào env, không đưa vào repo.
-- Chốt stack bot/giao diện/hosting (ADR-003: 4 điểm — CSDL, hosting, nhà cung cấp AI, Zalo) — để bắt đầu code.
+- Chốt cho BẢN THẬT (ADR-003, 4 điểm — CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật. Bản chạy thử local không cần.
 - Từ Phường Hương Trà (đã xóa nhạy cảm): danh sách phòng/ban + người đứng đầu · danh mục chỉ tiêu KT–XH năm · 3–5 mẫu báo cáo các phòng · 10–20 văn bản chỉ đạo không mật — để làm Gói A–C.
 - CEO xác nhận: AI chạy qua API chỉ với tài liệu không mật; người nhập liệu chính = Văn phòng.
 

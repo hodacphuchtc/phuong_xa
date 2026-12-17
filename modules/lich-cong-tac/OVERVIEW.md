@@ -2,16 +2,16 @@
 
 ## 1. Mục đích
 
-(1-3 câu: module này giải bài toán gì, cho ai. Cập nhật khi bắt đầu code.)
+Lịch công tác tổng quát (cuộc họp hiện do module cuoc-hop đảm nhiệm).
 
 ## 2. Phạm vi (In / Out)
 
-- **In:** (cập nhật khi bắt đầu code.)
-- **Out:** (thứ CỐ TÌNH không thuộc module này — và nó thuộc về đâu.)
+- **In:** (chưa làm riêng)
+- **Out:** —
 
 ## 3. Cấu trúc bên trong
 
-(liệt kê thư mục con/file chính + 1 dòng vai trò mỗi cái. Cập nhật khi bắt đầu code.)
+(chưa có mã)
 
 ## 4. Phụ thuộc
 
@@ -20,8 +20,8 @@ Chỉ được phụ thuộc module nền tảng (`core`) + giao tiếp qua even
 
 ## 5. Trạng thái & bước tiếp theo
 
-- **Trạng thái (17/12/2026):** vừa khởi tạo khung, chưa code.
-- **Tiếp theo:** (điền khi bắt đầu hạng mục đầu tiên của module trong PLAN.md.)
+- **Trạng thái (17/12/2026):** đã có bản chạy thử trên local, có test (`npm test`). Xem PLAN/PLAN.md để biết phần còn dở.
+- **Tiếp theo:** theo PLAN/PLAN.md (mục `(e) chặn`).
 
 ## 6. Quyết định quan trọng
 

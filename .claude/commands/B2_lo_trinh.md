@@ -1,5 +1,5 @@
 ---
-description: Bước 2 — Viết lộ trình vào PLAN.md theo khuôn 4 dòng, chờ DUYỆT mới thi công
+description: Bước 2 — Viết lộ trình vào PLAN/PLAN.md theo khuôn 4 dòng, chờ DUYỆT mới thi công
 model: best
 ---
 
@@ -8,7 +8,7 @@ gì (môi trường không có tool này thì nhắc tôi bấm Shift+Tab). Báo
 `Mode: plan — chốt lộ trình, chưa code.` Ma trận mode đầy đủ: `.claude/rules/workflow.md`.
 
 Dùng skill `writing-plans`. Từ phạm vi MVP đã chốt trong docs/brd/, viết lộ trình vào
-PLAN.md (nguồn lộ trình DUY NHẤT của dự án) theo đúng khuôn có sẵn trong file:
+PLAN/PLAN.md (nguồn lộ trình DUY NHẤT của dự án) theo đúng khuôn có sẵn trong file:
 
 1. Chia theo GIAI ĐOẠN; mỗi giai đoạn kết thúc bằng một DEMO tôi tự nhìn thấy/bấm thử được.
 2. Mỗi hạng mục dùng checkbox [ ] và đúng 4 dòng:
@@ -19,7 +19,7 @@ PLAN.md (nguồn lộ trình DUY NHẤT của dự án) theo đúng khuôn có s
    (stack chuẩn Supabase): thêm Supabase Docker + .env.local + supabase/seed.sql dữ liệu
    test riêng + /reset_db chạy được; dự án không DB thì bỏ phần này. Mọi giai đoạn sau
    đều phát triển và test trên local; chỉ /B6_xuat_ban mới đưa lên môi trường thật.
-5. KHÔNG đụng vào các mục đã có sẵn trong PLAN.md; chỉ bổ sung.
+5. KHÔNG đụng vào các mục đã có sẵn trong PLAN/PLAN.md; chỉ bổ sung.
 
 Viết xong: ĐỪNG code. In số giai đoạn + tổng hạng mục + hạng mục rủi ro cao, rồi trình
 plan chờ tôi duyệt (có tool ExitPlanMode thì gọi nó; không có thì DỪNG chờ tôi gõ "DUYỆT").

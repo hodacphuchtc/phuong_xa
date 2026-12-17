@@ -54,3 +54,6 @@ coverage/
 
 # Cắm máy — cấu hình cục bộ
 .claude/settings.local.json
+
+# Dữ liệu chạy thử cục bộ (CSDL, khóa phiên)
+/data/

@@ -51,3 +51,8 @@ truy vấn nhanh; thêm **một vault CHUNG** cho văn bản/chủ trương/chí
 
 Admin chỉ cấu hình. Muốn đọc nội dung bộ não đơn vị phải qua "mở khóa khẩn cấp": nhập lý do, giới hạn thời gian, ghi nhật ký
 (mã + lý do + thời điểm, không ghi nội dung), báo cho Chủ tịch đơn vị đó.
+
+## Làm rõ thuật ngữ độ mật (17/12/2026)
+
+- `do_mat: mat` trong vault (= `han-che` trong ứng dụng) là **mức nội bộ cao nhất của hệ thống** — chỉ Chủ tịch xem. Nó **KHÔNG phải "mật nhà nước"**.
+- **Mật nhà nước** (Mật/Tối mật/Tuyệt mật, Luật Bảo vệ bí mật nhà nước 2018) **không được nạp** vào hệ thống: cổng độ mật chặn theo nhãn `mat-nha-nuoc`/`mat`/`toi-mat`/`tuyet-mat` khai ở cửa nạp VÀ theo dấu hiệu trong nội dung. Danh sách nhãn nằm ở `config/nghiep-vu.json`.

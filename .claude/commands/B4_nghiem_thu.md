@@ -6,7 +6,7 @@ MODE: tự chạy — bước này chỉ đọc code và chạy test trên local
 Báo: `Mode: tự chạy — nghiệm thu bằng bằng chứng.`
 
 Dùng skill `verification-before-completion`. Nghiệm thu phần việc vừa báo "xong"
-(phạm vi: $ARGUMENTS — bỏ trống là toàn bộ mục vừa tick trong PLAN.md).
+(phạm vi: $ARGUMENTS — bỏ trống là toàn bộ mục vừa tick trong PLAN/PLAN.md).
 
 Trả lời đủ 5 câu, mỗi câu phải có BẰNG CHỨNG dán kèm, không nhận định suông:
 1. Đã THỰC SỰ chạy chưa? Dán kết quả chạy/test.
@@ -16,7 +16,7 @@ Trả lời đủ 5 câu, mỗi câu phải có BẰNG CHỨNG dán kèm, không
    giữa chừng? Test thử và dán kết quả.
 5. Còn mock/dữ liệu giả/TODO nào sót trong code không? Grep và liệt kê.
 
-Câu nào không có bằng chứng → hạng mục đó CHƯA XONG: bỏ tick trong PLAN.md, ghi rõ
+Câu nào không có bằng chứng → hạng mục đó CHƯA XONG: bỏ tick trong PLAN/PLAN.md, ghi rõ
 thiếu gì, đề xuất quay lại /B3_thi_cong.
 
 NẾU $ARGUMENTS chứa "bao-mat": chạy thêm phần soi bảo mật & tốc độ — đóng vai hacker

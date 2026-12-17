@@ -14,7 +14,7 @@ Mặc định:
 2. `supabase db reset` — chạy lại toàn bộ migrations + nạp `supabase/seed.sql`.
 3. Chưa có seed.sql hoặc schema đã đổi mà seed chưa theo kịp → viết/cập nhật seed:
    dữ liệu mẫu sát thực tế nghiệp vụ (vài người dùng, bản ghi chính, ca biên như tên
-   dài/ký tự đặc biệt), đủ để bấm thử mọi luồng trong PLAN.md. Không dùng dữ liệu thật
+   dài/ký tự đặc biệt), đủ để bấm thử mọi luồng trong PLAN/PLAN.md. Không dùng dữ liệu thật
    của khách.
 4. Xác minh: đếm bản ghi các bảng chính, dán kết quả làm bằng chứng.
 

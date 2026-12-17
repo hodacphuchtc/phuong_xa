@@ -1,7 +1,8 @@
 # ADR-003 — Stack ứng dụng (web + bot) — ĐỀ XUẤT, chờ CEO chốt
 
-- **Ngày:** 17/12/2026 · **Trạng thái:** Đề xuất (hướng đã nêu trong phương án được duyệt; chưa chốt từng công nghệ)
-- Cho tới khi chốt: `.claude/rules/tech-defaults.md` giữ "(chưa chốt)", Claude KHÔNG tự chọn.
+- **Ngày:** 17/12/2026 · **Trạng thái:** **Chốt cho BẢN CHẠY THỬ LOCAL** (CEO: "tôi tin bạn, làm ngay"); bản thật còn mở 4 điểm ở cuối.
+- Bản chạy thử: Node 22+ không gói ngoài, `node:sqlite`, HTTP thuần, giao diện HTML/JS thuần, bot Telegram bằng `fetch` + mô phỏng, trích xuất theo luật. Chi tiết: `.claude/rules/tech-defaults.md`.
+- Lý do chọn "không gói ngoài": CLAUDE.md toàn cục yêu cầu quét mã độc mọi gói tải về; không có gói thì không phải cài, chạy được ngay trên Mac mini 16 GB.
 
 ## Đề xuất
 | Hạng mục | Đề xuất | Lý do |
@@ -14,5 +15,5 @@
 | Triển khai pilot | Tự lưu trữ (Mac mini) + kênh riêng (Tailscale/Tunnel) | Dữ liệu trong tầm kiểm soát; chưa cần hạ tầng đám mây |
 | Giao diện | Theo mockup đã duyệt; token từ `config/thuong-hieu.json` | ADR/rule thương hiệu |
 
-## Cần CEO chốt
+## Cần CEO chốt cho BẢN THẬT (chưa quyết)
 (1) PostgreSQL hay SQLite cho pilot; (2) hosting dài hạn (Mac mini / máy chủ của Phường / đám mây trong nước); (3) nhà cung cấp mô hình AI và chính sách dữ liệu; (4) Zalo có vào phạm vi không.

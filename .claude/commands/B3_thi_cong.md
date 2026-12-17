@@ -3,13 +3,13 @@ description: Bước 3 — Thi công theo GÓI trên LOCAL; plan đã duyệt = 
 ---
 
 MODE (báo 1 dòng `Mode: <tự chạy|plan|hỏi> — vì <lý do ngắn>` rồi làm):
-- Hạng mục TRONG PLAN.md đã duyệt, không phình quá mô tả (a) → tự chạy theo GÓI.
+- Hạng mục TRONG PLAN/PLAN.md đã duyệt, không phình quá mô tả (a) → tự chạy theo GÓI.
 - Việc NGOÀI plan / đổi schema ngoài dự kiến / lan ≥2 module → gọi EnterPlanMode trình
   plan con, duyệt xong mới làm.
 - Dính dữ liệu thật / production / ngoài thư mục dự án / commit-push-deploy → DỪNG hỏi.
 Ma trận mode + luật GÓI đầy đủ: `.claude/rules/workflow.md`.
 
-DUYỆT. Dùng skill `executing-plans`, thi công theo PLAN.md, bắt đầu từ hạng mục dở/
+DUYỆT. Dùng skill `executing-plans`, thi công theo PLAN/PLAN.md, bắt đầu từ hạng mục dở/
 kế tiếp (hoặc theo chỉ định: $ARGUMENTS).
 
 MÔI TRƯỜNG: mọi thứ chạy trên LOCAL; biến môi trường từ .env.local. Dự án có database
@@ -27,7 +27,7 @@ Với MỖI hạng mục trong gói:
    CẤM nói "đã xong" khi chưa có kết quả test xanh dán ra làm bằng chứng.
    5 vòng chưa qua → DỪNG hạng mục này, ghi 3 giả thuyết nguyên nhân; còn hạng mục khác
    KHÔNG phụ thuộc nó thì làm tiếp, gom câu hỏi trình một lượt cuối gói.
-3. Xong hạng mục: tick [x] trong PLAN.md + báo cáo đúng 3 dòng (làm gì — bằng chứng
+3. Xong hạng mục: tick [x] trong PLAN/PLAN.md + báo cáo đúng 3 dòng (làm gì — bằng chứng
    test — ảnh hưởng gì), rồi ĐI TIẾP hạng mục kế trong gói, KHÔNG dừng chờ duyệt.
 
 Luật GÓI:

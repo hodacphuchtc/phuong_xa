@@ -1,0 +1,87 @@
+{
+  "_ghiChu": "Hằng số nghiệp vụ — KHÔNG hardcode trong mã (module-boundaries rule 4). Sửa ở đây, không sửa trong code.",
+  "nhiemVu": {
+    "sapHanNgay": 3,
+    "tonDongNgay": 30,
+    "nhacTruocNgay": [
+      3,
+      1,
+      0
+    ],
+    "trangThaiLuu": [
+      "chua-thuc-hien",
+      "dang-thuc-hien",
+      "cho-xac-nhan",
+      "hoan-thanh"
+    ],
+    "nhan": {
+      "chua-thuc-hien": "Chưa thực hiện",
+      "dang-thuc-hien": "Đang thực hiện",
+      "cho-xac-nhan": "Chờ xác nhận hoàn thành",
+      "hoan-thanh-dung-han": "Hoàn thành đúng hạn",
+      "hoan-thanh-tre": "Hoàn thành trễ",
+      "sap-han": "Sắp đến hạn",
+      "qua-han": "Quá hạn",
+      "ton-dong": "Tồn đọng kéo dài",
+      "thuong-xuyen": "Thường xuyên"
+    }
+  },
+  "chiTieu": {
+    "nguongTangTot": {
+      "dat": 1,
+      "theoKeHoach": 0.9,
+      "nguyCo": 0.75
+    },
+    "nguongGiamTot": {
+      "dat": 1,
+      "theoKeHoach": 1.1,
+      "nguyCo": 1.25
+    },
+    "nguongXuHuongPhanTram": 3,
+    "tinCayDuBao": {
+      "cao": 6,
+      "vua": 3
+    }
+  },
+  "doiChieu": {
+    "saiLechChoPhepPhanTram": 1,
+    "batThuongSoVoiKyTruocPhanTram": 50,
+    "nhan": {
+      "thieu": "Thiếu số liệu",
+      "khong-thong-nhat": "Số liệu không thống nhất giữa các nguồn",
+      "bat-thuong": "Biến động bất thường so với kỳ trước",
+      "tong-khong-khop": "Tổng không khớp các thành phần",
+      "nop-tre": "Nộp báo cáo trễ",
+      "chua-nop": "Chưa nộp báo cáo"
+    }
+  },
+  "doMat": {
+    "_ghiChu": "`han-che` = mức nội bộ cao nhất của hệ thống (chỉ Chủ tịch xem; trong vault ghi là do_mat: mat). KHÔNG phải mật nhà nước. Mật nhà nước bị TỪ CHỐI nạp.",
+    "hopLe": [
+      "thuong",
+      "noi-bo",
+      "han-che"
+    ],
+    "matNhaNuoc": [
+      "mat-nha-nuoc",
+      "mat",
+      "toi-mat",
+      "tuyet-mat"
+    ]
+  },
+  "phien": {
+    "hanGio": 12
+  },
+  "kyBaoCao": [
+    "ngay",
+    "tuan",
+    "thang",
+    "quy",
+    "6-thang",
+    "9-thang",
+    "nam"
+  ],
+  "baoCao": {
+    "hanNopNgayThangSau": 5
+  }
+}

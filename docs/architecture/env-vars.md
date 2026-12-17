@@ -8,8 +8,9 @@
 
 | Biến | Mô tả | Bắt buộc | Nhạy cảm |
 | ---- | ----- | -------- | -------- |
-| `TELEGRAM_BOT_TOKEN__<MA_LANH_DAO>` (mã lãnh đạo do hệ thống phân quyền cấp, vd `LD01`) | Token bot Telegram của ĐÚNG một lãnh đạo (lấy từ BotFather). Một token / một lãnh đạo, không dùng chung | Khi làm bot | CÓ |
-| `TELEGRAM_ALLOWED_USER_IDS__<MA_LANH_DAO>` | Telegram user id được phép chat với bot đó (danh sách, phân tách dấu phẩy) | Khi làm bot | Có |
+| `TELEGRAM_BOT_TOKEN__<MA_DON_VI>__<ID_NGUOI_DUNG>` (vd `TELEGRAM_BOT_TOKEN__HUONG_TRA__2`) | Token bot Telegram của ĐÚNG một lãnh đạo (BotFather); `MA_DON_VI` viết hoa, gạch ngang → gạch dưới; `ID_NGUOI_DUNG` = id trong bảng người dùng. Một token / một lãnh đạo | Khi chạy bot thật | CÓ |
+| (không còn dùng) `TELEGRAM_ALLOWED_USER_IDS__…` | Thay bằng cột `telegram_id` của người dùng trong CSDL — chỉ đúng người đó được bot trả lời | — | — |
+| `CONG` | Cổng máy chủ chạy thử (mặc định 3939, chỉ lắng nghe 127.0.0.1) | Không | Không |
 | `NAO_ROOT` | Đường dẫn vault của MỘT đơn vị (phường/xã) mà tiến trình được phép đọc (mỗi tiến trình một giá trị) | Khi làm bot/web | Không |
 | `CHUNG_ROOT` | Đường dẫn vault CHUNG, mở CHỈ-ĐỌC cho mọi tiến trình lãnh đạo | Khi làm bot/web | Không |
 | (còn lại điền khi chốt stack — vd `DATABASE_URL`) | | | |
