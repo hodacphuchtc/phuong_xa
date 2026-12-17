@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trợ lý Điều hành — Quản trị: Khởi tạo đơn vị (mockup, dữ liệu mẫu)</title><link rel="icon" href="../nhan-dien/logo/favicon.svg"><link rel="stylesheet" href="mockup.css"></head><body>
+<div class="app admin">
+<nav class="menu"><div class="logo"><img src="../nhan-dien/logo/bieu-tuong.svg" alt=""><div><b>Trợ lý Điều hành</b><small>LÃNH ĐẠO PHƯỜNG · XÃ</small></div></div><span class="nhan-vt">QUẢN TRỊ</span>
+<a class="on" href="#"><i>🏛</i><span>Đơn vị</span></a><a href="#"><i>👥</i><span>Người dùng & phân quyền</span></a><a href="#"><i>📚</i><span>Kho văn bản chung</span></a><a href="#"><i>🤖</i><span>Bot Telegram</span></a><a href="#"><i>🧾</i><span>Nhật ký truy cập</span></a><a href="#"><i>🛡</i><span>Kiểm tra cô lập</span></a></nav>
+<main><div class="top"><input placeholder="Tìm đơn vị, người dùng…"><span class="chip">Cô lập: đạt</span><div class="av">QT</div></div>
+<h1>Khởi tạo phường/xã</h1><p class="sub">Nhập thông tin căn bản và chính sách riêng — hệ thống tự tạo bộ não riêng của đơn vị. Dữ liệu mẫu.</p>
+<div class="cols"><div class="card"><h2>Thông tin căn bản</h2><div class="form">
+<label>Tên đơn vị<input value="Phường Hương Trà"></label><label>Mã đơn vị<input value="huong-tra"></label>
+<label>Địa chỉ trụ sở<input value="(mẫu)"></label><label>Điện thoại chính thức<input value="(mẫu)"></label>
+<label class="full">Chính sách riêng của đơn vị<textarea rows="3">(mẫu) Mỗi chính sách là một ghi chú trong bộ não của đơn vị.</textarea></label></div>
+<h2 style="margin-top:22px">Lãnh đạo được cấp quyền</h2>
+<table><tr><th>Họ tên</th><th>Chức vụ</th><th>Telegram ID</th><th>Cấp độ mật</th></tr><tr><td>(mẫu) Lãnh đạo A</td><td>Chủ tịch</td><td>••••4821</td><td>Mật</td></tr><tr><td>(mẫu) Lãnh đạo B</td><td>Phó chủ tịch</td><td>••••7390</td><td>Nội bộ</td></tr></table>
+<p style="margin-top:18px"><button class="btn">Tạo đơn vị và bộ não</button> <button class="btn ph">Huỷ</button></p></div>
+<div class="card"><h2>Hệ thống sẽ tự tạo</h2><ul class="tu-tao"><li>Bộ não riêng của đơn vị (vault Obsidian, có mục lục liên kết)</li><li>Thư mục nhập/xuất riêng</li><li>Quyền: mỗi lãnh đạo chỉ thấy đơn vị mình</li><li>Bot Telegram riêng cho từng lãnh đạo</li><li>Liên kết chỉ-đọc tới Kho văn bản chung</li></ul>
+<p style="margin-top:14px"><span class="chip a">Quản trị chỉ cấu hình — không đọc nội dung bộ não</span></p></div></div></main></div></body></html>

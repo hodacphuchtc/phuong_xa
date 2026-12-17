@@ -1,0 +1,60 @@
+# Rule 2 của .claude/rules/module-boundaries.md — LẦN ĐẦU có máy canh (11/08/2026).
+# Trước đây luật "CẤM import trực tiếp modules/A → modules/B" chỉ là VĂN BẢN.
+# Đo 11/08: 0 vi phạm ở 6 module nghiệp vụ → rule bật lên là XANH ngay, không nợ kỹ thuật.
+#
+# Dùng pattern-regex (không qua parser AST): bản semgrep 1.136 báo Parse_error với khuôn
+# `import ... from "$SRC"` cho TypeScript — regex bắt cả `import/export … from "…"` LẪN
+# dynamic `import("…")`, và không bao giờ vỡ theo phiên bản parser.
+# Mỗi module một rule vì semgrep không so được "$MOD ≠ thư-mục-hiện-tại" trong một rule.
+# Chạy: npm run check:sast (cục bộ) · bước "SAST + ranh giới module" trong kiem.yml (CI).
+
+rules:
+
+  - id: cong-viec-khong-import-module-khac
+    languages: [generic]
+    severity: ERROR
+    message: >
+      modules/cong-viec chỉ được import @modules/core hoặc chính nó (rule 2 module-boundaries.md).
+    paths:
+      include: ["**/modules/cong-viec/**/*.ts", "**/modules/cong-viec/**/*.tsx"]
+    pattern-regex: '(from\s+|import\()\s*["'']@modules/(?!core["''/]|cong-viec["''/])[^"'']+["'']'
+
+  - id: lich-cong-tac-khong-import-module-khac
+    languages: [generic]
+    severity: ERROR
+    message: >
+      modules/lich-cong-tac chỉ được import @modules/core hoặc chính nó (rule 2 module-boundaries.md).
+    paths:
+      include: ["**/modules/lich-cong-tac/**/*.ts", "**/modules/lich-cong-tac/**/*.tsx"]
+    pattern-regex: '(from\s+|import\()\s*["'']@modules/(?!core["''/]|lich-cong-tac["''/])[^"'']+["'']'
+
+  - id: bao-cao-khong-import-module-khac
+    languages: [generic]
+    severity: ERROR
+    message: >
+      modules/bao-cao chỉ được import @modules/core hoặc chính nó (rule 2 module-boundaries.md).
+    paths:
+      include: ["**/modules/bao-cao/**/*.ts", "**/modules/bao-cao/**/*.tsx"]
+    pattern-regex: '(from\s+|import\()\s*["'']@modules/(?!core["''/]|bao-cao["''/])[^"'']+["'']'
+
+  - id: van-ban-khong-import-module-khac
+    languages: [generic]
+    severity: ERROR
+    message: >
+      modules/van-ban chỉ được import @modules/core hoặc chính nó (rule 2 module-boundaries.md).
+    paths:
+      include: ["**/modules/van-ban/**/*.ts", "**/modules/van-ban/**/*.tsx"]
+    pattern-regex: '(from\s+|import\()\s*["'']@modules/(?!core["''/]|van-ban["''/])[^"'']+["'']'
+
+  # Core CHỈ được đọc hai CỬA ĐĂNG KÝ của module nghiệp vụ: <mod>/module.config và
+  # <mod>/kpi/metric-providers. File *.test.ts của core được miễn.
+  - id: core-chi-duoc-doc-manifest
+    languages: [generic]
+    severity: ERROR
+    message: >
+      modules/core import sâu vào module nghiệp vụ — core chỉ được đọc <mod>/module.config
+      hoặc <mod>/kpi/metric-providers. Kiểu/khai báo dùng chung phải NÂNG LÊN core.
+    paths:
+      include: ["**/modules/core/**/*.ts", "**/modules/core/**/*.tsx"]
+      exclude: ["**/modules/core/**/*.test.ts"]
+    pattern-regex: '(from\s+|import\()\s*["'']@modules/(?!core["''/])(?!(cong-viec|lich-cong-tac|bao-cao|van-ban)/(module\.config|kpi/metric-providers)["''])[^"'']+["'']'

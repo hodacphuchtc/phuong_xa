@@ -1,0 +1,56 @@
+# Secrets — TUYỆT ĐỐI không đẩy lên Git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.dev.vars
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build / cache
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Supabase (local Docker — không commit dữ liệu/khối lượng lớn)
+.supabase/
+supabase/.branches/
+supabase/.temp/
+
+# Logs & OS
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# CodeGraph — bản đồ code local, máy tự sinh (codegraph init)
+.codegraph/
+
+# Dữ liệu THẬT của lãnh đạo — KHÔNG BAO GIỜ vào git (INPUT/OUTPUT/bộ não)
+/INPUT/*
+!/INPUT/.gitkeep
+/OUTPUT/*
+!/OUTPUT/.gitkeep
+/BO_NAO/*
+!/BO_NAO/_MAU/
+!/BO_NAO/README.md
+!/BO_NAO/_MAU_CHUNG/
+
+# Cắm máy — cấu hình cục bộ
+.claude/settings.local.json

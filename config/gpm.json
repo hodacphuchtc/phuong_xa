@@ -1,0 +1,18 @@
+{
+  "_ghi_chu": "Cấu hình điều khiển GPM cho dự án này — dùng CHUNG hồ sơ 'gpm tool' của AGENT_CEO (CEO chốt 17/12/2026). CHỈ chứa định danh, KHÔNG chứa mật khẩu/token/proxy. Hồ sơ GPM do CEO tự đăng nhập.",
+  "api": "http://127.0.0.1:9495",
+  "ho_so": {
+    "ten": "gpm tool",
+    "gpm_id": "f3f8667a-2520-4d50-b881-85e3865c3877",
+    "tai_khoan_bat_buoc_google": "steg.owner (Flow/Gemini/NotebookLM)"
+  },
+  "playwright_core": "/Users/hodacphuc/VIBE CODE/MASTER SATA ROBO/node_modules/playwright-core",
+  "nguon_tham_khao": "AGENT_ADMIN/.claude/rules/ai-web-chi-qua-gpm-steg-owner.md · gpm-mot-ho-so-nhieu-the-moi-tac-vu-mot-the.md · gpm-tool-tao-video-flow.md",
+  "cho_toi_da_giay_ve_anh": 300,
+  "chatgpt": {
+    "tai_khoan_chap_nhan": [
+      "SataRobocs2"
+    ],
+    "ghi_chu": "CEO duyệt 17/12/2026: ChatGPT trong hồ sơ 'gpm tool' đang là SataRobocs2 (Business) — đúng tài khoản AGENT_CEO vẽ ảnh. Tài khoản khác → dừng, không tự đổi."
+  }
+}

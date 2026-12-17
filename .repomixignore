@@ -1,0 +1,38 @@
+# .repomixignore — repomix đọc từ ĐĨA (không phải từ git), nên phải chặn CẢ những thứ
+# đã gitignore: docs/DISC/, docs/BA_OUT/, database/seed-private/ vẫn nằm trên đĩa và
+# chứa dữ liệu người thật (NĐ 13). Thiếu file này thì một lệnh nén codebase là PII
+# rời khỏi vòng kiểm soát. Gói nén CHỈ dùng trong máy — không gửi ra dịch vụ ngoài.
+
+# ── PII / nhạy cảm — KHÔNG BAO GIỜ vào gói context ──
+docs/DISC/
+docs/BA_OUT/
+docs/thong_tin_khac/
+docs/CS_Nhan_Su/
+docs/mr_kiet/
+database/seed-private/
+scripts/fixtures/
+tests/**/fixtures/
+logs/
+*.csv
+.env*
+
+# ── Nguồn tiến độ & sổ — to, đổi mỗi phiên, KHÔNG phải kiến trúc ──
+Plan/
+**/OVERVIEW.md
+docs/bao-cao-*.md
+CLAUDE.md
+
+# ── Máy sinh / build / rác ──
+node_modules/
+.next/
+test-results/
+playwright-report/
+package-lock.json
+tsconfig.tsbuildinfo
+public/
+*.log
+
+# ── Dữ liệu thật của lãnh đạo (nhạy cảm, mật giữa các phường/xã) ──
+INPUT/
+OUTPUT/
+BO_NAO/

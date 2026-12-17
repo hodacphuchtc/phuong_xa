@@ -1,0 +1,41 @@
+{
+  "ten": "Trợ lý Điều hành",
+  "khauHieu": "Lãnh đạo phường · xã",
+  "nhanDienPhu": "LÃNH ĐẠO PHƯỜNG · XÃ",
+  "phienBan": 1,
+  "duyet": "17/12/2026 — CEO chốt hướng A (chàm–ngọc), không mascot",
+  "mau": {
+    "chinh": "#1E3A8A",
+    "chinhDam": "#172B66",
+    "chinhNhat": "#E8EEFB",
+    "ngoc": "#0E9F8E",
+    "ngocNhat": "#E1F5F2",
+    "nhan": "#F59E0B",
+    "nhanNhat": "#FEF3C7",
+    "nen": "#F6F8FB",
+    "be-mat": "#FFFFFF",
+    "vien": "#D9E0EC",
+    "chu": "#0F172A",
+    "chuPhu": "#475569",
+    "thanhCong": "#15803D",
+    "canhBao": "#B45309",
+    "loi": "#B91C1C"
+  },
+  "mauToi": {
+    "nen": "#0B1220",
+    "be-mat": "#121B2E",
+    "vien": "#26324A",
+    "chu": "#E6ECF8",
+    "chuPhu": "#94A3B8",
+    "chinh": "#7C9BF0",
+    "ngoc": "#2DD4BF",
+    "nhan": "#FBBF24"
+  },
+  "font": { "chinh": "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif", "coChuNen": 16, "coChuToiDa": 17 },
+  "bo-goc": { "nho": 8, "vua": 12, "lon": 16 },
+  "vaiTro": {
+    "lanhDao": { "thanhBen": "#FFFFFF", "nhanVaiTro": null },
+    "quanTri": { "thanhBen": "#172B66", "nhanVaiTro": "QUẢN TRỊ", "mauNhan": "#F59E0B" }
+  },
+  "luuY": "Màu đỏ/vàng và hình sao KHÔNG dùng làm màu thương hiệu (tránh gợi cờ/quốc huy). Hổ phách chỉ làm điểm nhấn/cảnh báo nhẹ."
+}

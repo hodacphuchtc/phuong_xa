@@ -1,0 +1,31 @@
+/* SINH TỰ ĐỘNG từ config/thuong-hieu.json — KHÔNG sửa tay. Chạy: node scripts/sinh-token-ui.mjs */
+:root {
+  --chinh: #1E3A8A;
+  --chinh-dam: #172B66;
+  --chinh-nhat: #E8EEFB;
+  --ngoc: #0E9F8E;
+  --ngoc-nhat: #E1F5F2;
+  --nhan: #F59E0B;
+  --nhan-nhat: #FEF3C7;
+  --nen: #F6F8FB;
+  --be-mat: #FFFFFF;
+  --vien: #D9E0EC;
+  --chu: #0F172A;
+  --chu-phu: #475569;
+  --thanh-cong: #15803D;
+  --canh-bao: #B45309;
+  --loi: #B91C1C;
+  --font: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  --co-chu: 16px;
+  --goc-nho: 8px; --goc-vua: 12px; --goc-lon: 16px;
+}
+[data-chu-de="toi"] {
+  --nen: #0B1220;
+  --be-mat: #121B2E;
+  --vien: #26324A;
+  --chu: #E6ECF8;
+  --chu-phu: #94A3B8;
+  --chinh: #7C9BF0;
+  --ngoc: #2DD4BF;
+  --nhan: #FBBF24;
+}

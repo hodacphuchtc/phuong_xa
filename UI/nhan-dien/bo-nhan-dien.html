@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bộ nhận diện — Trợ lý Điều hành</title><link rel="icon" href="logo/favicon.svg">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+*{box-sizing:border-box;margin:0}body{font-family:var(--font);background:var(--nen);color:var(--chu);padding:40px;max-width:1100px;margin:auto;line-height:1.5}
+h1{font-size:30px}h2{font-size:20px;margin:36px 0 14px;color:var(--chinh)}p.s{color:var(--chu-phu)}
+.g{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.c{background:#fff;border:1px solid var(--vien);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--chu-phu);text-align:center}
+.c.t{background:var(--chinh)}.c.d{background:#0B1220}
+.sw{height:72px;border-radius:12px;width:100%;border:1px solid var(--vien)}.n{font-weight:600;color:var(--chu)}code{font-size:12px}
+.c.t,.c.d{color:#CBD5E1}.sm img{width:16px}.btn{background:var(--chinh);color:#fff;border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:600}
+.chip{background:var(--ngoc-nhat);color:var(--ngoc);border-radius:99px;padding:4px 12px;font-weight:600;font-size:13px}
+ul{margin-left:20px}li{margin:4px 0}
+</style></head><body>
+<h1>Bộ nhận diện — Trợ lý Điều hành</h1><p class="s">Lãnh đạo phường · xã · phiên bản 1 · 17/12/2026 · Nguồn màu/font: <code>config/thuong-hieu.json</code></p>
+<h2>1. Ý nghĩa biểu tượng</h2>
+<p>Kim la bàn trong vòng tròn: <b>định hướng</b> cho người điều hành. Kim sáng (bắc) là việc cần làm tiếp, kim ngọc (nam) là căn cứ/văn bản làm nền, chấm hổ phách ở tâm là điểm chốt quyết định. Không dùng sao, quốc huy, đỏ–vàng; không mascot.</p>
+<h2>2. Logo</h2><div class="g g4">
+<div class="c"><img src="logo/bieu-tuong.svg" width="96"><span class="n">Biểu tượng</span>bieu-tuong.svg</div>
+<div class="c"><img src="logo/logo-ngang.svg" width="220"><span class="n">Ngang (chính)</span>logo-ngang.svg</div>
+<div class="c"><img src="logo/logo-doc.svg" width="150"><span class="n">Dọc</span>logo-doc.svg</div>
+<div class="c d"><img src="logo/logo-ngang-nen-toi.svg" width="220"><span class="n" style="color:#fff">Nền tối</span>logo-ngang-nen-toi.svg</div>
+<div class="c t"><img src="logo/bieu-tuong-trang.svg" width="80"><span class="n" style="color:#fff">Đơn sắc trắng</span>bieu-tuong-trang.svg</div>
+<div class="c"><img src="logo/bieu-tuong-den.svg" width="80"><span class="n">Đơn sắc đen</span>bieu-tuong-den.svg</div>
+<div class="c"><img src="logo/bieu-tuong-quan-tri.svg" width="80"><span class="n">Quản trị</span>bieu-tuong-quan-tri.svg</div>
+<div class="c"><img src="logo/app-icon-512.svg" width="80" style="border-radius:18px"><span class="n">Icon ứng dụng 512</span>app-icon-512.svg · favicon.svg</div></div>
+<p class="s" style="margin-top:12px">Vùng an toàn quanh logo ≥ ½ chiều cao biểu tượng · cỡ nhỏ nhất: biểu tượng 16 px, logo ngang 120 px rộng · không kéo méo, không đổi màu, không thêm bóng. Bản PNG: <code>logo/png/</code>. Chữ trong logo ngang/dọc dùng Be Vietnam Pro (hệ thống cần cài font; khi in ấn xuất đường nét từ phần mềm thiết kế).</p>
+<h2>3. Màu</h2><div class="g g4">
+<div class="c"><div class="sw" style="background:var(--chinh)"></div><span class="n">Chàm — chính</span><code>#1E3A8A</code></div>
+<div class="c"><div class="sw" style="background:var(--chinh-dam)"></div><span class="n">Chàm đậm — thanh Quản trị</span><code>#172B66</code></div>
+<div class="c"><div class="sw" style="background:var(--ngoc)"></div><span class="n">Ngọc — nguồn/xác thực</span><code>#0E9F8E</code></div>
+<div class="c"><div class="sw" style="background:var(--nhan)"></div><span class="n">Hổ phách — điểm nhấn</span><code>#F59E0B</code></div>
+<div class="c"><div class="sw" style="background:var(--nen)"></div><span class="n">Nền</span><code>#F6F8FB</code></div>
+<div class="c"><div class="sw" style="background:var(--chu)"></div><span class="n">Chữ</span><code>#0F172A</code></div>
+<div class="c"><div class="sw" style="background:var(--thanh-cong)"></div><span class="n">Thành công</span><code>#15803D</code></div>
+<div class="c"><div class="sw" style="background:var(--loi)"></div><span class="n">Lỗi</span><code>#B91C1C</code></div></div>
+<p class="s" style="margin-top:10px">Tỉ lệ dùng: 60% nền sáng · 30% chàm · 8% ngọc · 2% hổ phách. Chế độ tối: dùng bảng <code>mauToi</code> (mặc định Sáng).</p>
+<h2>4. Chữ</h2><div class="c" style="align-items:flex-start;text-align:left"><div style="font-size:30px;font-weight:700;color:var(--chu)">Be Vietnam Pro — Tiêu đề 700</div><div style="font-size:17px;color:var(--chu)">Thân chữ 16–17 px, 400/500. Dấu tiếng Việt đủ, dễ đọc cho người lớn tuổi. Số liệu lớn: 700.</div><div style="font-size:13px">Chú thích 13 px · 500</div></div>
+<h2>5. Thành phần mẫu</h2><div class="c" style="flex-direction:row;justify-content:center"><button class="btn">Nút chính</button><span class="chip">Nguồn: Văn bản chung · Điều 5</span><span style="background:var(--chinh-nhat);color:var(--chinh);border-radius:99px;padding:4px 12px;font-weight:600;font-size:13px">Lãnh đạo · Phường Hương Trà</span></div>
+<h2>6. Giao diện mẫu (mở bằng trình duyệt)</h2><ul><li><a href="../mockup/hom-nay.html">Giao diện lãnh đạo — Hôm nay</a></li><li><a href="../mockup/admin-khoi-tao.html">Giao diện quản trị — Khởi tạo phường/xã</a></li></ul>
+</body></html>
