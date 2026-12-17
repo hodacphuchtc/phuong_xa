@@ -38,9 +38,14 @@ function troLyBen() {
 
 async function dangNhapTrang() {
   const ds = await get("/api/nguoi-dung-demo").catch(() => null);
-  if (!ds) { goc().replaceChildren(h("div", { class: "dn" }, h("div", { class: "loi" }, "Đăng nhập demo đang tắt."))); return; }
+  const tdn = h("input", { type: "text", autocomplete: "username", placeholder: "Tên đăng nhập" });
+  const mk = h("input", { type: "password", autocomplete: "current-password", placeholder: "Mật khẩu" });
+  const vao = async () => { try { const r = await post("/api/dang-nhap", { ten_dang_nhap: tdn.value, mat_khau: mk.value }); toi = null; location.hash = r.vai_tro === "quan_tri" ? "#/qt-don-vi" : "#/hom-nay"; route(); } catch (e) { loiHien(e); } };
+  mk.addEventListener("keydown", (e) => { if (e.key === "Enter") vao(); });
+  const the = h("div", { class: "card" }, h("h2", {}, "Đăng nhập"), h("div", { style: "display:grid;gap:10px" }, tdn, mk, h("button", { class: "btn", on: { click: vao } }, "Đăng nhập")));
+  if (!ds) { goc().replaceChildren(h("div", { class: "dn" }, h("div", { class: "logo" }, h("img", { src: "/ui/nhan-dien/logo/bieu-tuong.svg", alt: "", style: "width:56px;height:56px" }), h("h1", { style: "margin:0" }, "Trợ lý Điều hành")), the)); return; }
   const nhom = {}; for (const u of ds) (nhom[u.don_vi] ??= []).push(u);
-  goc().replaceChildren(h("div", { class: "dn" }, h("div", { class: "logo" }, h("img", { src: "/ui/nhan-dien/logo/bieu-tuong.svg", alt: "", style: "width:56px;height:56px" }), h("div", {}, h("h1", { style: "margin:0" }, "Trợ lý Điều hành"), h("small", { class: "nho" }, "Bản chạy thử trên máy này — chọn một tài khoản MẪU để xem theo vai trò"))),
+  goc().replaceChildren(h("div", { class: "dn" }, h("div", { class: "logo" }, h("img", { src: "/ui/nhan-dien/logo/bieu-tuong.svg", alt: "", style: "width:56px;height:56px" }), h("div", {}, h("h1", { style: "margin:0" }, "Trợ lý Điều hành"), h("small", { class: "nho" }, "Bản chạy thử trên máy này — đăng nhập bằng tài khoản, hoặc chọn một tài khoản MẪU bên dưới"))), the,
     Object.entries(nhom).map(([dv, us]) => h("div", { class: "card" }, h("h2", {}, dv), us.map((u) => h("button", { class: "nd", on: { click: async () => { try { await post("/api/dang-nhap", { id: u.id }); toi = null; location.hash = u.vai_tro === "quan_tri" ? "#/qt-don-vi" : "#/hom-nay"; route(); } catch (e) { loiHien(e); } } } }, h("span", {}, h("b", {}, u.ten), h("br"), h("span", { class: "nho" }, u.nhan_vai_tro)), h("span", { class: "chip m" }, "Vào")))))));
 }
 

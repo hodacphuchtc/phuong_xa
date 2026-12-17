@@ -4,6 +4,7 @@ import { coThe, yeuCau, NHAN_VAI_TRO, VAI_TRO } from "./quyen.mjs";
 import * as nhatKy from "./nhat-ky.mjs";
 import { khoiTaoCore } from "./db.mjs";
 import { GOC_DU_AN } from "./cau-hinh.mjs";
+import { kiem as kiemMatKhau } from "./mat-khau.mjs";
 
 const loi = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -21,7 +22,22 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
     return db.prepare(`SELECT u.id, u.ten, u.vai_tro, d.ten AS don_vi FROM nd_nguoi_dung u JOIN dv_don_vi d ON d.ma = u.ma_don_vi WHERE u.hoat_dong = 1 ORDER BY d.ten, u.id`).all()
       .map((u) => ({ ...u, nhan_vai_tro: NHAN_VAI_TRO[u.vai_tro] }));
   }, { congKhai: true });
+  // Đăng nhập thật: tên đăng nhập + mật khẩu (băm scrypt). Khoá 60 giây sau 5 lần sai liên tiếp.
+  const sai = new Map();
   route("POST", "/api/dang-nhap", ({ body, taoPhien }) => {
+    if (body.ten_dang_nhap !== undefined) {
+      const ten = String(body.ten_dang_nhap).trim().toLowerCase();
+      const s = sai.get(ten);
+      if (s && s.n >= 5 && Date.now() < s.den) throw loi("Sai quá nhiều lần. Vui lòng thử lại sau 1 phút.", 429);
+      const u = db.prepare("SELECT * FROM nd_nguoi_dung WHERE ten_dang_nhap = ? AND hoat_dong = 1").get(ten);
+      if (!u || !kiemMatKhau(body.mat_khau, u.mat_khau_bam)) {
+        sai.set(ten, { n: (s && Date.now() < s.den ? s.n : 0) + 1, den: Date.now() + 60000 });
+        throw loi("Tên đăng nhập hoặc mật khẩu không đúng.", 401);
+      }
+      sai.delete(ten);
+      nhatKy.ghi(db, { maDonVi: u.ma_don_vi, nguoiId: u.id, loai: "dang-nhap" });
+      return { _cookie: taoPhien(u.id), ...nguoiPublic(u) };
+    }
     if (!demo) throw loi("Đăng nhập demo đang tắt.", 404);
     const u = db.prepare("SELECT * FROM nd_nguoi_dung WHERE id = ? AND hoat_dong = 1").get(+body.id);
     if (!u) throw loi("Không tìm thấy người dùng.", 404);
