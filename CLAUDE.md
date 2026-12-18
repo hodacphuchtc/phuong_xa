@@ -49,12 +49,12 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 
 ## BÀN GIAO PHIÊN GẦN NHẤT (18/12/2026 — ghi đè mỗi phiên)
 
-1. **Vừa xong:** bản chạy thử local Gói A–F (commit `dcb73f8`) + đăng nhập thật tên/mật khẩu scrypt (`56cf153`), đã push `origin/master` (repo GitHub đang PUBLIC — cân nhắc chuyển Private).
-2. **Đang dở:** 1.3 · 2.2 · 3.2 · 5.1 · 0.1c · 0.1e (xem "dở — dừng ở" trong PLAN/PLAN.md). Không có file sửa dở.
-3. **Chặn:** NGƯỜI — CEO bấm thử + góp ý; chốt 4 điểm ADR-003. NGOÀI — token bot Telegram + Telegram ID lãnh đạo; văn bản/mẫu báo cáo/danh mục chỉ tiêu thật của Phường (đã xóa nhạy cảm).
-4. **Đã đo, đừng đo lại:** `npm test` 31/31, `npm run check` xanh, click-through trình duyệt thật xanh; đối chiếu bắt đủ 6/6 lỗi cài sẵn.
-5. **Cạm bẫy:** `npm run seed:lam-lai` xóa cả DB → mất 7 tài khoản thật; chạy lại `node scripts/tao-tai-khoan.mjs` (mật khẩu đổi, file ở `OUTPUT/huong-tra/tai-khoan-dang-nhap.txt`, không đọc/in). Lệnh heredoc `node -` có thể bị hook chặn nhầm → dùng Write/Edit. `/mo_session` toàn cục có thể còn tìm PLAN.md ở gốc (đã chuyển vào PLAN/).
-6. **Lệnh:** `npm run check && npm test` · `npm start` (http://127.0.0.1:3939; server đang chạy nền, tắt: `pkill -f "node app/server.mjs"`).
+1. **Vừa xong:** nối bot Telegram @CT_Huong_Tra_Bot (token hợp lệ, getMe xanh). Gắn telegram_id của CEO vào tài khoản id 10 "Chủ tịch UBND phường" (huong-tra) trong data/app.db (gitignore, không nằm trong git). Server chạy nền với TELEGRAM_BOT_TOKEN__HUONG_TRA__10 đặt trên dòng lệnh. Trước đó: Gói A–F + đăng nhập thật, đã push.
+2. **Đang dở:** 1.3 (chờ CEO nhắn thử bot thật; chưa tick) · 2.2 · 3.2 · 5.1 · 0.1c · 0.1e. Không có file sửa dở.
+3. **Chặn:** NGƯỜI — CEO nhắn thử bot; **xoay token ở BotFather (/revoke) vì đã dán vào chat**; chốt 4 điểm ADR-003. NGOÀI — token + Telegram ID các lãnh đạo thật khác; văn bản/mẫu báo cáo/chỉ tiêu thật của Phường.
+4. **Đã đo, đừng đo lại:** npm test 31/31, npm run check xanh, click-through trình duyệt xanh; đối chiếu bắt 6/6 lỗi. Token cũ qua getMe: hợp lệ.
+5. **Cạm bẫy:** token KHÔNG lưu ở đâu → tắt server là mất; sau khi xoay token, đặt biến mới ở shell hoặc .env.local do CEO tự tạo (Claude bị cấm ghi .env*). npm run seed:lam-lai xóa DB, mất tài khoản + telegram_id đã gắn (chạy lại node scripts/tao-tai-khoan.mjs rồi gắn lại id). Heredoc node - có thể bị hook chặn nhầm → dùng node -e hoặc Write/Edit. Repo GitHub đang PUBLIC.
+6. **Lệnh:** npm run check && npm test · npm start (http://127.0.0.1:3939; tắt: pkill -f "node app/server.mjs").
 
 ## TRẠNG THÁI (cập nhật 18/12/2026)
 
@@ -86,7 +86,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
 - Danh sách lãnh đạo Phường Hương Trà (tên, chức vụ, Telegram user id) — để cấp quyền + allowlist bot.
-- Token bot Telegram cho MỖI lãnh đạo (BotFather) — để chạy bot riêng; điền vào env, không đưa vào repo.
+- Token bot Telegram cho các lãnh đạo CÒN LẠI (BotFather) — bot Chủ tịch @CT_Huong_Tra_Bot đã có (token cần xoay vì lộ); điền vào env, không đưa vào repo.
 - Chốt cho BẢN THẬT (ADR-003, 4 điểm — CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật. Bản chạy thử local không cần.
 - Từ Phường Hương Trà (đã xóa nhạy cảm): danh sách phòng/ban + người đứng đầu · danh mục chỉ tiêu KT–XH năm · 3–5 mẫu báo cáo các phòng · 10–20 văn bản chỉ đạo không mật — để làm Gói A–C.
 - CEO xác nhận: AI chạy qua API chỉ với tài liệu không mật; người nhập liệu chính = Văn phòng.

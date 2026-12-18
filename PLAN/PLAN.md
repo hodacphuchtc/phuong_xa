@@ -89,12 +89,13 @@
   - (d) __
   - (e) chặn: MÁY — sau 1.1.
 
-- [ ] **1.3 — Giao diện "Hôm nay" + bot Telegram nhắc việc/cập nhật tiến độ** 🔴 (dở — dừng ở: giao diện + logic bot + mô phỏng bot trong Cài đặt đã chạy và có test; CHƯA thử với Telegram thật vì thiếu token/Telegram ID)
+- [ ] **1.3 — Giao diện "Hôm nay" + bot Telegram nhắc việc/cập nhật tiến độ** 🔴 (dở — dừng ở: giao diện + logic bot + mô phỏng bot trong Cài đặt đã chạy và có test; 18/12: bot @CT_Huong_Tra_Bot đã nối, id Chủ tịch (tài khoản id 10) đã gắn, server chạy với token trong biến môi trường; CHƯA có bằng chứng nhắn–đáp thật)
   - (a) Trang Hôm nay theo `UI/mockup/hom-nay.html` nối dữ liệu thật; bot: nhắc hạn, nhận "cập nhật tiến độ" 1 tin nhắn, token↔lãnh đạo↔đơn vị, user id lạ → im lặng.
   - (b) Chủ tịch nhận nhắc trên Telegram, trả lời cập nhật → web đổi trạng thái; user lạ nhắn bot không nhận phản hồi.
   - (c) Test 2 bot 2 đơn vị không lẫn dữ liệu + smoke test mở từng trang + typecheck/lint/build xanh.
   - (d) __
-  - (e) chặn: NGOÀI — token bot Telegram (BotFather) + Telegram user id lãnh đạo.
+  - (b) chờ anh: nhắn bot @CT_Huong_Tra_Bot, nhận trả lời; nhờ người lạ nhắn thử → bot im lặng.
+  - (e) chặn: NGƯỜI — CEO nhắn thử bot thật; sau đó xoay token (đã lộ trong chat).
 
 ## GIAI ĐOẠN 2 — Gói B: Văn bản chỉ đạo → nhiệm vụ (ước lượng: __)
 
