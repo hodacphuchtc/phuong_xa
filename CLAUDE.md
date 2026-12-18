@@ -49,16 +49,13 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 
 ## BÀN GIAO PHIÊN GẦN NHẤT (18/12/2026 — ghi đè mỗi phiên)
 
-1. **Vừa xong (CHƯA commit):** GĐ 7 — cây phạm vi 3 cấp (ADR-004), bộ não 3 tầng + máy canh, module `chinh-sach`, giao diện trang tin 3 tab (cả nước · thành phố · phường) kiểu cổng tin + bài chi tiết có "Trích dẫn nguồn". `npm run check` xanh (60 test). **DB THẬT** (đã sao lưu `data/sao-luu/app-truoc-gan-cay-*.db`): gán huong-tra → da-nang → vn; nạp **18 tin thật** (5 cả nước · 8 Đà Nẵng · 5 Hương Trà) vào HÀNG CHỜ, link đã kiểm sống 18/18.
-2. **Đang dở:** 7.3 (chờ CEO duyệt 18 tin) · 7.4 (vẽ ảnh GPM) + 1.3 · 2.2 · 3.2 · 5.1 · 0.1c · 0.1e.
-3. **Chặn:** NGƯỜI — bấm "Duyệt tất cả" ở Quản trị → Tin chính sách; khởi động lại server để chạy mã mới; chuyển vault thật sang bố cục mới (chưa — CEO chọn "chưa chuyển"); CEO bấm thử. NGOÀI — Mac mini + GPM (ảnh); token bot Telegram. Cổng Chính phủ/Đà Nẵng/Nhân Dân KHÔNG có RSS → không quét tự động được, tin hằng ngày do quản trị nạp (`node scripts/chinh-sach/nap-tin-that.mjs <tệp.json> --ghi`) hoặc nhập tay trên giao diện.
-4. **Đã đo, đừng đo lại:** npm run check 60/60 · trang tin soi trên trình duyệt thật (tab, chi tiết, trích dẫn) · 18/18 link sống.
-5. **Lịch quét tin (CEO chốt 18/12):** mỗi ngày TRƯỚC 7h, tối đa 5 cả nước + 5 thành phố + 10 phường; tin sạch từ nguồn chính thống tự hiện (có nhật ký). LaunchAgent `vn.satarobo.lanh-dao-quet-tin` (5:30, ngoài thư mục dự án) gọi `claude -p "/quet_tin"` qua `scripts/chinh-sach/chay-quet-ngay.sh`; nhật ký `data/tin-ngay/nhat-ky.log`. Tắt: `launchctl bootout gui/$(id -u)/vn.satarobo.lanh-dao-quet-tin`.
-6. **18/12 tối — thêm:** giao diện ĐIỆN THOẠI rà soát toàn bộ (thanh tab dưới có nhãn, bảng→thẻ, hộp thoại toàn màn); Chính sách là trang MẶC ĐỊNH; ảnh THẬT cắt 16:9 (20/21 tin); module `bo-nao` (nạp chat/giọng nói/tệp/link + Drive 4:00 + nút nạp ngay, LaunchAgent `vn.satarobo.lanh-dao-nap-bo-nao`); ảnh AI vẽ bằng ChatGPT/GPM steg.owner theo cách AGENT_CEO (đã vẽ thử OK); ảnh thật đặt trọn khung 16:9 trên nền mờ (không cắt đầu). **Drive ĐÃ KẾT NỐI** (thư mục công khai BO_NAO, hiện rỗng; không xóa được tệp trên Drive — dùng sổ id chống nạp lại). Giao diện thiết kế lại (menu 5 mục chính + Thêm, thẻ nhanh, 3D, độ mật 2 mức). **Chờ NGƯỜI:** thả thử 1 tệp vào Drive để nghiệm thu; khởi động lại máy chủ (`launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server`).
-7. **18/12 tối (3):** Chính sách = 3 phạm vi 3D + 3 mốc (Hôm nay/1 tuần/1 tháng) ≤ 6 tin; quét 6/6/6 mỗi ngày; tin > 30 ngày TỰ XÓA; tin phường KHÔNG lấy từ cổng phường (xem `.claude/rules/nguon-tin-phuong-xa.md`, áp cho phường mới). **Cảnh báo:** `modules/bo-nao/index.mjs` đang bị một phiên khác sửa (liên kết Drive từng đơn vị, ghi bảng `cfg_cai_dat` của core) → `npm run check` ĐỎ ở máy canh ranh giới module (test vẫn xanh 76/76) — chưa xử lý, cần thống nhất với phiên đó.
-8. **Cạm bẫy:** `npm run seed:lam-lai` xóa cả DB → mất tài khoản thật. Server cũ (`node app/server.mjs`, cổng 3939) đang chạy mã CŨ — tắt và chạy lại. `thu-nghiem` trong DB thật chưa có cha (là đơn vị mẫu). Tin thật ghi tóm tắt bằng lời hệ thống, không chép nguyên văn; tin dự thảo ghi rõ "Dự thảo". Admin chỉ đọc thẳng ở module chinh-sach.
-7. **Vận hành web thật (19/12/2026):** server chạy bằng launchd `~/Library/LaunchAgents/vn.satarobo.lanh-dao-server.plist` (cổng 3940, `CHE_DO_CONG_KHAI=1` tắt đăng nhập demo, token bot Chủ tịch nằm trong plist quyền 600) → https://chutich.agentceo.vn (tunnel `mac-mini`, host khai ở `AGENT_ADMIN/config/ten-mien.json`). Dừng/chạy: `launchctl bootout|bootstrap gui/$(id -u) <plist>`. Tài khoản `admin`, `ct.huongtra`… — mật khẩu ở `OUTPUT/huong-tra/tai-khoan-dang-nhap.txt`; ghi chú đăng nhập trong bộ não chỉ Chủ tịch + admin hỏi được. Telegram admin: chờ ID + token bot riêng.
-9. **Lệnh:** `npm run check` · `node scripts/chinh-sach/nap-tin-that.mjs` (chạy thử, kiểm link) · `node scripts/gan-cay-don-vi.mjs` (chạy thử).
+1. **Vừa xong (ĐÃ commit `5303bf2` + push):** GĐ 7 trong PLAN (7.1–7.10 tick). Cây phạm vi cả nước→thành phố→phường (ADR-004); bộ não 3 tầng + máy canh; module `chinh-sach` (3 phạm vi × 3 mốc hôm nay/1 tuần/1 tháng ≤ 6 tin, quét 6/6/6 mỗi ngày, tự duyệt tin sạch, tin > 30 ngày tự xóa, ảnh thật + ảnh AI ChatGPT/GPM); module `bo-nao` (nạp chữ/giọng nói/tệp/link, Drive công khai, lịch 4:00); giao diện điện thoại + 3D + Chính sách là trang mặc định.
+2. **Đang dở:** 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 (xem PLAN). File chưa commit trong cây làm việc là của PHIÊN KHÁC (`app/web/app.css`, `.claude/rules/giao-dien.md`, `tests/giao-dien-di-dong.test.mjs`) — đừng gom.
+3. **Chặn NGƯỜI:** (a) thả thử 1 tệp vào thư mục Drive rồi bấm "Nạp từ Drive ngay" để nghiệm thu 7.7; (b) sáng mai xem dòng "Cập nhật lúc 05:xx" để nghiệm thu 7.6; (c) khởi động lại máy chủ khi mã đổi: `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server`; (d) CEO bấm thử/góp ý giao diện; (e) token/ID Telegram, dữ liệu thật của Phường (xem "Chờ ngoài"). **NGOÀI:** không.
+4. **Đã đo, đừng đo lại:** cổng Chính phủ/Nhân Dân/Đà Nẵng/phường KHÔNG có RSS → tin hằng ngày đi qua `/quet_tin` (Claude nền) + `nap-tin-that.mjs`. Gemini trong hồ sơ GPM đăng nhập tài khoản khác → bỏ, dùng ChatGPT (đã vẽ thử OK). Cắt chính giữa ảnh làm mất đầu người → ảnh lệch > 6% đặt TRỌN trên nền mờ (`anh-that.mjs`). Thư mục Drive BO_NAO công khai, đọc được, hiện RỖNG.
+5. **Cạm bẫy:** `npm run seed:lam-lai` xóa cả DB thật. `replaceChildren(null|mảng)` in chữ "null"/"[object]" → dùng `...mảng` + lọc null. Điện thoại/Cloudflare giữ CSS cũ → máy chủ đã gửi `no-store`. ID thư mục Drive KHÔNG được vào repo công khai: ở `config/bo-nao.local.json` (gitignore). gitleaks báo nhầm chuỗi base64 → đừng để chuỗi dài trong test. **`npm run check` ĐỎ ở máy canh ranh giới module**: `modules/bo-nao/index.mjs` (hunk của phiên khác: liên kết Drive từng đơn vị) ghi bảng `cfg_cai_dat` của core — cần sửa (đưa bảng vào `bn_` hoặc gọi qua dịch vụ core). Test 76/76 xanh.
+6. **Vận hành web thật:** launchd `vn.satarobo.lanh-dao-server` (cổng 3940, `CHE_DO_CONG_KHAI=1`, token bot trong plist quyền 600) → https://chutich.agentceo.vn. Lịch: `vn.satarobo.lanh-dao-nap-bo-nao` 4:00 · `vn.satarobo.lanh-dao-quet-tin` 5:30 (nhật ký `data/tin-ngay/nhat-ky.log`); tắt: `launchctl bootout gui/$(id -u)/<nhãn>`. Mật khẩu tài khoản ở `OUTPUT/huong-tra/tai-khoan-dang-nhap.txt` (không đọc/in).
+7. **Lệnh:** `node --test tests/` (76) · `npm run check` (đỏ như mục 5) · `node scripts/chinh-sach/ve-anh-tin.mjs` (chạy thử) · luật nguồn tin phường: `.claude/rules/nguon-tin-phuong-xa.md`.
 
 ## TRẠNG THÁI (cập nhật 18/12/2026)
 
@@ -71,7 +68,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - Bộ nhận diện "Trợ lý Điều hành" (CEO chốt hướng A chàm–ngọc, không mascot): `config/thuong-hieu.json`, logo SVG/PNG `UI/nhan-dien/logo/`, `scripts/sinh-token-ui.mjs`→`UI/tokens.css`, rule `thuong-hieu.md` + `giao-dien.md`, trang xem `UI/nhan-dien/bo-nhan-dien.html`, mockup `UI/mockup/{hom-nay,admin-khoi-tao}.html` (dữ liệu mẫu).
 - Bản chạy thử local Gói A–C + họp + đề xuất quyết định + hỏi–đáp + báo cáo điều hành (17/12): `modules/{core,cong-viec,van-ban,chi-tieu,bao-cao,cuoc-hop,phan-tich}`, `app/` (máy chủ, giao diện, bot, seed), `tests/` 29 test xanh, `scripts/kiem-ranh-gioi-module.mjs`, cổng độ mật chặn mật nhà nước, ẩn danh hóa trước AI, kiểm đối chiếu 6 loại lỗi có nguồn.
 - Lộ trình chuyển vào thư mục `PLAN/` (PLAN/PLAN.md).
-- GĐ 7 (18/12): cây phạm vi 3 cấp + bộ não 3 tầng + module `chinh-sach` + giao diện Chính sách (xem PLAN 7.1–7.5; ADR-004).
+- GĐ 7 (18/12, PLAN 7.1–7.10): cây phạm vi 3 cấp (ADR-004) + bộ não 3 tầng + bảng tin chính sách (3 phạm vi × 3 mốc, ảnh thật/AI, quét hằng ngày 5:30, tự dọn > 30 ngày) + nạp bộ não (chat/giọng nói/tệp/link/Drive 4:00) + giao diện điện thoại/3D. Đã commit `5303bf2`, đã push.
 - `INPUT/`, `OUTPUT/` + symlink `~/TRUYEN_DATA/LANH_DAO_PHUONG_XA/{INPUT,OUTPUT}` (mẫu AGENT_CEO); dữ liệu thật gitignore.
 
 ### ĐANG DỞ
@@ -82,15 +79,14 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 
 ### BƯỚC TIẾP THEO (theo thứ tự)
 
-1. CEO bấm thử bản local (README.md mục "Chạy thử") rồi góp ý — đặc biệt trang Hôm nay, Công việc, Văn bản (nạp + duyệt đề xuất), Chỉ tiêu, Báo cáo (đối chiếu/đánh giá phòng/xuất báo cáo), Trợ lý.
-2. Nạp thật (CEO/Phường): danh sách phòng/ban + chỉ tiêu năm + mẫu báo cáo + văn bản chỉ đạo không mật → đo lại 2.2 và 3.2 bằng dữ liệu Phường (đã xóa nhạy cảm).
-3. Token bot Telegram + Telegram ID lãnh đạo → hoàn tất 1.3.
-4. Điền hồ sơ thật cho vault `huong-tra`; nạp văn bản Nhà nước vào `CHUNG` (0.1e).
-5. Chốt 4 điểm ADR-003 cho bản thật (CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật trước khi cho người dùng thật vào.
+1. Nghiệm thu 7.6/7.7 (xem bàn giao mục 3) rồi xử lý máy canh ranh giới đang đỏ (bo-nao ghi `cfg_cai_dat`).
+2. CEO góp ý giao diện mới; nạp thật (CEO/Phường): phòng/ban + chỉ tiêu năm + mẫu báo cáo + văn bản chỉ đạo không mật → đo lại 2.2 và 3.2.
+3. Token bot Telegram các lãnh đạo còn lại + Telegram ID → hoàn tất 1.3; chuyển vault thật sang bố cục 3 tầng khi CEO chốt (hiện bố cục cũ vẫn dùng được).
+4. Chốt 4 điểm ADR-003 cho bản thật (CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật; cân nhắc chuyển repo GitHub sang Private.
 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
-- URL kênh RSS chính thống để quét tin chính sách (Cổng Chính phủ, cổng thành phố Đà Nẵng…) — điền vào `config/nguon-tin.json` rồi bật `bat:true`; Mac mini + hồ sơ GPM để vẽ ảnh minh họa tin.
+- (Đã gỡ) RSS: các cổng chính thống không có RSS — tin hằng ngày qua `/quet_tin`; vẽ ảnh AI chạy được trên Mac mini (GPM + ChatGPT).
 - Danh sách lãnh đạo Phường Hương Trà (tên, chức vụ, Telegram user id) — để cấp quyền + allowlist bot.
 - Token bot Telegram cho các lãnh đạo CÒN LẠI (BotFather) — bot Chủ tịch @CT_Huong_Tra_Bot đã có (token cần xoay vì lộ); điền vào env, không đưa vào repo.
 - Chốt cho BẢN THẬT (ADR-003, 4 điểm — CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật. Bản chạy thử local không cần.
@@ -103,6 +99,9 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 | ---- | ---------- | ----- |
 | 17/12/2026 | Vault Obsidian THEO ĐƠN VỊ (phường/xã) + vault CHUNG chỉ-đọc, cô lập 3 lớp — ADR-002 (thay một phần ADR-001); admin/lãnh đạo tách giao diện | CEO yêu cầu: dữ liệu mật giữa phường/xã, cấm đọc chéo |
 | 18/12/2026 | Cây phạm vi 3 cấp (cả nước → thành phố → phường) + admin ĐỌC THẲNG nội dung riêng (có nhật ký, Chủ tịch xem được) — ADR-004; Hương Trà thuộc Đà Nẵng; tin chính sách chỉ quét từ cổng chính thống, qua hàng chờ duyệt | CEO duyệt plan 18/12/2026 |
+| 18/12/2026 | Tin phường KHÔNG lấy từ cổng điện tử của phường; lấy báo/cổng chính thống khác; tin > 30 ngày tự xóa; quét tối đa 6/6/6 mỗi ngày — `.claude/rules/nguon-tin-phuong-xa.md` | CEO chốt 18/12/2026: tránh trùng, tiết kiệm tài nguyên; áp cho mọi phường |
+| 18/12/2026 | Ảnh thật đặt TRỌN khung 16:9 (cắt nhẹ chỉ khi lệch ≤ 6%); ảnh AI vẽ bằng ChatGPT/GPM steg.owner, luôn có nhãn AI | bài học AGENT_CEO: cắt giữa làm mất đầu người; CEO duyệt 18/12 |
+| 18/12/2026 | Độ mật chỉ còn 2 mức hiển thị: Chung / Chỉ Chủ tịch | "Nội bộ" và "Thường" không khác nhau về ai xem — CEO muốn gọn |
 | 17/12/2026 | Dùng bộ khung chuẩn từ skill `khoi-tao-du-an` | Tái dùng hệ điều hành đã kiểm chứng: não 4 tầng, nghiệm thu bằng DEMO, decision log, sổ sẹo |
 | 17/12/2026 | CHUNG nạp thủ công + quét nguồn công khai của Nhà nước (qua hàng chờ duyệt); nội dung `mat` của đơn vị chỉ Chủ tịch xem; admin chỉ cấu hình, đọc nội dung phải "mở khóa khẩn cấp" có nhật ký + báo Chủ tịch — ADR-002 | CEO chốt 17/12/2026 |
 | 17/12/2026 | Phương án ứng dụng cho Chủ tịch phường: "Nhiệm vụ" là xương sống; số liệu do code tính, AI chỉ trích xuất/diễn đạt; có nguồn mọi nhận định; mật nhà nước bị chặn ở cổng nạp; lộ trình Gói A–F (A–C là lõi); thêm module `chi-tieu`, `cuoc-hop`, `phan-tich` | CEO duyệt phương án 17/12/2026 (nguồn: 2 tài liệu của Phường) |
@@ -112,5 +111,6 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 ## CẢNH BÁO / CẠM BẪY (đã trả giá, đừng lặp lại)
 
 - **Máy canh cô lập từng bắt lỗi giả trong chính văn bản quy tắc** (ví dụ link thoát vault viết nguyên văn bị coi là vi phạm): ví dụ trong ghi chú vault phải mô tả bằng lời, không viết cú pháp link thoát.
+- **Repo GitHub CÔNG KHAI: không đưa ID/URL chia sẻ (thư mục Drive…), token, dữ liệu thật vào tệp được commit** — để ở `config/*.local.json`/env (gitignore); gitleaks chặn commit là đúng, đừng `--no-verify`.
 - (chưa có thêm — mỗi lần trả giá, ghi 1 dòng: **bài học in đậm** + vì sao, để session sau
   không lặp lại)

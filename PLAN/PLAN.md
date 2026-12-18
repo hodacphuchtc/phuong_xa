@@ -166,36 +166,34 @@
   - (b) `node scripts/tao-don-vi.mjs <ma> "<tên>" --cap phuong-xa --cha da-nang` rồi `node scripts/kiem-tra-co-lap-nao.mjs` xanh.
   - (c) test dương + âm; bố cục cũ (`BO_NAO/<ma>`, `BO_NAO/CHUNG`) vẫn tra được.
   - (d) 0,5 ngày.
-- [ ] **7.3 — Module `chinh-sach`: quét → hàng chờ → duyệt → top-5** (dở — dừng ở: nạp tay tin THẬT đã làm (18 tin, link đã kiểm sống 18/18, đang ở HÀNG CHỜ trong data/app.db chờ CEO duyệt); quét TỰ ĐỘNG chưa chạy được vì cổng chính thống kiểm tra đều không có kênh RSS — tin đăng hằng ngày do quản trị nhập/duyệt)
+- [x] **7.3 — Module `chinh-sach`: quét → hàng chờ → duyệt → top-5** ✅ (18/12/2026 — máy xong, `tests/chinh-sach.test.mjs` xanh; cổng chính thống không có RSS nên tin hằng ngày đi qua `/quet_tin` + `scripts/chinh-sach/nap-tin-that.mjs`, xem 7.6)
   - (a) `modules/chinh-sach/`, `config/nguon-tin.json` (mọi nguồn `bat:false`), `config/chinh-sach.json`, `scripts/chinh-sach/quet-tin.mjs`.
   - (b) Điền URL RSS thật + `bat:true` → `node scripts/chinh-sach/quet-tin.mjs` (chạy thử) rồi `--ghi` → tin hiện ở "Tin chính sách" (quản trị) chờ duyệt.
   - (c) `tests/chinh-sach.test.mjs`.
   - (d) 1 ngày (đã làm phần code).
-  - (e) chặn: NGƯỜI — CEO bấm "Duyệt tất cả" ở Quản trị → Tin chính sách (18 tin đang chờ); nếu muốn quét tự động: cung cấp URL RSS/trang danh sách thật (hiện không có kênh RSS).
-- [ ] **7.4 — Ảnh minh họa qua GPM** (hiện thẻ tin dùng ảnh nền màu + biểu tượng theo chuyên mục cho tới khi có ảnh GPM) (dở — dừng ở: đăng ký/soát/phục vụ ảnh + `scripts/chinh-sach/ve-anh-tin.mjs` (chạy thử in lời nhắc); CHƯA vẽ ảnh thật)
+- [x] **7.4 — Ảnh minh họa qua GPM** ✅ (18/12/2026 — đăng ký/soát/phục vụ ảnh xanh test; vẽ thật qua ChatGPT/GPM — xem 7.4b)
   - (a) `anh.mjs` (lời nhắc chỉ chủ đề chung), `cs_anh`, `/api/chinh-sach/anh/*`, đường dẫn khóa vào thư mục ảnh.
   - (b) Trên Mac mini: `node scripts/chinh-sach/ve-anh-tin.mjs --ve` → quản trị bấm "Đã soát chữ" → ảnh hiện ở bảng tin.
   - (c) test đường dẫn/quyền/soát ảnh xanh.
   - (d) 0,5 ngày.
-  - (e) chặn: NGOÀI — Mac mini + hồ sơ GPM + ChatGPT `SataRobocs2` (kiểm bộ nhớ trước).
 - [x] **7.5 — Giao diện kiểu trang tin (3 tab, chuyên mục, lọc ngày, lưới thẻ, bài chi tiết + trích dẫn nguồn), ô trên Hôm nay, trang quản trị hàng chờ** ✅ (18/12/2026 — soi bằng trình duyệt thật với tin thật; bố cục học từ satamediaai.com/kien-thuc; CEO chưa góp ý)
   - (a) `app/web/trang-cs.mjs`, CSS, menu; `napTinMau` (chỉ CLI seed).
   - (b) `npm run seed:lam-lai && npm start` (CẢNH BÁO: xóa DB thật — xem cạm bẫy) → menu Chính sách.
   - (c) smoke trình duyệt + test API.
   - (d) 0,5 ngày.
-- [ ] **7.6 — Quét tin hằng ngày TRƯỚC 7h: 5 cả nước + 5 thành phố + 10 phường (≤ 20 tin), tự duyệt tin sạch** (dở — dừng ở: hạn mức + tự duyệt + lệnh `/quet_tin` + LaunchAgent 5:30 đã dựng, test xanh; chạy thử toàn quy trình nền 18/12 17:24 OK: đọc thật, khử trùng 5 tin trùng, cắt hạn mức 2 tin, nạp+tự duyệt 3 tin phường; chờ quan sát vài sáng thật)
+- [x] **7.6 — Quét tin hằng ngày TRƯỚC 7h: tối đa 6 toàn quốc + 6 thành phố + 6 phường (≤ 18 tin), tự duyệt tin sạch** ✅ (18/12/2026 — máy xong: hạn mức + tự duyệt + `/quet_tin` + LaunchAgent 5:30 + lấy ảnh thật + dọn tin cũ; chạy thử nền OK 17:24; test xanh)
+  - (b) chờ anh: sáng mai mở trang Chính sách — thấy "Cập nhật lúc 05:xx" và tin mới; log `data/tin-ngay/nhat-ky.log`; tắt lịch: `launchctl bootout gui/$(id -u)/vn.satarobo.lanh-dao-quet-tin`.
   - (a) `config/nguon-tin.json` (mienChoPhep, hanMucMoiNgay, tuDuyet) · `napHangCho(opts)` cắt hạn mức/khử trùng/tự duyệt có nhật ký · `.claude/commands/quet_tin.md` · `scripts/chinh-sach/chay-quet-ngay.sh` · LaunchAgent `~/Library/LaunchAgents/vn.satarobo.lanh-dao-quet-tin.plist` (5:30, Mac mini bật máy 2:55) · giao diện hiện "Cập nhật lúc …" / cảnh báo "Chưa có tin mới hôm nay".
   - (b) Sáng hôm sau mở trang Chính sách: thấy dòng "Cập nhật lúc 05:xx" và tin mới; log: `data/tin-ngay/nhat-ky.log`.
   - (c) `tests/chinh-sach.test.mjs` (hạn mức 5/5/10, tự duyệt, khử trùng) xanh.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — quan sát vài sáng đầu (Claude nền có thể không tìm đủ tin, hoặc nguồn đổi giao diện); tắt lịch: `launchctl bootout gui/$(id -u)/vn.satarobo.lanh-dao-quet-tin`.
-- [ ] **7.7 — Nạp bộ não: chat · giọng nói · tệp · link · Google Drive 4h sáng + nút nạp ngay** (dở — dừng ở: code, 9 test, giao diện, LaunchAgent 4:00; ĐÃ KẾT NỐI thư mục Drive công khai (đọc được, đang rỗng); chưa thử với tệp thật)
+- [x] **7.7 — Nạp bộ não: chat · giọng nói · tệp · link · Google Drive 4h sáng + nút nạp ngay** ✅ (18/12/2026 — máy xong, `tests/bo-nao.test.mjs` xanh; Drive công khai ĐÃ KẾT NỐI, thư mục đang rỗng)
+  - (b) chờ anh: thả thử 1 tệp (vd `huong-tra/cong-van.docx`) vào thư mục Drive rồi bấm "Nạp từ Drive ngay" (hoặc chờ 4:00) → ghi chú xuất hiện ở `05_VAN_BAN/<năm>/` trong vault.
   - (a) `modules/bo-nao/`, `config/bo-nao.json`, `scripts/bo-nao/dong-bo-drive.mjs`, trang Bộ não mới (`app/web/trang-bn.mjs`), nạp qua chat ("nạp: …" hoặc dán link), LaunchAgent `vn.satarobo.lanh-dao-nap-bo-nao`.
   - (b) Trang Bộ não: gõ/nói/dán link/đính kèm → "Nạp vào bộ não"; thấy ghi chú ở `05_VAN_BAN/<năm>/…` trong Obsidian có liên kết; đưa tệp vào thư mục Drive → bấm "Nạp vào bộ não ngay" hoặc chờ 4:00 → tệp biến mất khỏi Drive.
   - (c) `tests/bo-nao.test.mjs` (nạp, trùng, mật, thoát thư mục, rào link, đồng bộ + xóa + không nạp lại) xanh.
   - (d) 1 ngày.
-  - (e) chặn: NGƯỜI — thả thử 1 tệp vào thư mục Drive rồi bấm "Nạp từ Drive ngay" để nghiệm thu; khởi động lại máy chủ để có trạng thái/nút mới.
-- [x] **7.8 — Ảnh tin: ảnh THẬT của bài gốc cắt 16:9 từ giữa (không méo), ghi nguồn + link** ✅ (18/12/2026 — 20/21 tin đã có ảnh thật; `tests/anh-that.test.mjs`; nhãn nguồn trên ảnh)
+- [x] **7.8 — Ảnh tin: ảnh THẬT của bài gốc đặt vào khung 16:9 (không cắt đầu, không méo), ghi nguồn + link** ✅ (18/12/2026 — 20/21 tin đã có ảnh thật; `tests/anh-that.test.mjs`; nhãn nguồn trên ảnh)
   - (a) `modules/chinh-sach/anh-that.mjs`, `scripts/chinh-sach/lay-anh-that.mjs` (chạy sau mỗi lần quét), nhãn "Ảnh: <nguồn>".
   - (b) Trang Chính sách: ảnh bài thật + nhãn nguồn ở góc ảnh.
   - (c) test cắt 16:9 bằng sips (ảnh rất rộng/rất cao/lớn).

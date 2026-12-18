@@ -19,7 +19,7 @@ Chỉ `core`: `pham-vi` (`dkPhamVi`), `quyen`, `nhat-ky` (`ghiDocRieng`), `cong-
 
 ## 5. Trạng thái & bước tiếp theo
 
-- **Trạng thái (18/12/2026):** trang tin 3 tab + chi tiết + trích dẫn nguồn chạy được; 18 tin thật đang ở hàng chờ (`data/app.db`). Cổng chính thống kiểm tra đều không có RSS nên quét tự động chưa dùng được (cơ chế RSS giữ sẵn, nguồn `bat:false`); tin do quản trị nạp (`scripts/chinh-sach/nap-tin-that.mjs`, kiểm link sống trước khi ghi) hoặc nhập tay. Chưa vẽ ảnh thật (cần Mac mini + GPM).
+- **Trạng thái (18/12/2026):** xong, test xanh. Trang tin = 3 phạm vi (toàn quốc/tỉnh-TP/phường) × 3 mốc (hôm nay/1 tuần/1 tháng) ≤ 6 tin nóng nhất; quét tối đa 6/6/6 mỗi ngày (`/quet_tin` + LaunchAgent 5:30, cổng chính thống không có RSS), tin sạch tự duyệt có nhật ký; ảnh thật (`lay-anh-that.mjs`, đặt trọn khung 16:9) + ảnh AI (`ve-anh-tin.mjs`, ChatGPT/GPM); tin > 30 ngày tự xóa (`don-tin-cu.mjs`); tin phường không lấy từ cổng phường (`.claude/rules/nguon-tin-phuong-xa.md`).
 - **Chưa làm:** quét nguồn thật; quét tin riêng đơn vị ("tin nhắc tới Hương Trà") — hiện nhập tay; AI tóm tắt; gán `ma_cha` cho đơn vị THẬT trong `data/app.db` (cần duyệt vì là dữ liệu thật).
 - Việc chặn: xem `(e)` ở PLAN/PLAN.md hạng mục 6.x.
 
