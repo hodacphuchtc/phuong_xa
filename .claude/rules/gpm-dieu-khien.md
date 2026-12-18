@@ -8,7 +8,8 @@
    Cấm ChatGPT/Gemini desktop, Chrome thường, Claude in Chrome cho các việc dự án này điều khiển. CEO tự đăng nhập; máy không nhập/lưu mật khẩu.
 2. **Tài khoản được duyệt:** ChatGPT = `SataRobocs2` (Business); Flow/Gemini/NotebookLM = `steg.owner@gmail.com`.
    Công cụ kiểm trước khi làm; tài khoản khác → DỪNG, báo, không tự đổi.
-3. **Vẽ ảnh mặc định = ChatGPT:** `node scripts/gpm/ve-anh-chatgpt.mjs ve --prompt "<MỘT DÒNG>" --ra UI/<tệp>.png`.
+3a. **Ảnh minh họa cho TIN chính sách (CEO 18/12/2026) = ChatGPT trong GPM steg.owner, ĐÚNG CÁCH AGENT_CEO** (`AGENT_ADMIN/scripts/nhuong-quyen/ve-anh-gpt.mjs`, luật `ve-anh-mac-dinh-gpt.md`, `anh-tin-khong-cat-dau.md`): chạy `node scripts/chinh-sach/ve-anh-tin.mjs --ve`. Kiểu "ảnh chụp như thật", AI KHÔNG vẽ chữ, không vẽ người thật; ảnh được đặt vào khung 16:9 (lệch ít → cắt nhẹ, lệch nhiều → đặt TRỌN trên nền mờ, KHÔNG cắt đầu/không méo); ảnh AI luôn có nhãn "Ảnh minh họa do AI tạo" và phải được soát bằng mắt. Tin có ảnh THẬT trong bài gốc thì dùng ảnh thật (`lay-anh-that.mjs`), ghi nguồn + link. Sai tài khoản → dừng, CEO tự đăng nhập.
+3. **Vẽ ảnh mặc định (việc khác) = ChatGPT:** `node scripts/gpm/ve-anh-chatgpt.mjs ve --prompt "<MỘT DÒNG>" --ra UI/<tệp>.png`.
    Soạn prompt → vẽ → tải về → soát chữ tiếng Việt (dấu, chính tả) → ảnh lưu `UI/` (nhận diện, mockup) hoặc `OUTPUT/<mã-đơn-vị>/` (sản phẩm cho một đơn vị).
 4. **Dữ liệu cấm đưa vào prompt gửi ChatGPT/Flow:** mọi thông tin thật của phường/xã, lãnh đạo, văn bản mật, token/khóa; chỉ dùng
    mô tả + dữ liệu mẫu ghi rõ "Dữ liệu mẫu". Lưu ý hội thoại nằm trong lịch sử workspace Business.

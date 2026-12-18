@@ -1,0 +1,22 @@
+{
+  "id": "bo-nao",
+  "name": "Nạp bộ não (chat, giọng nói, tệp, link, Google Drive)",
+  "version": "0.1.0",
+  "navigation": [
+    "#/bo-nao"
+  ],
+  "permissions": [
+    "bo-nao.nap",
+    "bo-nao.dong-bo"
+  ],
+  "entities": [
+    "bn_ghi_chu",
+    "bn_da_nap",
+    "bn_dong_bo"
+  ],
+  "dependencies": [
+    "core"
+  ],
+  "eventsPublished": [],
+  "eventsConsumed": []
+}

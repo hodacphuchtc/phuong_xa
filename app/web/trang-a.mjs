@@ -1,4 +1,5 @@
 import { h, get, post, nhan, thongBao, loiHien, hopThoai, dangKyTrang, moc, dinhDang } from "/ui.mjs";
+import { oChinhSach } from "/trang-cs.mjs";
 
 const thanh = (p) => h("div", { class: "thanh", title: `${p}%` }, h("i", { style: `width:${p}%` }));
 
@@ -9,11 +10,12 @@ dangKyTrang("hom-nay", async (toi) => {
   const dong = (r) => h("div", { class: "row bam", style: "cursor:pointer", on: { click: () => (location.hash = `#/cong-viec?id=${r.id}`) } },
     h("span", { class: `dot ${r.nhan === "sap-han" || r.nhan === "cho-xac-nhan" ? "w" : r.canh_bao ? "r" : ""}` }),
     h("div", { class: "t" }, r.tieu_de, h("br"), h("small", {}, `${r.chu_tri_ten ?? "Chưa giao phòng"}${r.han ? ` · hạn ${r.han_vn}` : ""}`)), nhan(r.nhan, r.nhan_chu + (r.so_ngay_tre ? ` ${r.so_ngay_tre} ngày` : "")));
+  const chinhSach = await oChinhSach();
   return h("div", {}, h("h1", {}, "Chào buổi sáng"), h("p", { class: "sub" }, `${d.hom_nay_vn} · ${toi.don_vi}`),
     h("div", { class: "stats" }, the(d.so.can_xu_ly, "Nhiệm vụ đang thực hiện"), the(d.so.qua_han, "Quá hạn / tồn đọng", "w"), the(d.so.sap_han, "Sắp đến hạn", "w"),
       toi.quyen.xacNhanHoanThanh ? the(d.so.cho_xac_nhan, "Chờ anh/chị xác nhận hoàn thành", "g") : the(d.so.van_ban_cho_duyet, "Đề xuất chờ duyệt", "g")),
     h("div", { class: "cols" }, h("div", { class: "card" }, h("h2", {}, "Việc cần chú ý"), d.can_chu_y.length ? d.can_chu_y.map(dong) : h("div", { class: "rong" }, "Không có việc cần chú ý. 👍")),
-      h("div", { class: "card" }, h("h2", {}, "Lịch hôm nay"), d.lich.length ? d.lich.map((l) => h("div", { class: "row" }, h("b", {}, l.gio ?? "—"), h("div", { class: "t" }, l.ten, h("br"), h("small", {}, l.dia_diem ?? "")))) : h("div", { class: "rong" }, "Hôm nay chưa có cuộc họp nào."))));
+      h("div", { class: "card" }, h("h2", {}, "Lịch hôm nay"), d.lich.length ? d.lich.map((l) => h("div", { class: "row" }, h("b", {}, l.gio ?? "—"), h("div", { class: "t" }, l.ten, h("br"), h("small", {}, l.dia_diem ?? "")))) : h("div", { class: "rong" }, "Hôm nay chưa có cuộc họp nào."))), chinhSach);
 });
 
 // ---------------- Công việc ----------------
@@ -29,7 +31,7 @@ dangKyTrang("cong-viec", async (toi) => {
       h("div", { class: "tabs" }, LOC.map(([k, t]) => h("button", { class: loc === k ? "on" : "", on: { click: () => { loc = k; ve(); } } }, t))),
       toi.quyen.giaoViec ? h("button", { class: "btn nho cach", on: { click: () => bieuMauMoi(phongs, ve) } }, "+ Giao nhiệm vụ mới") : null,
       h("div", { class: "card cach" }, ds.length ? h("table", { class: "bang" }, h("tr", {}, ["Mã", "Nhiệm vụ", "Chủ trì", "Hạn", "Tiến độ", "Tình trạng"].map((t) => h("th", {}, t))),
-        ds.map((r) => h("tr", { class: "bam", on: { click: () => chiTiet(r.id, toi, ve) } }, h("td", {}, `#${r.id}`), h("td", {}, r.tieu_de, r.do_mat === "han-che" ? h("span", { class: "nhan cao", style: "margin-left:6px" }, "Hạn chế") : null),
+        ds.map((r) => h("tr", { class: "bam", on: { click: () => chiTiet(r.id, toi, ve) } }, h("td", {}, `#${r.id}`), h("td", {}, r.tieu_de, r.do_mat === "han-che" ? h("span", { class: "nhan cao", style: "margin-left:6px" }, "Chỉ Chủ tịch") : null),
           h("td", {}, r.chu_tri_ten ?? "—"), h("td", {}, r.han_vn || "Thường xuyên"), h("td", {}, thanh(r.tien_do)), h("td", {}, nhan(r.nhan, r.nhan_chu))))) : h("div", { class: "rong" }, "Không có nhiệm vụ nào trong nhóm này.")));
   }
   await ve();
@@ -41,7 +43,7 @@ function bieuMauMoi(phongs, lamMoi) {
   const ten = h("input", { placeholder: "Nội dung nhiệm vụ", style: "grid-column:1/-1" });
   const ct = h("select", {}, h("option", { value: "" }, "— Phòng chủ trì —"), phongs.map((p) => h("option", { value: p.id }, p.ten)));
   const han = h("input", { type: "date" });
-  const mat = h("select", {}, [["noi-bo", "Nội bộ"], ["thuong", "Thường"], ["han-che", "Hạn chế (chỉ Chủ tịch)"]].map(([v, t]) => h("option", { value: v }, t)));
+  const mat = h("select", {}, [["noi-bo", "Chung (cả đơn vị)"], ["han-che", "Chỉ Chủ tịch"]].map(([v, t]) => h("option", { value: v }, t)));
   const hop = hopThoai("Giao nhiệm vụ mới", h("div", { class: "form" }, h("label", { class: "full" }, "Nội dung", ten), h("label", {}, "Chủ trì", ct), h("label", {}, "Hạn hoàn thành", han), h("label", {}, "Mức hạn chế", mat),
     h("div", { class: "full" }, h("button", { class: "btn", on: { click: async () => { try { await post("/api/nhiem-vu", { tieu_de: ten.value, chu_tri_phong_id: ct.value ? +ct.value : null, han: han.value || null, do_mat: mat.value }); hop.remove(); thongBao("Đã giao nhiệm vụ."); lamMoi(); } catch (e) { loiHien(e); } } } }, "Giao việc"))));
 }
@@ -74,13 +76,13 @@ dangKyTrang("van-ban", async (toi) => {
       toi.quyen.nhapLieu ? khungNap(ve) : null,
       dx.length ? h("div", { class: "card cach" }, h("h2", {}, `Đề xuất nhiệm vụ chờ duyệt (${dx.length})`), dx.map((d) => deXuat(d, phongs, ve))) : null,
       h("div", { class: "card cach" }, h("h2", {}, "Văn bản đã nạp"), vb.length ? h("table", { class: "bang" }, h("tr", {}, ["Số hiệu", "Trích yếu", "Ngày", "Độ mật", "Đề xuất"].map((t) => h("th", {}, t))),
-        vb.map((v) => h("tr", {}, h("td", {}, v.so_hieu ?? "—"), h("td", {}, v.trich_yeu), h("td", {}, v.ngay_vn), h("td", {}, v.do_mat === "han-che" ? "Hạn chế" : v.do_mat === "noi-bo" ? "Nội bộ" : "Thường"), h("td", {}, `${v.da_duyet} đã duyệt · ${v.cho_duyet} chờ`)))) : h("div", { class: "rong" }, "Chưa có văn bản nào.")));
+        vb.map((v) => h("tr", {}, h("td", {}, v.so_hieu ?? "—"), h("td", {}, v.trich_yeu), h("td", {}, v.ngay_vn), h("td", {}, v.do_mat === "han-che" ? "Chỉ Chủ tịch" : v.do_mat === "noi-bo" ? "Nội bộ" : "Thường"), h("td", {}, `${v.da_duyet} đã duyệt · ${v.cho_duyet} chờ`)))) : h("div", { class: "rong" }, "Chưa có văn bản nào.")));
   }
   await ve(); return vung;
 });
 function khungNap(ve) {
   const so = h("input", { placeholder: "Số hiệu (vd 45/UBND-VP)" }), ty = h("input", { placeholder: "Trích yếu" }), ngay = h("input", { type: "date" });
-  const mat = h("select", {}, [["noi-bo", "Nội bộ"], ["thuong", "Thường (công khai)"], ["han-che", "Hạn chế (chỉ Chủ tịch)"], ["mat-nha-nuoc", "Mật nhà nước ⛔ (sẽ bị từ chối)"]].map(([v, t]) => h("option", { value: v }, t)));
+  const mat = h("select", {}, [["noi-bo", "Chung (cả đơn vị)"], ["han-che", "Chỉ Chủ tịch"]].map(([v, t]) => h("option", { value: v }, t)));
   const nd = h("textarea", { rows: 6, placeholder: "Dán nội dung văn bản, hoặc chọn tệp .docx/.txt bên dưới" });
   const tep = h("input", { type: "file", accept: ".docx,.txt,.md" });
   const kq = h("div", {});

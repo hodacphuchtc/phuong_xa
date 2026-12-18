@@ -4,6 +4,8 @@ import { goi } from "../../modules/core/dich-vu.mjs";
 // xuLyLenh là hàm thuần theo (db, telegramId, text) nên kiểm thử được mà không cần token thật.
 const TRO_GIUP = "Lệnh:\n/viec — việc cần chú ý\n/capnhat <mã> <tiến độ %> [ghi chú]\n/xong <mã> [bằng chứng]\n/xacnhan <mã> (Chủ tịch)\n/hoi <câu hỏi>";
 
+const TRO_GIUP_QT = "Quản trị — hỏi theo tên phường:\n/hoi <tên phường> <câu hỏi>\nví dụ: /hoi Phường Hương Trà việc quá hạn\n/hoi Phường Hương Trà thông tin đăng nhập\nMọi lần đọc nội dung riêng của phường đều ghi nhật ký cho Chủ tịch phường đó.";
+
 export async function xuLyLenh(db, telegramId, text) {
   if (!telegramId) return null;
   const n = db.prepare("SELECT * FROM nd_nguoi_dung WHERE telegram_id = ? AND hoat_dong = 1").get(String(telegramId));
@@ -11,7 +13,7 @@ export async function xuLyLenh(db, telegramId, text) {
   const [lenh, ...rest] = String(text ?? "").trim().split(/\s+/);
   try {
     switch ((lenh ?? "").toLowerCase().replace(/@\w+$/, "")) {
-      case "/start": case "/help": return `Xin chào ${n.ten}.\n${TRO_GIUP}`;
+      case "/start": case "/help": return `Xin chào ${n.ten}.\n${n.vai_tro === "quan_tri" ? TRO_GIUP_QT : TRO_GIUP}`;
       case "/viec": {
         const ds = goi("cong-viec.danhSach", n, { dang_mo: true }).filter((r) => r.canh_bao || r.nhan === "cho-xac-nhan");
         return ds.length ? ds.slice(0, 10).map((r) => `#${r.id} ${r.tieu_de.slice(0, 70)} — ${r.nhan_chu}${r.han ? ` (hạn ${r.han_vn})` : ""}`).join("\n") : "Không có việc cần chú ý.";
@@ -36,7 +38,7 @@ export async function xuLyLenh(db, telegramId, text) {
         const kq = goi("phan-tich.hoi", n, rest.join(" "));
         return `${kq.tra_loi}${kq.nguon.length ? `\nNguồn: ${kq.nguon.slice(0, 3).map((s) => s.nhan).join("; ")}` : ""}`;
       }
-      default: return TRO_GIUP;
+      default: return n.vai_tro === "quan_tri" ? TRO_GIUP_QT : TRO_GIUP;
     }
   } catch (e) {
     return `Không thực hiện được: ${e.message}`; // lỗi nghiệp vụ nói rõ cho người đã xác thực

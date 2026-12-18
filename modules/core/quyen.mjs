@@ -8,6 +8,9 @@ export const NHAN_VAI_TRO = {
 
 // Quản trị chỉ cấu hình, KHÔNG xem nội dung (ADR-002 mục 7).
 export const xemNoiDung = (n) => n.vai_tro !== "quan_tri";
+// ADR-004 (thay ADR-002 mục 7, CEO 18/12/2026): quản trị ĐỌC THẲNG nội dung RIÊNG của đơn vị (không cần mở khóa khẩn cấp),
+// nhưng mọi lần đọc ghi nhật ký (nhatKy.ghiDocRieng) để Chủ tịch đơn vị xem được. Các module cũ (cong-viec...) vẫn dùng xemNoiDung.
+export const xemNoiDungRieng = (n) => n.vai_tro === "quan_tri";
 export function xemHanChe(n) {
   if (n.vai_tro === "chu_tich") return true;
   if (n.vai_tro === "pho_chu_tich" && n.uy_quyen_den && n.uy_quyen_den >= homNay()) return true; // ủy quyền có thời hạn
@@ -20,6 +23,7 @@ export const coThe = {
   duyetTrichXuat: (n) => ["chu_tich", "pho_chu_tich", "van_phong"].includes(n.vai_tro),
   capNhatTienDo: (n) => ["chu_tich", "pho_chu_tich", "van_phong", "truong_phong"].includes(n.vai_tro),
   quanTri: (n) => n.vai_tro === "quan_tri",
+  docNoiDungRieng: (n) => n.vai_tro === "quan_tri",
   xemToanDonVi: (n) => ["chu_tich", "pho_chu_tich", "van_phong"].includes(n.vai_tro),
 };
 

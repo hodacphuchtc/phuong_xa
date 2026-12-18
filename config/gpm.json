@@ -11,8 +11,9 @@
   "cho_toi_da_giay_ve_anh": 300,
   "chatgpt": {
     "tai_khoan_chap_nhan": [
-      "SataRobocs2"
+      "SataRobocs2",
+      "steg.owner"
     ],
-    "ghi_chu": "CEO duyệt 17/12/2026: ChatGPT trong hồ sơ 'gpm tool' đang là SataRobocs2 (Business) — đúng tài khoản AGENT_CEO vẽ ảnh. Tài khoản khác → dừng, không tự đổi."
+    "ghi_chu": "CEO 17/12: ChatGPT trong hồ sơ 'gpm tool' = SataRobocs2 (Business). CEO 18/12: vẽ ảnh bằng GPT trên GPM steg.owner@gmail.com, đúng cách AGENT_CEO (scripts/nhuong-quyen/ve-anh-gpt.mjs). Tài khoản khác → dừng, không tự đổi."
   }
 }

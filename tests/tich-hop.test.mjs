@@ -54,9 +54,9 @@ test("Trưởng phòng chỉ thấy việc của phòng mình; không xem tổng
   const idCA = cua_ca.find((x) => x.tieu_de.includes("dân cư")).id; // việc của Công an, Kinh tế không liên quan
   assert.equal((await tpKT.post(`/api/nhiem-vu/${idCA}/tien-do`, { pct: 10 })).status, 404);
 });
-test("Quản trị chỉ cấu hình: KHÔNG xem nội dung nhiệm vụ/văn bản/chỉ tiêu/hỏi–đáp", async () => {
+test("Quản trị chỉ cấu hình: KHÔNG xem nội dung nhiệm vụ/văn bản/chỉ tiêu (hỏi–đáp: phải nêu tên phường, xem hoi-quan-tri.test.mjs)", async () => {
   for (const p of ["/api/nhiem-vu", "/api/van-ban", "/api/chi-tieu", "/api/bao-cao/doi-chieu", "/api/phan-tich/de-xuat"]) assert.equal((await qt.get(p)).status, 403, p);
-  assert.equal((await qt.post("/api/hoi", { cau: "quá hạn" })).status, 403);
+  assert.match((await qt.post("/api/hoi", { cau: "quá hạn" })).body.tra_loi, /nêu rõ tên phường/); // không nêu phường → không trả nội dung
   assert.equal((await qt.get("/api/quan-tri/don-vi")).status, 200);
   assert.equal((await ct.get("/api/quan-tri/don-vi")).status, 403);
   const hn = (await qt.get("/api/hom-nay")).body; assert.equal(hn.quan_tri, true); assert.ok(!hn.can_chu_y);
@@ -168,9 +168,9 @@ test("bot Telegram: người lạ im lặng; người hợp lệ dùng lệnh; k
   assert.equal(mo.status, 403);
 });
 test("quản trị: tạo đơn vị/người dùng, nhật ký không chứa nội dung", async () => {
-  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "Phường Mới (mẫu)" })).status, 200);
-  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "x" })).status, 409);
-  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "CHUNG", ten: "x" })).status, 400);
+  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "Phường Mới (mẫu)", cap: "phuong-xa", ma_cha: "da-nang" })).status, 200);
+  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "x", ma_cha: "da-nang" })).status, 409);
+  assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "CHUNG", ten: "x", ma_cha: "da-nang" })).status, 400);
   assert.equal((await qt.post("/api/quan-tri/nguoi-dung", { ma_don_vi: "phuong-moi", ten: "CT mới", vai_tro: "chu_tich" })).status, 200);
   assert.equal((await qt.post("/api/quan-tri/nguoi-dung", { ma_don_vi: "phuong-moi", ten: "x", vai_tro: "quan_tri" })).status, 400);
   const nk = (await qt.get("/api/quan-tri/nhat-ky?ma_don_vi=huong-tra")).body;

@@ -1,0 +1,100 @@
+{
+  "_ghiChu": "Danh sách nguồn QUÉT tin chủ trương – chính sách (ADR-002/004). ALLOWLIST CỨNG: chỉ cổng chính thống của Nhà nước/Đảng; tên miền ngoài `mien` bị từ chối kể cả khi chuyển hướng. Mọi mục `bat:false` cho đến khi quản trị xác nhận URL kênh RSS thật (đề xuất, chưa kiểm). Tin quét về vào HÀNG CHỜ DUYỆT, không tự lên giao diện. Hạn mức mỗi ngày và chính sách tự duyệt: xem hanMucMoiNgay, tuDuyet. mienChoPhep = allowlist tên miền cho MỌI đường nạp (quét, nạp tay bằng script). QUY TẮC PHƯỜNG (CEO 18/12/2026): tin của phường KHÔNG lấy từ cổng điện tử của chính phường (phường đã tự cập nhật ở đó) — loaiTruTheoDonVi liệt kê tên miền bị loại cho từng đơn vị; lấy từ báo/cổng chính thống khác nhắc đến phường. Áp dụng cho mọi phường mới: xem .claude/rules/nguon-tin-phuong-xa.md.",
+  "gioiHan": {
+    "timeoutMs": 15000,
+    "toiDaByte": 1048576,
+    "toiDaMucMoiNguon": 30,
+    "toiDaChuyenHuong": 3
+  },
+  "nguon": [
+    {
+      "ma": "chinh-phu",
+      "ten": "Cổng TTĐT Chính phủ",
+      "ma_so_huu": "vn",
+      "pham_vi": "lan-xuong",
+      "loai": "rss",
+      "url": "",
+      "mien": [
+        "chinhphu.vn"
+      ],
+      "do_tin_cay": 1,
+      "bat": false
+    },
+    {
+      "ma": "van-ban-chinh-phu",
+      "ten": "Văn bản Chính phủ",
+      "ma_so_huu": "vn",
+      "pham_vi": "lan-xuong",
+      "loai": "rss",
+      "url": "",
+      "mien": [
+        "vanban.chinhphu.vn"
+      ],
+      "do_tin_cay": 1,
+      "bat": false
+    },
+    {
+      "ma": "bao-chinh-phu",
+      "ten": "Báo điện tử Chính phủ",
+      "ma_so_huu": "vn",
+      "pham_vi": "lan-xuong",
+      "loai": "rss",
+      "url": "",
+      "mien": [
+        "baochinhphu.vn"
+      ],
+      "do_tin_cay": 0.9,
+      "bat": false
+    },
+    {
+      "ma": "tp-da-nang",
+      "ten": "Cổng TTĐT thành phố Đà Nẵng",
+      "ma_so_huu": "da-nang",
+      "pham_vi": "lan-xuong",
+      "loai": "rss",
+      "url": "",
+      "mien": [
+        "danang.gov.vn"
+      ],
+      "do_tin_cay": 1,
+      "bat": false
+    }
+  ],
+  "mienChoPhep": [
+    "baochinhphu.vn",
+    "chinhphu.vn",
+    "vanban.chinhphu.vn",
+    "quochoi.vn",
+    "dangcongsan.vn",
+    "nhandan.vn",
+    "baodanang.vn",
+    "danang.gov.vn",
+    "cdnchinhphu.vn",
+    "vietnamplus.vn",
+    "baotintuc.vn",
+    "vnanet.vn",
+    "vov.vn",
+    "dnrtv.vn",
+    "baoquangnam.vn",
+    "qdnd.vn",
+    "cand.com.vn",
+    "congan.danang.gov.vn"
+  ],
+  "hanMucMoiNgay": {
+    "quoc-gia": 6,
+    "tinh-tp": 6,
+    "phuong-xa": 6
+  },
+  "tuDuyet": {
+    "bat": true,
+    "ghiChu": "Tin có link https đúng tên miền cho phép, link sống, không cờ nghi chỉ dẫn lạ, không dấu hiệu mật → tự hiện; vẫn ghi nhật ký, quản trị thu hồi được."
+  },
+  "loaiTruTheoDonVi": {
+    "huong-tra": [
+      "huongtra.danang.gov.vn"
+    ]
+  },
+  "mienAnhThem": [
+    "1cdn.vn"
+  ]
+}

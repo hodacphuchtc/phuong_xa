@@ -1,0 +1,11 @@
+{
+  "id": "chinh-sach",
+  "name": "Bảng tin chủ trương – chính sách (cả nước · thành phố · phường)",
+  "version": "0.1.0",
+  "navigation": ["#/chinh-sach"],
+  "permissions": ["chinh-sach.xem", "chinh-sach.duyet"],
+  "entities": ["cs_tin", "cs_anh"],
+  "dependencies": ["core"],
+  "eventsPublished": [],
+  "eventsConsumed": []
+}

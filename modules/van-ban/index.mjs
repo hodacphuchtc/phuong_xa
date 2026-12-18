@@ -9,6 +9,7 @@ import { kiemTraNap } from "../core/cong-do-mat.mjs";
 import { anDanh } from "../core/an-danh.mjs";
 import { trichXuatNhiemVu } from "../core/trich-xuat.mjs";
 import { timTrongVault } from "../core/vault.mjs";
+import { duongNao } from "../core/duong-nao.mjs";
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS vb_van_ban (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_don_vi TEXT NOT NULL, so_hieu TEXT, trich_yeu TEXT NOT NULL,
@@ -122,9 +123,9 @@ export function khoiTao({ db, route, goc }) {
         kq.push({ diem, nguon: `Văn bản đơn vị · ${v.so_hieu ?? `#${v.id}`}`, loai: "van-ban", ref: v.id, trich: v.noi_dung.replace(/\s+/g, " ").slice(Math.max(0, i - 30), i + 200) });
       }
     }
-    const bn = join(goc, "BO_NAO");
-    for (const [thu, nhan] of [[n.ma_don_vi, "Bộ não đơn vị"], ["CHUNG", "Văn bản chung (Nhà nước)"]]) {
-      for (const k of timTrongVault(join(bn, thu), cau, { xemHanChe: xemHanChe(n), nguon: nhan })) kq.push({ ...k, loai: thu === "CHUNG" ? "chung" : "vault", ref: k.tep });
+    // Bộ não theo cây (ADR-004): vault đơn vị mình + vault chung thành phố + vault chung cả nước; chỉ đọc đúng các gốc này.
+    for (const g of duongNao(db, n, goc)) {
+      for (const k of timTrongVault(g.duong, cau, { xemHanChe: xemHanChe(n), vaiTro: n.vai_that ?? n.vai_tro, nguon: g.nhan })) kq.push({ ...k, loai: g.cap === "phuong-xa" ? "vault" : "chung", ref: k.tep });
     }
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "tra-cuu" }); // không ghi nội dung câu hỏi
     return kq.sort((a, b) => b.diem - a.diem).slice(0, 8);

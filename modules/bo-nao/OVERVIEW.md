@@ -1,0 +1,33 @@
+# OVERVIEW — Module Nạp bộ não (chat · giọng nói · tệp · link · Google Drive)
+
+## 1. Mục đích
+
+Đưa thông tin vào bộ não (vault Obsidian) của đơn vị: Chủ tịch nạp NGAY (gõ/nói/đính kèm tệp/dán link) hoặc đẩy tệp lên thư mục Google Drive để máy tự nạp lúc 4:00 sáng; tệp đã nạp bị XÓA khỏi thư mục Drive để không nạp lại.
+
+## 2. Phạm vi (In / Out)
+
+- **In:** `ghi-nho.mjs` (quy hoạch thư mục + liên kết Obsidian) · `doc-tep.mjs` (docx/doc/rtf/pdf/txt…) · `doc-link.mjs` (đọc link có rào SSRF) · `drive.mjs` (đồng bộ thư mục Drive) · bảng `bn_ghi_chu` (chỉ mục nhanh), `bn_da_nap` (sổ chống nạp lại), `bn_dong_bo` (lịch sử đồng bộ).
+- **Out:** tra cứu (van-ban.tim đọc vault qua core/duong-nao); đường dẫn vault (core).
+
+## 3. Quy hoạch trong vault (config/bo-nao.json)
+
+`05_VAN_BAN · 06_BAO_CAO · 04_LICH_CONG_TAC · 03_CONG_VIEC · 08_MAU_BIEU · 11_GHI_CHEP` / `<năm>` / `YYYY-MM-DD-<tiêu-đề>.md`; tệp gốc ở `09_DINH_KEM/<năm>/`; hub chủ đề `10_CHU_DE/<chủ-đề>.md`; mỗi thư mục loại có `_CHI_MUC.md`. Ghi chú có frontmatter (loai, do_mat, ngay, nguon, so_hieu, chu_de, lien_quan, hash) và mục "Liên kết" dùng [[wikilink]]: chỉ mục · chủ đề · ghi chú liên quan · tệp gốc · link nguồn. Mật nhà nước bị chặn ở cổng; độ mật "hạn chế" ghi `do_mat: mat`.
+
+## 4. Drive (CEO chốt 18/12/2026)
+
+**Đang dùng (đã kết nối 18/12):** thư mục Drive chia sẻ "bất kỳ ai có liên kết" (`config/bo-nao.json → drive.thuMucCongKhaiId`, tên thư mục BO_NAO): máy chủ đọc danh sách (embeddedfolderview) + tải tệp (Google Docs xuất docx, Sheets csv), ghi sổ id đã nạp (`bn_drive_id`) nên KHÔNG nạp lại; vì chỉ có quyền đọc nên KHÔNG xóa được tệp trên Drive. Ai có link đều đọc được tệp trong thư mục → đừng để tài liệu nhạy cảm; muốn xóa tệp sau khi nạp thì dùng cách bên dưới.
+
+Cách 2 (tùy chọn): cài Google Drive cho máy tính trên Mac mini; thư mục đồng bộ đặt ở `config/bo-nao.json → drive.duongDan` (hoặc biến `BO_NAO_DRIVE_DIR`). Thư mục con = mã đơn vị (huong-tra, da-nang, vn). LaunchAgent `vn.satarobo.lanh-dao-nap-bo-nao` chạy `scripts/bo-nao/dong-bo-drive.mjs` lúc 4:00; nút "Nạp vào bộ não ngay" gọi cùng quy trình. Chỉ XÓA tệp sau khi ghi chú đã nằm trong vault + sổ chống nạp lại; tệp lỗi/mật giữ nguyên. Tệp Google Docs gốc (.gdoc) không đọc được: tải về .docx/.pdf.
+
+## 5. Trạng thái & bước tiếp theo
+
+- **Trạng thái (18/12/2026):** code + 9 test xanh + soi giao diện (vault giả). **Đã kết nối thư mục Drive công khai** (đọc được, hiện RỖNG); chưa thử với tệp thật — thả thử 1 tệp rồi bấm "Nạp từ Drive ngay".
+- **Chưa làm:** đọc bản quét ảnh (OCR) và .xlsx; link cần đăng nhập/JavaScript (báo "không đọc được", yêu cầu dán nội dung); sinh nhiệm vụ từ ghi chú.
+- Việc chặn: xem `(e)` ở PLAN/PLAN.md 7.7.
+
+## 6. Quyết định quan trọng
+
+| Ngày | Quyết định | Lý do |
+| ---- | ---------- | ----- |
+| 18/12/2026 | Drive qua ứng dụng Google Drive trên máy (thư mục cục bộ), không qua kết nối Claude | chạy nền không cần phiên; xóa được tệp đã nạp |
+| 18/12/2026 | Link: mọi https công khai, rào SSRF (chặn IP riêng/loopback/CGNAT, cổng ≠443, chuyển hướng lại kiểm) | CEO chọn; tránh lừa máy chủ mở địa chỉ nội bộ |

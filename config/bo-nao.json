@@ -1,0 +1,122 @@
+{
+  "_ghiChu": "Quy hoạch NẠP BỘ NÃO (CEO 18/12/2026). Mỗi ghi chú vào đúng thư mục theo loại + năm, có liên kết Obsidian ([[...]]) tới chỉ mục thư mục, hub chủ đề và ghi chú liên quan. Hằng số nghiệp vụ nằm ở đây, không hardcode trong mã.",
+  "thuMucLoai": {
+    "van-ban": {
+      "thuMuc": "05_VAN_BAN",
+      "tuKhoa": [
+        "công văn",
+        "quyết định",
+        "nghị quyết",
+        "nghị định",
+        "thông tư",
+        "chỉ thị",
+        "kế hoạch",
+        "tờ trình",
+        "thông báo",
+        "kết luận",
+        "luật",
+        "văn bản"
+      ],
+      "nhan": "Văn bản"
+    },
+    "bao-cao": {
+      "thuMuc": "06_BAO_CAO",
+      "tuKhoa": [
+        "báo cáo",
+        "tổng kết",
+        "sơ kết",
+        "số liệu"
+      ],
+      "nhan": "Báo cáo"
+    },
+    "lich": {
+      "thuMuc": "04_LICH_CONG_TAC",
+      "tuKhoa": [
+        "lịch công tác",
+        "lịch họp",
+        "giấy mời",
+        "cuộc họp",
+        "hội nghị"
+      ],
+      "nhan": "Lịch công tác"
+    },
+    "cong-viec": {
+      "thuMuc": "03_CONG_VIEC",
+      "tuKhoa": [
+        "nhiệm vụ",
+        "phân công",
+        "giao việc",
+        "tiến độ"
+      ],
+      "nhan": "Công việc"
+    },
+    "mau-bieu": {
+      "thuMuc": "08_MAU_BIEU",
+      "tuKhoa": [
+        "biểu mẫu",
+        "mẫu số",
+        "phiếu"
+      ],
+      "nhan": "Biểu mẫu"
+    },
+    "ghi-chep": {
+      "thuMuc": "11_GHI_CHEP",
+      "tuKhoa": [],
+      "nhan": "Ghi chép"
+    }
+  },
+  "loaiMacDinh": "ghi-chep",
+  "thuMucDinhKem": "09_DINH_KEM",
+  "thuMucChuDe": "10_CHU_DE",
+  "chuDe": [
+    "đất đai",
+    "thuế",
+    "giá cả",
+    "an ninh trật tự",
+    "phòng cháy chữa cháy",
+    "giáo dục",
+    "y tế",
+    "môi trường",
+    "giao thông",
+    "an sinh xã hội",
+    "bảo hiểm",
+    "hộ nghèo",
+    "chuyển đổi số",
+    "cải cách hành chính",
+    "thủ tục hành chính",
+    "du lịch",
+    "văn hóa",
+    "xây dựng",
+    "nông nghiệp",
+    "ngân sách",
+    "đầu tư công",
+    "cán bộ",
+    "tổ dân phố",
+    "dân vận"
+  ],
+  "toiDaKyTuNoiDung": 20000,
+  "toiDaByteTep": 20971520,
+  "toiDaByteLink": 3145728,
+  "doMatMacDinh": "noi-bo",
+  "drive": {
+    "duongDan": "",
+    "_ghiChu": "Đường dẫn thư mục Google Drive ĐÃ ĐỒNG BỘ về máy (Google Drive cho máy tính). Có thể đặt bằng biến môi trường BO_NAO_DRIVE_DIR. Thư mục con đặt tên theo MÃ ĐƠN VỊ trong cây (huong-tra, da-nang, vn); tệp nằm ngoài thư mục con vào đơn vị mặc định.",
+    "macDinhDonVi": "huong-tra",
+    "boQuaDuoi": [
+      ".gdoc",
+      ".gsheet",
+      ".gslides",
+      ".gform",
+      ".tmp",
+      ".crdownload",
+      ".part",
+      ".ds_store",
+      ".icloud"
+    ],
+    "tuoiToiThieuGiay": 120,
+    "toiDaTepMoiLan": 200,
+    "thuMucCongKhaiId": "",
+    "_ghiChu2": "thuMucCongKhaiId: thư mục Drive chia sẻ 'bất kỳ ai có liên kết' (chỉ xem). Máy chủ đọc danh sách + tải tệp, nạp bộ não, ghi sổ id đã nạp (KHÔNG xóa được tệp trên Drive vì chỉ có quyền đọc). duongDan: thư mục đã đồng bộ về máy (nếu cài Google Drive cho máy tính) — tệp đã nạp được XÓA.",
+    "_ghiChu3": "ID thư mục Drive đặt ở config/bo-nao.local.json (gitignore) hoặc biến BO_NAO_DRIVE_ID — KHÔNG ghi vào tệp này vì repo công khai và thư mục chia sẻ 'ai có link cũng đọc được'."
+  }
+}

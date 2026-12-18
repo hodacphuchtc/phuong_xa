@@ -51,9 +51,14 @@ coverage/
 !/BO_NAO/_MAU/
 !/BO_NAO/README.md
 !/BO_NAO/_MAU_CHUNG/
+!/BO_NAO/_MAU_CHUNG_QG/
+!/BO_NAO/_MAU_CHUNG_TINH/
 
 # Cắm máy — cấu hình cục bộ
 .claude/settings.local.json
 
 # Dữ liệu chạy thử cục bộ (CSDL, khóa phiên)
 /data/
+
+# Cấu hình riêng của máy (ID thư mục Drive…) — KHÔNG lên repo công khai
+/config/*.local.json

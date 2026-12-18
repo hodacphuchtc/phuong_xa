@@ -30,7 +30,9 @@ function frontmatter(txt) {
 }
 
 // Tìm theo từ khóa trong một vault; trả về các ghi chú kèm đoạn trích. Có lọc độ mật theo quyền người hỏi.
-export function timTrongVault(root, tuKhoa, { xemHanChe = false, nguon = "Vault", toiDa = 5 } = {}) {
+// Frontmatter: `chi_cho: chu_tich, quan_tri` = chỉ các vai trò liệt kê mới thấy (vaiTro = vai THẬT của người hỏi);
+// `hien_toan_van: co` = trả cả nội dung ghi chú (tối đa 2000 ký tự) thay vì đoạn trích.
+export function timTrongVault(root, tuKhoa, { xemHanChe = false, vaiTro = null, nguon = "Vault", toiDa = 5 } = {}) {
   if (!root || !existsSync(root)) return [];
   const kws = tuKhoa.normalize("NFC").toLowerCase().split(/\s+/).filter((w) => w.length > 1);
   if (!kws.length) return [];
@@ -38,12 +40,13 @@ export function timTrongVault(root, tuKhoa, { xemHanChe = false, nguon = "Vault"
   for (const p of duyetMd(root, { boQua: ["08_MAU_BIEU", "99_LUU_TRU"] })) {
     const { fm, body } = frontmatter(readFileSync(p, "utf8"));
     if (fm.do_mat === "mat" && !xemHanChe) continue; // trong vault `mat` = mức hạn chế
+    if (fm.chi_cho && !fm.chi_cho.split(",").map((x) => x.trim()).includes(vaiTro)) continue;
     if (fm.loai === "chi-muc" || fm.loai === "quy-tac" || fm.loai === "trang-chu") continue;
     const t = body.normalize("NFC").toLowerCase();
     const diem = kws.reduce((s, w) => s + (t.includes(w) ? 1 : 0), 0);
     if (diem < Math.max(1, Math.ceil(kws.length / 2))) continue;
     const i = Math.max(0, t.indexOf(kws.find((w) => t.includes(w))));
-    kq.push({ diem, nguon, tep: p.slice(goc(root).r.length + 1), trich: body.slice(Math.max(0, i - 40), i + 200).replace(/\s+/g, " ").trim() });
+    kq.push({ diem, nguon, tep: p.slice(goc(root).r.length + 1), trich: fm.hien_toan_van === "co" ? body.trim().slice(0, 2000) : body.slice(Math.max(0, i - 40), i + 200).replace(/\s+/g, " ").trim() });
   }
   return kq.sort((a, b) => b.diem - a.diem).slice(0, toiDa);
 }

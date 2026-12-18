@@ -5,6 +5,7 @@ import * as nhatKy from "./nhat-ky.mjs";
 import { khoiTaoCore } from "./db.mjs";
 import { GOC_DU_AN } from "./cau-hinh.mjs";
 import { kiem as kiemMatKhau } from "./mat-khau.mjs";
+import { chuoiPhamVi, kiemCap } from "./pham-vi.mjs";
 
 const loi = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -48,8 +49,13 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
   route("GET", "/api/toi", ({ nguoi }) => {
     const d = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(nguoi.ma_don_vi);
     const p = nguoi.phong_id ? db.prepare("SELECT ten FROM dv_phong WHERE id = ?").get(nguoi.phong_id) : null;
-    return { ...nguoiPublic(nguoi), don_vi: d?.ten, phong: p?.ten ?? null, hom_nay: homNay(),
+    return { ...nguoiPublic(nguoi), chuoi_pham_vi: chuoiPhamVi(db, nguoi.ma_don_vi), don_vi: d?.ten, phong: p?.ten ?? null, hom_nay: homNay(),
       quyen: Object.fromEntries(Object.entries(coThe).map(([k, f]) => [k, f(nguoi)])) };
+  });
+  // Chủ tịch xem ai (quản trị) đã mở nội dung riêng của đơn vị mình (ADR-004). Đơn vị lấy từ phiên.
+  route("GET", "/api/nhat-ky-truy-cap", ({ nguoi }) => {
+    yeuCau(nguoi.vai_tro === "chu_tich", "Chỉ Chủ tịch xem nhật ký truy cập nội dung riêng.");
+    return nhatKy.daMo(db, nguoi.ma_don_vi);
   });
   route("GET", "/api/phong", ({ nguoi }) => db.prepare("SELECT id, ten FROM dv_phong WHERE ma_don_vi = ? ORDER BY id").all(nguoi.ma_don_vi));
   route("GET", "/api/ngay-he-thong", () => ({ hom_nay: homNay() }));
@@ -60,10 +66,10 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
     return { hom_nay: homNay() };
   });
 
-  // ---- Quản trị: chỉ CẤU HÌNH, không đọc nội dung (ADR-002) ----
+  // ---- Quản trị: cấu hình; đọc nội dung RIÊNG là quyền riêng + có nhật ký (ADR-004) ----
   route("GET", "/api/quan-tri/don-vi", ({ nguoi }) => {
     yeuCau(coThe.quanTri(nguoi));
-    return db.prepare(`SELECT d.ma, d.ten, d.tao_ngay, (SELECT COUNT(*) FROM nd_nguoi_dung u WHERE u.ma_don_vi = d.ma) AS so_nguoi,
+    return db.prepare(`SELECT d.ma, d.ten, d.cap, d.ma_cha, d.tao_ngay, (SELECT COUNT(*) FROM nd_nguoi_dung u WHERE u.ma_don_vi = d.ma) AS so_nguoi,
       (SELECT COUNT(*) FROM dv_phong p WHERE p.ma_don_vi = d.ma) AS so_phong FROM dv_don_vi d WHERE d.ma <> 'he-thong' ORDER BY d.ten`).all();
   });
   route("POST", "/api/quan-tri/don-vi", ({ nguoi, body }) => {
@@ -71,9 +77,12 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
     if (!SLUG.test(body.ma ?? "") || !body.ten?.trim()) throw loi("Mã đơn vị chỉ gồm a-z, 0-9, gạch ngang; cần tên đơn vị.");
     if (body.ma === "chung" || body.ma === "he-thong") throw loi("Mã dành riêng.");
     if (db.prepare("SELECT 1 FROM dv_don_vi WHERE ma = ?").get(body.ma)) throw loi("Mã đơn vị đã tồn tại.", 409);
-    db.prepare("INSERT INTO dv_don_vi (ma, ten, tao_ngay) VALUES (?,?,?)").run(body.ma, body.ten.trim(), homNay());
+    const cap = body.cap ?? "phuong-xa", maCha = body.ma_cha ?? null;
+    const loiCap = kiemCap(db, cap, maCha);
+    if (loiCap) throw loi(loiCap);
+    db.prepare("INSERT INTO dv_don_vi (ma, ten, tao_ngay, cap, ma_cha) VALUES (?,?,?,?,?)").run(body.ma, body.ten.trim(), homNay(), cap, maCha);
     let vault = "bo-qua";
-    if (taoVault) { try { execFileSync("node", ["scripts/tao-don-vi.mjs", body.ma, body.ten.trim()], { cwd: GOC_DU_AN, stdio: "pipe" }); vault = "da-tao"; } catch (e) { vault = `loi: ${String(e.stderr ?? e.message).slice(0, 120)}`; } }
+    if (taoVault && cap === "phuong-xa") { try { execFileSync("node", ["scripts/tao-don-vi.mjs", body.ma, body.ten.trim(), "--cap", "phuong-xa", "--cha", maCha], { cwd: GOC_DU_AN, stdio: "pipe" }); vault = "da-tao"; } catch (e) { vault = `loi: ${String(e.stderr ?? e.message).slice(0, 120)}`; } }
     nhatKy.ghi(db, { maDonVi: body.ma, nguoiId: nguoi.id, loai: "don-vi.tao", doiTuong: body.ma });
     return { ma: body.ma, vault };
   });

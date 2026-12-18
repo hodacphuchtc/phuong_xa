@@ -1,3 +1,4 @@
+// Quy ước tên đăng nhập: admin (quản trị hệ thống) · <chức danh viết tắt>.<mã đơn vị bỏ gạch> (ct.huongtra, pct.huongtra, vp.huongtra, tpkt.huongtra…).
 // Tạo/đặt lại tài khoản đăng nhập THẬT (tên đăng nhập + mật khẩu băm) cho đơn vị, và xuất file mật khẩu ra OUTPUT/.
 // Chạy: node scripts/tao-tai-khoan.mjs [ma-don-vi]   (mặc định huong-tra)
 // - Mật khẩu ngẫu nhiên, CSDL chỉ lưu bản băm; bản rõ chỉ nằm trong file OUTPUT/<ma>/tai-khoan-dang-nhap.txt (gitignore, quyền 600).
@@ -19,13 +20,13 @@ if (!dv) { console.error(`❌ Chưa có đơn vị "${ma}" trong CSDL (chạy np
 const phong = (tu) => db.prepare("SELECT id FROM dv_phong WHERE ma_don_vi = ? AND ten LIKE ?").get(ma, `%${tu}%`)?.id ?? null;
 
 const DANH_SACH = [
-  { tdn: "quan-tri", ten: "Quản trị hệ thống", vai: "quan_tri", donVi: "he-thong", phong: null },
-  { tdn: "chu-tich", ten: "Chủ tịch UBND phường", vai: "chu_tich", donVi: ma, phong: null },
-  { tdn: "pho-chu-tich", ten: "Phó Chủ tịch UBND phường", vai: "pho_chu_tich", donVi: ma, phong: null },
-  { tdn: "van-phong", ten: "Chuyên viên Văn phòng", vai: "van_phong", donVi: ma, phong: phong("Văn phòng") },
-  { tdn: "tp-kinh-te", ten: "Trưởng phòng Kinh tế, Hạ tầng và Đô thị", vai: "truong_phong", donVi: ma, phong: phong("Kinh tế") },
-  { tdn: "tp-van-hoa", ten: "Trưởng phòng Văn hóa – Xã hội", vai: "truong_phong", donVi: ma, phong: phong("Văn hóa") },
-  { tdn: "tp-cong-an", ten: "Trưởng Công an phường", vai: "truong_phong", donVi: ma, phong: phong("Công an") },
+  { tdn: "admin", ten: "Quản trị hệ thống", vai: "quan_tri", donVi: "he-thong", phong: null },
+  { tdn: "ct.huongtra", ten: "Chủ tịch UBND phường", vai: "chu_tich", donVi: ma, phong: null },
+  { tdn: "pct.huongtra", ten: "Phó Chủ tịch UBND phường", vai: "pho_chu_tich", donVi: ma, phong: null },
+  { tdn: "vp.huongtra", ten: "Chuyên viên Văn phòng", vai: "van_phong", donVi: ma, phong: phong("Văn phòng") },
+  { tdn: "tpkt.huongtra", ten: "Trưởng phòng Kinh tế, Hạ tầng và Đô thị", vai: "truong_phong", donVi: ma, phong: phong("Kinh tế") },
+  { tdn: "tpvh.huongtra", ten: "Trưởng phòng Văn hóa – Xã hội", vai: "truong_phong", donVi: ma, phong: phong("Văn hóa") },
+  { tdn: "tpca.huongtra", ten: "Trưởng Công an phường", vai: "truong_phong", donVi: ma, phong: phong("Công an") },
 ];
 
 const dong = [];
@@ -44,7 +45,7 @@ mkdirSync(ra, { recursive: true });
 const tep = join(ra, "tai-khoan-dang-nhap.txt");
 const noi = [
   `TÀI KHOẢN ĐĂNG NHẬP — ${dv.ten}`,
-  `Địa chỉ: http://127.0.0.1:3939  (chỉ mở được trên máy chạy ứng dụng)`,
+  `Địa chỉ: https://chutich.agentceo.vn  (máy này: http://127.0.0.1:3940)`,
   `Tạo lúc: ${new Date().toLocaleString("vi-VN")}`,
   `Giữ file này riêng tư; đăng nhập xong nên lưu mật khẩu vào trình quản lý mật khẩu rồi xóa file.`,
   `Tên hiển thị là TÊN CHỨC DANH tạm — đổi thành tên người thật khi có danh sách lãnh đạo.`,

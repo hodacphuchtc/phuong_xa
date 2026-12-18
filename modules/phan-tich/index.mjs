@@ -32,13 +32,44 @@ export function khoiTao({ db, route }) {
   }
 
   // Hỏi–đáp ngôn ngữ tự nhiên: định tuyến theo ý định → trả lời bằng MẪU câu từ dữ liệu thật + nguồn. Không có căn cứ → nói rõ, không bịa.
+  // Bỏ dấu từng ký tự (giữ NGUYÊN độ dài chuỗi) để dò tên phường trong câu hỏi của quản trị.
+  const bo = (t) => [...t].map((c) => c.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d")).join("");
+  // Quản trị hỏi: phải NÊU TÊN phường/xã (hoặc mã) trong câu; hệ thống hỏi trong phạm vi đúng phường đó (ADR-004).
+  // Đơn vị lấy từ cây đơn vị trong CSDL, chỉ khớp phường/xã có thật; mọi lần đọc ghi nhật ký để Chủ tịch phường xem được.
+  function hoiQuanTri(n, cau) {
+    const goc = String(cau ?? "").normalize("NFC");
+    const q = bo(goc.toLowerCase());
+    const dvs = db.prepare("SELECT ma, ten FROM dv_don_vi WHERE cap = 'phuong-xa'").all();
+    let tot = null;
+    for (const d of dvs) {
+      const ten = bo(d.ten.toLowerCase());
+      for (const t of [ten, ten.replace(/^(phuong|xa|thi tran)\s+/, ""), d.ma]) {
+        const i = t.length >= 3 ? q.indexOf(t) : -1;
+        if (i >= 0 && (!tot || t.length > tot.dai)) tot = { d, i, dai: t.length };
+      }
+    }
+    if (!tot) return { tra_loi: dvs.length ? `Anh/chị là quản trị: hãy nêu rõ tên phường/xã trong câu hỏi. Hiện có: ${dvs.map((d) => d.ten).join("; ")}.` : "Chưa có phường/xã nào trong hệ thống.", nguon: [] };
+    const sach = (goc.slice(0, tot.i) + " " + goc.slice(tot.i + tot.dai)).replace(/\s+/g, " ").trim();
+    nhatKy.ghiDocRieng(db, n, tot.d.ma, "hoi-dap");
+    const nguoiXem = { ...n, ma_don_vi: tot.d.ma, vai_tro: "van_phong", vai_that: "quan_tri", phong_id: null, uy_quyen_den: null }; // đọc như Văn phòng đơn vị đó, không mở nội dung hạn chế
+    const kq = hoiTrongDonVi(nguoiXem, sach, false);
+    return { ...kq, tra_loi: `[${tot.d.ten}]\n${kq.tra_loi}` };
+  }
+
   function hoi(n, cau) {
-    yeuCau(n.vai_tro !== "quan_tri", "Quản trị hệ thống không dùng hỏi–đáp nội dung.");
+    if (n.vai_tro === "quan_tri") return hoiQuanTri(n, cau);
+    return hoiTrongDonVi(n, cau);
+  }
+  function hoiTrongDonVi(n, cau, ghiThuong = true) {
     const q = String(cau ?? "").normalize("NFC").toLowerCase();
     if (!q.trim()) throw Object.assign(new Error("Hãy nhập câu hỏi."), { status: 400 });
-    nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "hoi-dap" }); // không ghi nội dung câu hỏi
+    if (ghiThuong) nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "hoi-dap" }); // không ghi nội dung câu hỏi
     const lietKe = (rows) => rows.slice(0, 8).map((r) => `• #${r.id} ${r.tieu_de.slice(0, 80)} — ${r.chu_tri_ten ?? "chưa giao phòng"}, hạn ${r.han_vn}${r.so_ngay_tre ? `, trễ ${r.so_ngay_tre} ngày` : ""}`).join("\n");
     const nvNguon = (rows) => rows.slice(0, 8).map((r) => ({ loai: "nhiem-vu", ref: r.id, nhan: `Sổ nhiệm vụ · #${r.id}` }));
+    if (/đăng nhập|tài khoản|mật khẩu/.test(q)) { // thông tin đăng nhập nằm trong bộ não (ghi chú chỉ Chủ tịch + quản trị thấy)
+      const kq = goi("van-ban.tim", n, "tài khoản đăng nhập mật khẩu").filter((k) => k.loai === "vault");
+      return kq.length ? { tra_loi: kq[0].trich, nguon: [{ loai: "vault", ref: kq[0].ref, nhan: kq[0].nguon }] } : { tra_loi: "Bạn không có quyền xem thông tin đăng nhập, hoặc đơn vị chưa có ghi chú này. Chỉ Chủ tịch và quản trị xem được.", nguon: [] };
+    }
     const loc = (nhan) => goi("cong-viec.danhSach", n, { nhan });
     if (/tồn đọng/.test(q)) { const r = loc("ton-dong"); return { tra_loi: r.length ? `Có ${r.length} nhiệm vụ tồn đọng kéo dài:\n${lietKe(r)}` : "Hiện không có nhiệm vụ tồn đọng kéo dài.", nguon: nvNguon(r) }; }
     if (/quá hạn|trễ hạn|chậm/.test(q) && !/chỉ tiêu/.test(q)) { const r = loc("qua-han"); return { tra_loi: r.length ? `Có ${r.length} nhiệm vụ quá hạn:\n${lietKe(r)}` : "Hiện không có nhiệm vụ quá hạn (ngoài nhóm tồn đọng).", nguon: nvNguon(r) }; }

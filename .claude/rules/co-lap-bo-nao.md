@@ -1,6 +1,6 @@
 # Cô lập bộ não — mỗi đơn vị một vault, lãnh đạo chỉ đọc vault đơn vị mình + CHUNG
 
-Nguồn quyết định: `docs/decisions/ADR-002-bo-nao-theo-don-vi-va-vault-chung.md` (thay một phần ADR-001).
+Nguồn quyết định: `docs/decisions/ADR-002-bo-nao-theo-don-vi-va-vault-chung.md` (thay một phần ADR-001) và `docs/decisions/ADR-004-cay-pham-vi-3-cap-va-quyen-admin.md` (cây cả nước → thành phố → phường; quyền admin). Cây phạm vi: nội dung chung chỉ chảy XUỐNG (cả nước → thành phố → phường), cấm cấp dưới chảy lên.
 
 ## Luật bất biến
 
@@ -14,7 +14,7 @@ Nguồn quyết định: `docs/decisions/ADR-002-bo-nao-theo-don-vi-va-vault-chu
 4. **Đơn vị → CHUNG một chiều, bằng chữ:** `can_cu: ["CHUNG:<số-hiệu>#dieu-x"]`. Cấm link thoát vault, cấm chép nội dung.
    CHUNG không tham chiếu ngược về đơn vị.
 5. **Phân quyền trong đơn vị:** `do_mat` + `chi_cho` lọc ở chỉ mục theo vai trò người hỏi.
-6. **Admin chỉ cấu hình;** đọc nội dung bộ não = thao tác riêng có nhật ký. Nhật ký không ghi nội dung câu hỏi/trả lời.
+6. **Admin cấu hình + đọc thẳng nội dung RIÊNG (ADR-004, thay ADR-002 mục 7):** mỗi lần đọc BẮT BUỘC ghi nhật ký `quan-tri.doc-rieng` (Chủ tịch đơn vị xem được). Nhật ký không ghi nội dung câu hỏi/trả lời.
 7. **INPUT/OUTPUT tách theo mã:** `INPUT/<ma-don-vi>/`, `INPUT/CHUNG/`, `OUTPUT/<ma-don-vi>/`.
 8. **Dữ liệu thật không vào git/repomix/log/prompt gửi dịch vụ ngoài:** `BO_NAO/*` (trừ `_MAU`, `_MAU_CHUNG`, README),
    `INPUT/*`, `OUTPUT/*` đã gitignore + `.repomixignore`.

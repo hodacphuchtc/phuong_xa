@@ -1,0 +1,18 @@
+{
+  "_ghiChu": "Tin phường Hương Trà từ báo chính thống KHÁC (không lấy từ cổng phường — quy tắc CEO 18/12/2026). Đã đọc từng bài, tóm tắt bằng lời hệ thống. Không nêu tên cá nhân dân thường.",
+  "nguon": { "nd": "Báo Nhân Dân (nhandan.vn)", "bdn": "Báo Đà Nẵng (baodanang.vn)" },
+  "tin": [
+    { "n": "nd", "o": "huong-tra", "pv": "rieng-don-vi", "cd": "An sinh xã hội", "ngay": "2026-12-16", "tieu_de": "Đà Nẵng: Thăm, tặng quà người hoạt động cách mạng trong kháng chiến chống Pháp tại phường Hương Trà",
+      "tom_tat": "Nhân 80 năm Ngày Toàn quốc kháng chiến, lãnh đạo phường Hương Trà thăm và tặng quà 3 người hoạt động cách mạng trong kháng chiến chống Pháp, đồng thời nêu các hoạt động tri ân trên địa bàn.",
+      "diem": ["Thăm và tặng quà 3 người hoạt động cách mạng trên địa bàn phường", "Tuyên truyền, giáo dục truyền thống cách mạng trong trường học", "Chỉnh trang nghĩa trang liệt sĩ, dâng hoa, thắp nến tri ân"],
+      "link": "https://nhandan.vn/da-nang-tham-tang-qua-nguoi-hoat-dong-cach-mang-trong-khang-chien-chong-phap-tai-phuong-huong-tra-post1010778.html" },
+    { "n": "nd", "o": "huong-tra", "pv": "rieng-don-vi", "cd": "Văn hóa", "ngay": "2026-11-22", "tieu_de": "Đà Nẵng: Nhiều hoạt động thiết thực hưởng ứng ngày Văn hóa Việt Nam tại phường Hương Trà",
+      "tom_tat": "UBND phường tổ chức chương trình \"Hương Trà đoàn kết – sẻ chia\" hưởng ứng Ngày Văn hóa Việt Nam 2026: khen thưởng danh hiệu văn hóa, trao quà và hỗ trợ các hộ khó khăn.",
+      "diem": ["Trao danh hiệu Tổ dân phố văn hóa năm 2026 cho 15 tổ dân phố", "Khen thưởng danh hiệu Tộc văn hóa năm 2026 cho 2 họ tộc", "Trao thẻ BHYT, phương tiện sinh kế và hỗ trợ nhà Đại đoàn kết cho hộ khó khăn"],
+      "link": "https://nhandan.vn/da-nang-nhieu-hoat-dong-thiet-thuc-huong-ung-ngay-van-hoa-viet-nam-tai-phuong-huong-tra-post1004606.html" },
+    { "n": "bdn", "o": "huong-tra", "pv": "rieng-don-vi", "cd": "An sinh xã hội", "ngay": "2026-11-18", "tieu_de": "Hương Trà hỗ trợ hộ khó khăn vươn lên",
+      "tom_tat": "Ủy ban MTTQ phường hỗ trợ sinh kế và sửa chữa nhà ở cho hộ nghèo, hộ khó khăn từ nguồn xã hội hóa và Quỹ vì người nghèo; năm 2026 hỗ trợ 9 nhà đại đoàn kết, tổng 430 triệu đồng.",
+      "diem": ["Năm 2026 hỗ trợ 9 nhà đại đoàn kết, tổng 430 triệu đồng", "Trao 9 phương tiện sinh kế cho hộ khó khăn, tổng 40 triệu đồng", "Quỹ vì người nghèo của phường hiện hơn 640 triệu đồng"],
+      "link": "https://baodanang.vn/huong-tra-ho-tro-ho-kho-khan-vuon-len-3358777.html" }
+  ]
+}

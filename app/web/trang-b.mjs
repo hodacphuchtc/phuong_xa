@@ -1,3 +1,4 @@
+import { napTuChat } from "/trang-bn.mjs";
 import { h, get, post, nhan, thongBao, loiHien, hopThoai, dangKyTrang, moc, dinhDang, traLoi, NHAN_MUC } from "/ui.mjs";
 
 // ---------------- Trợ lý (toàn trang) ----------------
@@ -6,7 +7,7 @@ dangKyTrang("tro-ly", async () => {
   const o = h("input", { placeholder: "Ví dụ: Nhiệm vụ nào đang tồn đọng? · Chỉ tiêu giải ngân dự báo thế nào? · Phòng nào cần chú ý?", style: "flex:1;border:1px solid var(--vien);border-radius:99px;padding:11px 16px", on: { keydown: (e) => e.key === "Enter" && gui() } });
   async function gui(c = o.value.trim()) {
     if (!c) return; o.value = ""; log.append(h("div", { class: "bong u" }, c));
-    try { log.append(traLoi(await post("/api/hoi", { cau: c }))); } catch (e) { log.append(h("div", { class: "loi" }, e.message)); }
+    try { const n = await napTuChat(c); log.append(n ? h("div", { class: "bong b" }, n) : traLoi(await post("/api/hoi", { cau: c }))); } catch (e) { log.append(h("div", { class: "loi" }, e.message)); }
     log.scrollTop = log.scrollHeight;
   }
   const dx = await get("/api/phan-tich/de-xuat").catch(() => []);
@@ -97,13 +98,6 @@ dangKyTrang("bao-cao", async (toi) => {
 });
 
 // ---------------- Bộ não (tra cứu) ----------------
-dangKyTrang("bo-nao", async (toi) => {
-  const q = h("input", { placeholder: "Tra cứu văn bản, bộ não đơn vị và kho văn bản chung…", style: "flex:1;border:1px solid var(--vien);border-radius:99px;padding:11px 16px" }), kq = h("div", {});
-  const tim = async () => { try { const r = await get(`/api/tra-cuu?q=${encodeURIComponent(q.value)}`); kq.replaceChildren(r.length ? r.map((k) => h("div", { class: "card", style: "margin-top:10px" }, h("span", { class: "nguon" }, `Nguồn: ${k.nguon}`), h("p", {}, `…${k.trich}…`))) : h("div", { class: "rong" }, "Không tìm thấy căn cứ. Hãy nạp thêm văn bản hoặc đổi từ khóa.")); } catch (e) { kq.replaceChildren(h("div", { class: "loi" }, e.message)); } };
-  q.addEventListener("keydown", (e) => e.key === "Enter" && tim());
-  return h("div", {}, h("h1", {}, `Bộ não — ${toi.don_vi}`), h("p", { class: "sub" }, "Chỉ tra cứu trong bộ não của đơn vị mình và kho văn bản chung (chỉ đọc). Không đọc được bộ não đơn vị khác."), h("div", { class: "nhap" }, q, h("button", { class: "btn", on: { click: tim } }, "Tìm")), kq);
-});
-
 // ---------------- Cài đặt (demo) ----------------
 dangKyTrang("cai-dat", async (toi) => {
   const ngay = h("input", { type: "date", value: toi.hom_nay });

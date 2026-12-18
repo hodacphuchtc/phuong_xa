@@ -9,10 +9,14 @@ import { homNay, congNgay } from "../modules/core/gio.mjs";
 const GOC = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 
 export function nap(db, { hom = homNay() } = {}) {
-  const dv = (ma, ten) => db.prepare("INSERT INTO dv_don_vi (ma, ten, tao_ngay) VALUES (?,?,?)").run(ma, ten, hom);
+  const dv = (ma, ten, cap = "phuong-xa", cha = null) => db.prepare("INSERT INTO dv_don_vi (ma, ten, tao_ngay, cap, ma_cha) VALUES (?,?,?,?,?)").run(ma, ten, hom, cap, cha);
   const ph = (ma, ten, vt = []) => Number(db.prepare("INSERT INTO dv_phong (ma_don_vi, ten, ten_ngan) VALUES (?,?,?)").run(ma, ten, JSON.stringify(vt)).lastInsertRowid);
   const nd = (ma, ten, vai, phong = null, tg = null) => Number(db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, telegram_id) VALUES (?,?,?,?,?)").run(ma, ten, vai, phong, tg).lastInsertRowid);
-  dv("he-thong", "Quản trị hệ thống"); dv("huong-tra", "Phường Hương Trà"); dv("thu-nghiem", "Phường Thử Nghiệm");
+  // Cây phạm vi (ADR-004): vn → da-nang → {huong-tra, thu-nghiem}; vn → hue-mau → phuong-hue-mau (để kiểm cô lập giữa 2 thành phố).
+  dv("he-thong", "Quản trị hệ thống", "he-thong"); dv("vn", "Cả nước (Việt Nam)", "quoc-gia");
+  dv("da-nang", "Thành phố Đà Nẵng", "tinh-tp", "vn"); dv("hue-mau", "Thành phố Huế (mẫu)", "tinh-tp", "vn");
+  dv("huong-tra", "Phường Hương Trà", "phuong-xa", "da-nang"); dv("thu-nghiem", "Phường Thử Nghiệm", "phuong-xa", "da-nang");
+  dv("phuong-hue-mau", "Phường Huế Mẫu", "phuong-xa", "hue-mau");
   const VP = ph("huong-tra", "Văn phòng HĐND-UBND", ["Văn phòng"]);
   const KT = ph("huong-tra", "Phòng Kinh tế, Hạ tầng và Đô thị", ["Phòng Kinh tế"]);
   const VX = ph("huong-tra", "Phòng Văn hóa – Xã hội", ["Phòng Văn hóa"]);
@@ -28,6 +32,7 @@ export function nap(db, { hom = homNay() } = {}) {
   nd("huong-tra", "Trưởng phòng Văn hóa – Xã hội (mẫu)", "truong_phong", VX, "1006");
   const ct2 = nd("thu-nghiem", "Chủ tịch Phường Thử Nghiệm (mẫu)", "chu_tich", null, "2001");
   const p2 = ph("thu-nghiem", "Văn phòng Thử Nghiệm", []);
+  nd("phuong-hue-mau", "Chủ tịch Phường Huế Mẫu (mẫu)", "chu_tich", null, "3001");
 
   const nv = (ma, tieu, phong, phoi, hanOff, tt, tienDo, extra = {}) => db.prepare(`INSERT INTO cv_nhiem_vu (ma_don_vi, tieu_de, nguon_loai, nguon_ref, chu_tri_phong_id, phoi_hop, han, trang_thai, tien_do, do_mat, ngay_tao, ngay_hoan_thanh)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(ma, tieu, extra.nguon ?? "nhap-tay", extra.ref ?? null, phong, JSON.stringify(phoi), hanOff == null ? null : congNgay(hom, hanOff), tt, tienDo,
@@ -91,12 +96,31 @@ export function nap(db, { hom = homNay() } = {}) {
   void ct2;
 }
 
+// Tin chính sách MẪU (hoàn toàn giả, không nêu số hiệu/nội dung của văn bản thật) — chỉ nạp khi chạy CLI, không vào test.
+// Tin thật đến từ quét nguồn chính thống + quản trị duyệt (modules/chinh-sach).
+export function napTinMau(db, { hom = homNay() } = {}) {
+  const ins = (so_huu, pv, tieu, tt, ngay, hl = null) => db.prepare(`INSERT INTO cs_tin (ma_so_huu, pham_vi, tieu_de, tom_tat, ngay_ban_hanh, ngay_hieu_luc, nguon_ma, trang_thai, nguoi_duyet, ngay_duyet, ngay_nap)
+    VALUES (?,?,?,?,?,?,'mau','da-duyet',NULL,?,?)`).run(so_huu, pv, tieu, tt, ngay, hl, hom, hom);
+  const cn = [["Nghị quyết (mẫu) về đẩy mạnh chuyển đổi số ở cấp cơ sở", "Yêu cầu số hóa thủ tục hành chính và dịch vụ công tại phường, xã; có lộ trình và đầu mối chịu trách nhiệm.", -2],
+    ["Nghị định (mẫu) về cải cách thủ tục hành chính đất đai", "Rút ngắn thời hạn giải quyết hồ sơ, công khai quy trình tại bộ phận một cửa cấp phường.", -4],
+    ["Chỉ thị (mẫu) tăng cường phòng cháy chữa cháy dịp cuối năm", "Kiểm tra cơ sở kinh doanh, chung cư mini, khu dân cư; xử lý nghiêm vi phạm.", -6],
+    ["Thông tư (mẫu) hướng dẫn chính sách an sinh xã hội năm mới", "Điều chỉnh mức hỗ trợ hộ nghèo, cận nghèo; phường rà soát danh sách trước kỳ chi trả.", -9],
+    ["Quyết định (mẫu) về chính sách bảo hiểm y tế cho đối tượng yếu thế", "Mở rộng đối tượng được hỗ trợ mức đóng; cần tuyên truyền đến tổ dân phố.", -12],
+    ["Công văn (mẫu) nhắc việc báo cáo cuối năm", "Nhắc hạn nộp báo cáo năm của các địa phương.", -1]];
+  for (const [t, tt, d] of cn) ins("vn", "lan-xuong", t, tt, congNgay(hom, d), congNgay(hom, 20));
+  ins("da-nang", "lan-xuong", "Nghị quyết (mẫu) của thành phố về chính quyền số cấp phường", "Thành phố thống nhất nền tảng dùng chung; phường chuẩn hóa dữ liệu dân cư trước quý I.", congNgay(hom, -3));
+  ins("da-nang", "lan-xuong", "Kế hoạch (mẫu) chỉnh trang đô thị và vệ sinh môi trường dịp Tết", "Giao UBND các phường rà soát điểm tập kết rác, vỉa hè, cây xanh.", congNgay(hom, -5));
+  ins("da-nang", "lan-xuong", "Quyết định (mẫu) về tuyến đường cấm tải trong giờ cao điểm", "Áp dụng từ đầu năm; phường phối hợp công an giao thông tuyên truyền.", congNgay(hom, -8), congNgay(hom, 10));
+  ins("huong-tra", "rieng-don-vi", "(mẫu) Phường được giao thí điểm mô hình một cửa liên thông", "Nội dung riêng của đơn vị — chỉ Chủ tịch và quản trị xem.", congNgay(hom, -2));
+  ins("huong-tra", "han-che", "(mẫu) Đề án sắp xếp tổ dân phố — mức hạn chế", "Chỉ Chủ tịch xem.", congNgay(hom, -4));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const duongDan = join(GOC, "data", "app.db");
   if (process.argv.includes("--lam-lai")) for (const s of ["", "-wal", "-shm"]) if (existsSync(duongDan + s)) unlinkSync(duongDan + s);
   const { db } = dungUngDung({ duongDanDb: duongDan, goc: GOC, demo: true });
   if (db.prepare("SELECT 1 FROM dv_don_vi LIMIT 1").get()) { console.log("CSDL đã có dữ liệu. Dùng --lam-lai để nạp lại dữ liệu MẪU (xóa data/app.db)."); process.exit(0); }
-  nap(db);
+  nap(db); napTinMau(db);
   // đề xuất trích xuất cho văn bản mẫu
   const { trichXuatNhiemVu } = await import("../modules/core/trich-xuat.mjs");
   const vb = db.prepare("SELECT * FROM vb_van_ban LIMIT 1").get();

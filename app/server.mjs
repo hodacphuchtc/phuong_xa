@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join, normalize, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dungUngDung } from "./khoi-dong.mjs";
@@ -15,8 +15,21 @@ const KIEU = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 const THU_MUC_TINH = [["/ui/", join(GOC, "UI")], ["/", join(GOC, "app", "web")]];
 const GIOI_HAN_BODY = 30 << 20; // 30 MB (tệp base64)
 
-export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKhoa = join(GOC, "data", ".khoa-phien"), demo = true, taoVault = false } = {}) {
-  const ung = dungUngDung({ duongDanDb, goc: GOC, demo, taoVault });
+// Giao diện: gắn ?v=<thời điểm sửa file mới nhất> vào mọi đường dẫn .mjs/.css → sửa file là điện thoại/CDN lấy ngay bản mới,
+// kể cả khi đã lỡ giữ bản cũ nhiều giờ. Cùng một mã cho cả thư mục nên một module luôn chỉ có MỘT địa chỉ (không bị nạp đôi).
+function giaoDienCoPhienBan(p, thuMuc) {
+  const buf = readFileSync(p), duoi = extname(p);
+  if (![".html", ".mjs", ".css"].includes(duoi)) return buf;
+  let v = 0; for (const f of readdirSync(thuMuc)) { try { v = Math.max(v, statSync(join(thuMuc, f)).mtimeMs); } catch { /* bỏ qua */ } }
+  v = Math.floor(v);
+  return Buffer.from(buf.toString("utf8")
+    .replace(/((?:from|import)\s*\(?\s*)(["'])(\/[\w.\-]+\.(?:mjs|css))\2/g, `$1$2$3?v=${v}$2`)
+    .replace(/(href|src)="(\/[\w.\-]+\.(?:css|mjs))"/g, `$1="$2?v=${v}"`)
+    .replace(/url\("(\/[\w.\-\/]+\.css)"\)/g, `url("$1?v=${v}")`));
+}
+
+export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKhoa = join(GOC, "data", ".khoa-phien"), demo = true, taoVault = false, goc = GOC } = {}) {
+  const ung = dungUngDung({ duongDanDb, goc, demo, taoVault }); // goc: thư mục dự án (cho phép thử trên thư mục tạm, không đụng bộ não thật)
   const khoa = taoKhoa(duongDanKhoa);
   const { db, routes } = ung;
   const docBody = (req) => new Promise((ok, loi) => {
@@ -66,10 +79,14 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
           res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Disposition": query.tai ? `attachment; filename="${kq._ten}"` : "inline" });
           return res.end(kq._html);
         }
+        if (kq && typeof kq === "object" && "_bin" in kq) {
+          res.writeHead(200, { "Content-Type": kq._loai, "Cache-Control": "private, max-age=300" });
+          return res.end(kq._bin);
+        }
         const hs = {};
         if (kq && typeof kq === "object" && "_cookie" in kq) {
           const { _cookie, ...rest } = kq;
-          hs["Set-Cookie"] = `phien=${_cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${_cookie ? 43200 : 0}`;
+          hs["Set-Cookie"] = `phien=${_cookie}; Path=/; HttpOnly; SameSite=Strict${process.env.CHE_DO_CONG_KHAI === "1" ? "; Secure" : ""}; Max-Age=${_cookie ? 43200 : 0}`;
           return json(res, 200, rest, hs);
         }
         return json(res, 200, kq ?? { ok: true });
@@ -81,8 +98,8 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
         if (rel.endsWith("/")) rel += "index.html";
         const p = normalize(join(thuMuc, rel));
         if (!p.startsWith(thuMuc + sep) || !existsSync(p) || !statSync(p).isFile()) continue;
-        res.writeHead(200, { "Content-Type": KIEU[extname(p)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
-        return res.end(readFileSync(p));
+        res.writeHead(200, { "Content-Type": KIEU[extname(p)] ?? "application/octet-stream", "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" }); // giao diện luôn lấy bản mới (điện thoại/CDN hay giữ bản cũ)
+        return res.end(giaoDienCoPhienBan(p, thuMuc));
       }
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Không tìm thấy.");
     } catch (e) {
@@ -109,7 +126,9 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const cong = Number(process.env.CONG ?? 3939);
-  const { server, db } = taoMayChu();
+  // CHE_DO_CONG_KHAI=1: chạy sau tên miền thật (Cloudflare Tunnel, HTTPS) — TẮT đăng nhập demo, cookie Secure.
+  const congKhai = process.env.CHE_DO_CONG_KHAI === "1";
+  const { server, db } = taoMayChu({ demo: !congKhai });
   if (!db.prepare("SELECT 1 FROM dv_don_vi LIMIT 1").get()) console.log("⚠️  CSDL trống — chạy `node app/seed-demo.mjs` để nạp dữ liệu MẪU.");
   const dungBot = batDauBotThat(db); // chỉ chạy khi có biến môi trường TELEGRAM_BOT_TOKEN__…; không có thì bỏ qua
   process.on("SIGINT", () => { dungBot(); process.exit(0); });

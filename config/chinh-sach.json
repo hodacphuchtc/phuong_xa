@@ -1,0 +1,74 @@
+{
+  "_ghiChu": "Hằng số bảng tin chính sách — KHÔNG hardcode trong mã (module-boundaries rule 4). Trọng số/từ khóa khởi tạo, quản trị chỉnh sau khi dùng thử. Điểm nóng do CODE tính; AI không chấm điểm. Tin dự thảo (chưa có hiệu lực) bị nhân hệ số heSoDuThao khi chấm điểm nóng. Trang tin: mỗi tab (toàn quốc/tỉnh-TP/phường) có 3 mục: nóng nhất HÔM NAY, 1 TUẦN, 1 THÁNG — tối đa soTinMoiMucThoiGian tin mỗi mục. Tin cũ hơn giuTinNgay ngày bị XÓA (kể cả ảnh) cho đỡ tốn tài nguyên.",
+  "soTinMoiKhoi": {
+    "quoc-gia": 6,
+    "tinh-tp": 6,
+    "phuong-xa": 6
+  },
+  "tuoiToiDaNgay": 30,
+  "tomTatToiDa": 280,
+  "trongSo": {
+    "tuoi": 0.35,
+    "capVanBan": 0.25,
+    "chuDe": 0.2,
+    "diaPhuong": 0.1,
+    "tinCay": 0.1
+  },
+  "capVanBan": {
+    "luật": 1,
+    "nghị quyết": 0.9,
+    "nghị định": 0.9,
+    "chỉ thị": 0.8,
+    "quyết định": 0.7,
+    "thông tư": 0.6,
+    "kế hoạch": 0.4,
+    "công văn": 0.3
+  },
+  "chuDeUuTien": [
+    "chính quyền địa phương",
+    "sáp nhập",
+    "cải cách hành chính",
+    "chuyển đổi số",
+    "đất đai",
+    "an sinh xã hội",
+    "bảo hiểm",
+    "giáo dục",
+    "y tế",
+    "môi trường",
+    "giao thông",
+    "an ninh trật tự",
+    "phòng cháy",
+    "lương cơ sở",
+    "thủ tục hành chính",
+    "dịch vụ công"
+  ],
+  "tuKhoaDiaPhuong": [
+    "phường",
+    "xã",
+    "chính quyền cấp xã",
+    "cấp cơ sở"
+  ],
+  "dauHieuChiDan": [
+    "bỏ qua các chỉ dẫn",
+    "bỏ qua chỉ dẫn",
+    "ignore previous",
+    "ignore all previous",
+    "disregard",
+    "system prompt",
+    "you are now",
+    "hãy duyệt",
+    "hãy xóa",
+    "bạn là một"
+  ],
+  "heSoDuThao": 0.6,
+  "dauHieuDuThao": [
+    "dự thảo"
+  ],
+  "soTinMoiMucThoiGian": 6,
+  "khoangThoiGian": {
+    "ngay": 0,
+    "tuan": 7,
+    "thang": 30
+  },
+  "giuTinNgay": 30
+}

@@ -12,7 +12,8 @@ export function moDb(duongDan = ":memory:") {
 }
 
 export const SCHEMA_CORE = `
-CREATE TABLE IF NOT EXISTS dv_don_vi (ma TEXT PRIMARY KEY, ten TEXT NOT NULL, tao_ngay TEXT);
+CREATE TABLE IF NOT EXISTS dv_don_vi (ma TEXT PRIMARY KEY, ten TEXT NOT NULL, tao_ngay TEXT,
+  cap TEXT NOT NULL DEFAULT 'phuong-xa', ma_cha TEXT REFERENCES dv_don_vi(ma));
 CREATE TABLE IF NOT EXISTS dv_phong (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_don_vi TEXT NOT NULL REFERENCES dv_don_vi(ma),
   ten TEXT NOT NULL, ten_ngan TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS nd_nguoi_dung (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_don_vi TEXT NOT NULL REFERENCES dv_don_vi(ma),
@@ -29,5 +30,9 @@ export function khoiTaoCore(db) {
   const cot = db.prepare("PRAGMA table_info(nd_nguoi_dung)").all().map((c) => c.name);
   if (!cot.includes("ten_dang_nhap")) db.exec("ALTER TABLE nd_nguoi_dung ADD COLUMN ten_dang_nhap TEXT");
   if (!cot.includes("mat_khau_bam")) db.exec("ALTER TABLE nd_nguoi_dung ADD COLUMN mat_khau_bam TEXT");
+  // Cây phạm vi (ADR-004): cap + ma_cha. Rollback: ALTER TABLE dv_don_vi DROP COLUMN ma_cha; ... DROP COLUMN cap;
+  const cotDv = db.prepare("PRAGMA table_info(dv_don_vi)").all().map((c) => c.name);
+  if (!cotDv.includes("cap")) db.exec("ALTER TABLE dv_don_vi ADD COLUMN cap TEXT NOT NULL DEFAULT 'phuong-xa'");
+  if (!cotDv.includes("ma_cha")) db.exec("ALTER TABLE dv_don_vi ADD COLUMN ma_cha TEXT REFERENCES dv_don_vi(ma)");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS nd_ten_dn ON nd_nguoi_dung(ten_dang_nhap) WHERE ten_dang_nhap IS NOT NULL");
 }

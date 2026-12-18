@@ -2,6 +2,7 @@
   "loai": "don-vi",
   "maDonVi": "{{MA_DON_VI}}",
   "tenDonVi": "{{TEN_DON_VI}}",
+  "maCha": "{{MA_CHA}}",
   "taoNgay": "{{NGAY}}",
-  "phienBan": 2
+  "phienBan": 3
 }
