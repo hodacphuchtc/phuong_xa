@@ -67,7 +67,9 @@ export async function chiTiet(id, toi, lamMoi) {
       h("div", { class: "ngan" }, nhan(r.nhan, r.nhan_chu), r.danh_gia ? h("span", { class: "nhan cao" }, `Đánh giá: ${DG[r.danh_gia] ?? r.danh_gia}`) : null),
       h("div", { class: "cv-ct-luoi" }, dong("Đầu mối", r.nhan_su_ten ?? "Chưa chỉ định"), dong("Chủ trì", r.chu_tri_ten ?? "—"), dong("Phối hợp", r.phoi_hop_ten.join(", ")), dong("Bắt đầu", r.ngay_bat_dau ? r.ngay_bat_dau.split("-").reverse().join("/") : ""), dong("Hạn", r.han_vn || "Thường xuyên"),
         dong("Nguồn giao", `${{ "van-ban": "văn bản chỉ đạo", "ket-luan-hop": "kết luận cuộc họp", "cap-tren": "cấp trên giao", "nhap-tay": "nhập tay" }[r.nguon_loai] ?? r.nguon_loai}${r.nguon_ref ? ` — ${r.nguon_ref}` : ""}`)),
-      !khoa && toi.quyen.giaoViec && moc.suaNhiemVu ? h("button", { class: "btn nho ph", type: "button", on: { click: () => { lop.remove(); moc.suaNhiemVu(r, lamMoi); } } }, "✏️ Sửa / giao lại") : null,
+      (toi.quyen.duyetGiao || (!khoa && toi.quyen.giaoViec && moc.suaNhiemVu)) ? h("div", { class: "cv-ct-hanh" },
+        !khoa && toi.quyen.giaoViec && moc.suaNhiemVu ? h("button", { class: "btn nho ph", type: "button", on: { click: () => { lop.remove(); moc.suaNhiemVu(r, lamMoi); } } }, "✏️ Sửa / giao lại") : null,
+        toi.quyen.duyetGiao ? h("button", { class: "btn nho do-vien", type: "button", on: { click: () => xacNhanXoa(r, lop, lamMoi) } }, "🗑 Xóa việc này") : null) : null,
       r.doan_goc ? h("details", {}, h("summary", {}, "Đoạn gốc (căn cứ)"), h("div", { class: "goc" }, r.doan_goc)) : null,
       r.bang_chung ? h("p", {}, h("b", {}, "Bằng chứng hoàn thành: "), r.bang_chung) : null, r.nhan_xet ? h("p", {}, h("b", {}, "Nhận xét: "), r.nhan_xet) : null),
     h("h3", { class: "cv-ct-tieude" }, "Lịch sử cập nhật"),
@@ -81,6 +83,15 @@ export async function chiTiet(id, toi, lamMoi) {
       h("div", { class: "ngan" }, h("button", { class: "btn ngoc", type: "button", on: { click: () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: true, danh_gia: dg.value || undefined, nhan_xet: nx.value || undefined }), "Đã xác nhận hoàn thành.") } }, "Xác nhận hoàn thành"),
         h("button", { class: "btn do", type: "button", on: { click: () => { const ly = window.prompt("Lý do trả lại:", ""); if (ly !== null) hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: false, ly_do: ly }), "Đã trả lại để làm tiếp."); } } }, "Trả lại"))) : null));
   setTimeout(giaDong, 0);
+}
+
+// Xóa việc: hỏi xác nhận bằng hộp riêng (không dùng confirm của trình duyệt). Xác nhận → việc biến mất khỏi mọi danh sách/lịch/Gantt/thống kê/báo cáo.
+function xacNhanXoa(r, hopChiTiet, lamMoi) {
+  const hop = hopThoai("Xóa việc này?", h("div", { class: "cv-xoa" },
+    h("p", {}, h("b", {}, `#${r.id} — ${r.tieu_de}`)),
+    h("p", {}, "Việc sẽ bị bỏ hẳn: không còn trong bảng, lịch, Gantt, tìm kiếm, nhắc việc, báo cáo và KHÔNG tính vào thống kê. Thao tác này không hoàn tác được trên giao diện."),
+    h("div", { class: "ngan" }, h("button", { class: "btn do", type: "button", on: { click: (e) => quayNut(e.currentTarget, "Đang xóa…", async () => { try { await post(`/api/nhiem-vu/${r.id}/xoa`); hop.remove(); hopChiTiet.remove(); thongBao("Đã xóa việc."); lamMoi(); } catch (er) { loiHien(er); } }) } }, "🗑 Xác nhận xóa"),
+      h("button", { class: "btn ph", type: "button", on: { click: () => hop.remove() } }, "Hủy"))));
 }
 
 // ---------------- Văn bản ----------------

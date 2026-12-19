@@ -11,7 +11,7 @@ Sổ nhiệm vụ: chủ trì/phối hợp/hạn/trạng thái/bằng chứng, c
 
 ## 3. Cấu trúc bên trong
 
-`index.mjs` · `trang-thai.mjs` (hàm thuần nhãn trạng thái)
+`index.mjs` (CRUD, đầu mối, đánh giá, xóa ẩn `da_xoa`) · `trang-thai.mjs` (nhãn) · `dashboard.mjs` (kỳ tuần/tháng/quý/năm/tùy chọn, lọc/tìm, tồn đọng) · `bao-cao-ky.mjs` (báo cáo tuần thứ 5→thứ 4, tháng mốc ngày 19) · `api-bao-cao.mjs` (API + xuất) · `xuat/` (html·docx·xlsx·pptx·pdf, mẫu `mo-hinh-tim-kiem.mjs`)
 
 ## 4. Phụ thuộc
 
@@ -20,8 +20,8 @@ Chỉ được phụ thuộc module nền tảng (`core`) + giao tiếp qua even
 
 ## 5. Trạng thái & bước tiếp theo
 
-- **Trạng thái (17/12/2026):** đã có bản chạy thử trên local, có test (`npm test`). Xem PLAN/PLAN.md để biết phần còn dở.
-- **Tiếp theo:** theo PLAN/PLAN.md (mục `(e) chặn`).
+- **Trạng thái (19/12/2026):** GĐ 10–12 xong, đã chạy máy chủ thật, 136 test xanh. Giao việc theo file nằm ở `modules/van-ban/` (hàng chờ `vb_de_xuat`); nhân sự ở `modules/nhan-su/`; lịch nền ở `app/lich-nen.mjs`.
+- **Tiếp theo:** CEO bấm thử (PLAN mục 10–12, dòng `(b) chờ anh`); icon 3D bằng GPM chưa làm.
 
 ## 6. Quyết định quan trọng
 

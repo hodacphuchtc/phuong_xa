@@ -44,8 +44,12 @@ export const NHAN_MUC = { dat: "Đạt", "theo-ke-hoach": "Theo kế hoạch", "
 export const dinhDang = (v) => (v == null ? "—" : Number(v).toLocaleString("vi-VN", { maximumFractionDigits: 2 }));
 export function thongBao(noi, kieu = "tot") { const e = h("div", { class: kieu, style: "position:fixed;right:16px;bottom:16px;z-index:30;max-width:360px;box-shadow:0 4px 18px rgba(0,0,0,.2)" }, noi); document.body.append(e); setTimeout(() => e.remove(), 3500); }
 export const loiHien = (e) => thongBao(e.message ?? String(e), "loi");
+// Hộp thoại: nút ✕ ở GÓC TRÊN BÊN PHẢI (CEO chỉnh lại 19/12/2026) + phím Esc + bấm ra ngoài đều đóng; Esc chỉ đóng hộp trên cùng.
 export function hopThoai(tieuDe, noiDung) {
-  const lop = h("div", { class: "hop-thoai", on: { click: (e) => e.target === lop && lop.remove() } }, h("div", {}, h("div", { class: "ngan", style: "justify-content:space-between" }, h("h2", {}, tieuDe), h("button", { class: "btn ph nho", on: { click: () => lop.remove() } }, "Đóng")), noiDung));
+  const dong = () => { lop.remove(); document.removeEventListener("keydown", phim); };
+  const phim = (e) => { if (e.key !== "Escape") return; if (!document.body.contains(lop)) return document.removeEventListener("keydown", phim); const tatCa = document.querySelectorAll(".hop-thoai"); if (tatCa[tatCa.length - 1] === lop) dong(); };
+  const lop = h("div", { class: "hop-thoai", on: { click: (e) => e.target === lop && dong() } }, h("div", {}, h("div", { class: "hop-dau" }, h("h2", {}, tieuDe), h("button", { class: "hop-x", type: "button", "aria-label": "Đóng", title: "Đóng (Esc)", on: { click: dong } }, "✕")), noiDung));
+  document.addEventListener("keydown", phim);
   document.body.append(lop); return lop;
 }
 // Xem tài liệu toàn màn hình: lớp phủ che cả trang (+ Fullscreen API nếu được), luôn có nút "Thoát toàn màn hình" và phím Esc; thoát là về đúng màn hình đang xem.

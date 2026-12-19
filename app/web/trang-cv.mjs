@@ -82,18 +82,38 @@ dangKyTrang("cong-viec", async (toi) => {
     const lui = (new Date(y, m - 1, 1).getDay() + 6) % 7, soNgay = new Date(y, m, 0).getDate(), o = [];
     const keo = toi.quyen.giaoViec;
     for (let i = 0; i < lui; i++) o.push(h("div", { class: "cv-ngay trong" }));
+    const NANG = ["ton-dong", "qua-han", "sap-han", "cho-xac-nhan", "dang-thuc-hien", "chua-thuc-hien", "thuong-xuyen", "hoan-thanh-tre", "hoan-thanh-dung-han"];
+    const theoNang = (x, y) => NANG.indexOf(x.nhan) - NANG.indexOf(y.nhan) || (x.han ?? "").localeCompare(y.han ?? "");
+    const DG = (r) => (r.nhan === "ton-dong" || r.nhan === "qua-han" ? "r" : r.nhan === "sap-han" || r.nhan === "cho-xac-nhan" ? "w" : MAU[r.nhan] === "g" ? "g" : "m");
+    // Hộp "Công việc ngày dd/mm/yyyy": gom theo ĐẾN HẠN / BẮT ĐẦU / ĐANG CHẠY, xếp việc nặng trước, chữ đầy đủ, bấm để xem/cập nhật
+    function moNgay(ng) {
+      const han = ds.filter((r) => r.han === ng).sort(theoNang), bd = ds.filter((r) => (r.ngay_bat_dau ?? "") === ng && r.han !== ng).sort(theoNang);
+      const chay = ds.filter((r) => r.dang_mo && (r.ngay_bat_dau ?? r.ngay_tao) < ng && (!r.han || r.han > ng)).sort(theoNang);
+      const dem = (l) => l.filter((r) => ["r", "w"].includes(DG(r))).length;
+      const the = (r) => h("div", { class: "cv-vc bam", role: "button", tabindex: "0", on: { click: () => chiTiet(r.id, toi, ve), keydown: (e) => e.key === "Enter" && chiTiet(r.id, toi, ve) } },
+        h("span", { class: `dot ${DG(r) === "r" ? "r" : DG(r) === "w" ? "w" : ""}` }), h("div", { class: "cv-vc-nd" }, h("b", {}, r.tieu_de), h("small", {}, [r.nhan_su_ten ? `Đầu mối: ${r.nhan_su_ten}` : "Chưa chỉ định đầu mối", r.chu_tri_ten ? `Phòng: ${r.chu_tri_ten}` : null].filter(Boolean).join(" · ")), h("div", { class: "cv-vc-tien" }, thanh(r.tien_do), h("b", {}, `${r.tien_do}%`))), nhan(r.nhan, r.nhan_chu + (r.so_ngay_tre ? ` ${r.so_ngay_tre} ngày` : "")));
+      const khoi = (tieu, ic, l, mo = true) => (l.length ? h("details", { class: "cv-ngay-khoi", ...(mo ? { open: "" } : {}) }, h("summary", {}, `${ic} ${tieu} (${l.length})${dem(l) ? ` · ${dem(l)} cần chú ý` : ""}`), h("div", { class: "cv-vc-ds" }, l.map(the))) : null);
+      const tong = han.length + bd.length;
+      const hop = hopThoai(`Công việc ngày ${vn(ng)}`, h("div", { class: "cv-ngay-hop" },
+        h("p", { class: "nho" }, tong ? `${han.length} việc đến hạn · ${bd.length} việc bắt đầu · ${chay.length} việc đang chạy` : "Không có việc nào đến hạn hoặc bắt đầu trong ngày này."),
+        khoi("Đến hạn trong ngày", "⏰", han), khoi("Bắt đầu trong ngày", "▶️", bd), khoi("Đang chạy (bắt đầu trước, hạn sau ngày này)", "🚧", chay, !tong),
+        keo ? h("div", { class: "ngan cach" }, h("button", { class: "btn", type: "button", on: { click: async () => { hop.remove(); bieuMau(phongs, ve, null, await layNhanSu(), toi, { han: ng }); } } }, "+ Giao việc có hạn ngày này")) : null));
+    }
     for (let d = 1; d <= soNgay; d++) {
-      const ng = `${st.thang}-${p2(d)}`, vs = theoNgay[ng] ?? [];
+      const ng = `${st.thang}-${p2(d)}`, vs = [...(theoNgay[ng] ?? [])].sort((x, y) => theoNang(x.r, y.r)), xau = vs.reduce((m, { r }) => (DG(r) === "r" ? "r" : DG(r) === "w" && m !== "r" ? "w" : m), "");
       const chip = ({ r, kieu }) => h("div", { class: `cv-chip ${kieu === "bd" ? "bd" : MAU[r.nhan] ?? "m"}`, title: `${r.tieu_de}${r.nhan_su_ten ? ` — đầu mối: ${r.nhan_su_ten}` : ""}${kieu === "bd" ? " (bắt đầu)" : ""}`, ...(keo && kieu === "han" && r.dang_mo ? { draggable: "true" } : {}),
         on: { click: (e) => { e.stopPropagation(); chiTiet(r.id, toi, ve); }, dragstart: (e) => e.dataTransfer?.setData("text/plain", String(r.id)) } }, (kieu === "bd" ? "▶ " : "") + r.tieu_de);
-      o.push(h("div", { class: "cv-ngay" + (ng === hom ? " hom-nay" : ""), on: { click: () => vs.length && hopThoai(`Ngày ${vn(ng)}`, h("div", {}, vs.map(({ r, kieu }) => h("div", { class: "row bam", on: { click: () => chiTiet(r.id, toi, ve) } }, h("span", { class: `dot ${MAU[r.nhan] === "r" ? "r" : ""}` }), h("div", { class: "t" }, r.tieu_de, h("br"), h("small", {}, `${kieu === "bd" ? "Bắt đầu" : "Hạn"} · ${r.chu_tri_ten ?? "—"}${r.nhan_su_ten ? ` · đầu mối ${r.nhan_su_ten}` : ""}`)), nhan(r.nhan, r.nhan_chu))))),
+      o.push(h("div", { class: "cv-ngay" + (ng === hom ? " hom-nay" : "") + (vs.length ? " co-viec" : ""), role: "button", tabindex: "0", "aria-label": `Ngày ${d}: ${vs.length} việc`, on: { click: () => (vs.length || keo) && moNgay(ng), keydown: (e) => e.key === "Enter" && (vs.length || keo) && moNgay(ng),
         ...(keo ? { dragover: (e) => e.preventDefault(), drop: async (e) => { e.preventDefault(); const id = e.dataTransfer?.getData("text/plain"); if (!id) return; try { await post(`/api/nhiem-vu/${id}/sua`, { han: ng }); thongBao(`Đã đổi hạn sang ${vn(ng)}.`); ve(); } catch (er) { loiHien(er); } } } : {}) } },
-        h("span", { class: "so" }, d), vs.slice(0, 3).map(chip), vs.length > 3 ? h("small", { class: "them" }, `+${vs.length - 3} việc`) : null));
+        h("div", { class: "cv-ngay-dau" }, h("span", { class: "so" }, d)),
+        vs.slice(0, 2).map(chip), vs.length ? h("small", { class: `them ${xau}`, title: "Bấm ô để xem đủ" }, `Tổng ${vs.length} việc ▸`) : null, // MỌI ngày có việc đều ghi tổng số
+        vs.length ? h("div", { class: "cv-cham" }, vs.slice(0, 8).map(({ r }) => h("i", { class: DG(r) }))) : null));
     }
     const doi = (n) => { const d = new Date(y, m - 1 + n, 1); st.thang = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; ve(); };
     return h("div", { class: "card cach" }, h("div", { class: "cv-lich-dau" }, h("button", { class: "btn nho", type: "button", on: { click: () => doi(-1) } }, "‹ Tháng trước"), h("h2", {}, `Tháng ${p2(m)}/${y}`), h("button", { class: "btn nho", type: "button", on: { click: () => doi(1) } }, "Tháng sau ›")),
       h("div", { class: "cuon-ngang" }, h("div", { class: "cv-lich" }, ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((t) => h("div", { class: "cv-thu" }, t)), o)),
-      h("p", { class: "nho" }, keo ? "Kéo một việc sang ngày khác để đổi hạn · bấm ngày để xem đủ việc." : "Bấm một ngày để xem đủ việc."));
+      h("div", { class: "cv-chu-giai" }, h("span", {}, "“Tổng N việc” = tổng số việc trong ngày (đến hạn + bắt đầu); mỗi ô hiện tối đa 2 việc đầu — bấm ô để xem đủ"), h("span", {}, h("i", { class: "cv-cham-mau r" }), " đỏ: quá hạn/tồn đọng"), h("span", {}, h("i", { class: "cv-cham-mau w" }), " vàng: sắp hạn/chờ xác nhận"), h("span", {}, h("i", { class: "cv-cham-mau" }), " chàm: bình thường")),
+      h("p", { class: "nho" }, keo ? "Bấm một ngày để xem đủ việc trong ngày (và giao việc cho ngày đó) · kéo một việc sang ngày khác để đổi hạn." : "Bấm một ngày để xem đủ việc trong ngày."));
   }
 
   // ---- Gantt ----
@@ -131,7 +151,7 @@ dangKyTrang("cong-viec", async (toi) => {
 });
 
 // Form giao việc mới / sửa-giao lại (r có giá trị = sửa)
-function bieuMau(phongs, lamMoi, r = null, nhanSu = [], toi = {}) {
+function bieuMau(phongs, lamMoi, r = null, nhanSu = [], toi = {}, macDinh = {}) {
   const ten = h("input", { placeholder: "Nội dung nhiệm vụ", value: r?.tieu_de ?? "" });
   const ct = h("select", {}, h("option", { value: "" }, "— Phòng chủ trì —"), phongs.map((p) => h("option", { value: p.id, ...(r?.chu_tri_phong_id === p.id ? { selected: "" } : {}) }, p.ten)));
   // Cá nhân đầu mối: chọn trong danh sách nhân sự (Cài đặt → Nhân sự); chọn phòng thì ưu tiên người của phòng đó, chọn người thì tự điền phòng.
@@ -140,7 +160,7 @@ function bieuMau(phongs, lamMoi, r = null, nhanSu = [], toi = {}) {
     ...[...nhanSu].sort((a, b) => (String(b.phong_id) === p) - (String(a.phong_id) === p) || a.ho_ten.localeCompare(b.ho_ten, "vi")).map((n) => h("option", { value: n.id, ...(String(n.id) === cur ? { selected: "" } : {}) }, `${n.ho_ten} · ${n.ma_nv} · ${n.phong}`))); };
   veDm(); ct.addEventListener("change", veDm);
   dm.addEventListener("change", () => { const n = nhanSu.find((x) => String(x.id) === dm.value); if (n && !ct.value) ct.value = String(n.phong_id); });
-  const bd = h("input", { type: "date", value: r?.ngay_bat_dau ?? iso(new Date()) }), han = h("input", { type: "date", value: r?.han ?? "" });
+  const bd = h("input", { type: "date", value: r?.ngay_bat_dau ?? iso(new Date()) }), han = h("input", { type: "date", value: r?.han ?? macDinh.han ?? "" });
   const phoi = phongs.map((p) => { const cb = h("input", { type: "checkbox", value: p.id, ...(r?.phoi_hop?.includes(p.id) ? { checked: "" } : {}) }); return h("label", { class: "cv-chon" }, cb, p.ten); });
   const mat = h("select", {}, [["noi-bo", "Chung (cả đơn vị)"], ["han-che", "Chỉ Chủ tịch"]].map(([v, t]) => h("option", { value: v }, t)));
   const hop = hopThoai(r ? `Sửa / giao lại #${r.id}` : "Giao nhiệm vụ mới", h("div", { class: "form" }, h("label", { class: "full" }, "Nội dung", ten), h("label", {}, "Chủ trì", ct), h("label", { class: "full" }, "Cá nhân đầu mối (chịu trách nhiệm xử lý và báo cáo)", dm, nhanSu.length ? null : h("small", { class: "nho" }, "Chưa có nhân sự — vào Cài đặt → Nhân sự để thêm.")), h("label", {}, "Bắt đầu", bd), h("label", {}, "Hạn hoàn thành (để trống = thường xuyên)", han),

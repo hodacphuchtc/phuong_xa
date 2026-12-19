@@ -28,3 +28,13 @@ test("tên + biểu tượng ứng dụng trên màn hình chính: Sếp, apple-
   assert.equal(mf.name, "Sếp"); assert.equal(mf.short_name, "Sếp");
   for (const i of mf.icons) readFileSync(new URL("../app/web" + i.src, import.meta.url)); // tệp biểu tượng phải tồn tại
 });
+
+test("rule điều 13: chỉ báo 'đang xử lý' còn đủ (hàm, CSS) và các màn nhập/xử lý dùng chúng", async () => {
+  const { readFileSync } = await import("node:fs");
+  const doc = (f) => readFileSync(new URL(`../app/web/${f}`, import.meta.url), "utf8");
+  const ui = doc("ui.mjs"), css = doc("cong-viec.css");
+  for (const k of ["export async function dangXuLy", "export async function quayNut", "export const dangTai", "xl-toan-cuc"]) assert.ok(ui.includes(k), k);
+  for (const k of [".quay-vong", ".xl-bar", "@keyframes quay"]) assert.ok(css.includes(k), k);
+  assert.match(ui, /async function api\(method, duong, body\) \{\s*dangChay\+\+/); // mọi lệnh gọi máy chủ đi qua bộ đếm
+  for (const f of ["trang-gf.mjs", "trang-ns.mjs", "trang-cv-bc.mjs"]) assert.match(doc(f), /quayNut|dangXuLy/, f);
+});

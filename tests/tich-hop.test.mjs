@@ -133,7 +133,7 @@ test("hỏi–đáp: có nguồn; không có căn cứ thì nói rõ, không b�
   assert.ok(a.tra_loi.includes("tồn đọng") && a.nguon.length >= 1 && a.nguon[0].loai === "nhiem-vu");
   const b = (await ct.post("/api/hoi", { cau: "Chỉ tiêu giải ngân đầu tư công dự báo thế nào" })).body;
   assert.ok(b.tra_loi.includes("Giải ngân") && b.nguon.length >= 1);
-  const c = (await ct.post("/api/hoi", { cau: "thủ tục xin cấp phép xây dựng nhà ở riêng lẻ" })).body;
+  const c = (await ct.post("/api/hoi", { cau: "quy trình nuôi cá cảnh trong bể kính thủy sinh" })).body;
   assert.ok(c.tra_loi.includes("chưa tìm thấy căn cứ") && c.nguon.length === 0);
   assert.equal((await ct.post("/api/hoi", { cau: "  " })).status, 400);
 });

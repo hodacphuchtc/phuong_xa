@@ -4,6 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { goi } from "../modules/core/dich-vu.mjs";
 process.env.THU_MUC_XUAT_BAO_CAO = mkdtempSync(join(tmpdir(), "tk-xuat-"));
 const { khoiDongThu } = await import("./helpers.mjs");
 const { locViec, kyTuyChon, thongKeKy } = await import("../modules/cong-viec/dashboard.mjs");
@@ -53,4 +54,20 @@ test("đánh giá khi xác nhận hoàn thành: hợp lệ lưu cả nhận xét
   const r = (await ct.post(`/api/nhiem-vu/${id}/xac-nhan`, { dong_y: true, danh_gia: "tot", nhan_xet: "Làm nhanh, đủ hồ sơ" })).body; assert.equal(r.trang_thai, "hoan-thanh");
   const v = (await ct.get(`/api/nhiem-vu/${id}`)).body; assert.equal(v.danh_gia, "tot"); assert.equal(v.nhan_xet, "Làm nhanh, đủ hồ sơ");
   const tk = (await ct.get("/api/cong-viec/tim-kiem?kieu=thang&q=" + encodeURIComponent("đánh giá hoàn thành"))).body; assert.equal(tk.ket_qua[0]?.danh_gia, "tot");
+});
+test("xóa việc: chỉ Chủ tịch/Phó; xóa xong coi như không tồn tại (chi tiết 404, danh sách, tìm kiếm, dashboard, báo cáo, nhắc việc); không xóa lần 2; nhật ký chỉ ghi mã", async () => {
+  const vp = await app.dangNhap("Chuyên viên Văn phòng");
+  const id = (await ct.post("/api/nhiem-vu", { tieu_de: "Việc sắp bị xóa khỏi hệ thống để thử", han: "2026-12-05" })).body.id;
+  const dem = async () => (await ct.get("/api/cong-viec/dashboard?kieu=thang&moc=2026-12-17")).body.so.thuoc_ky;
+  const truoc = await dem(), tim = async () => (await ct.get("/api/cong-viec/tim-kiem?kieu=nam&moc=2026-12-17&q=" + encodeURIComponent("sắp bị xóa"))).body.tong;
+  assert.equal(await tim(), 1);
+  assert.equal((await vp.post(`/api/nhiem-vu/${id}/xoa`)).status, 403); assert.equal((await tp.post(`/api/nhiem-vu/${id}/xoa`)).status, 403);
+  assert.equal((await ct.post(`/api/nhiem-vu/${id}/xoa`)).status, 200);
+  assert.equal((await ct.get(`/api/nhiem-vu/${id}`)).status, 404); assert.ok(!(await ct.get("/api/nhiem-vu")).body.some((r) => r.id === id));
+  assert.equal(await tim(), 0); assert.equal(await dem(), truoc - 1);
+  assert.ok(!JSON.stringify((await ct.get("/api/cong-viec/bao-cao/xem-truoc?loai=thang")).body).includes("sắp bị xóa"));
+  assert.ok(!JSON.stringify(goi("cong-viec.nhacViec", "huong-tra")).includes("sắp bị xóa"));
+  assert.equal((await ct.post(`/api/nhiem-vu/${id}/xoa`)).status, 404);
+  const nk = app.db.prepare("SELECT doi_tuong FROM nk_nhat_ky WHERE loai = 'nhiem-vu.xoa'").all().map((r) => r.doi_tuong).join(); assert.equal(nk, String(id));
+  assert.equal(app.db.prepare("SELECT da_xoa FROM cv_nhiem_vu WHERE id = ?").get(id).da_xoa, 1); // giữ vết để truy nguyên
 });

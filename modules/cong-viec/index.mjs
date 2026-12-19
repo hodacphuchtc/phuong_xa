@@ -25,11 +25,11 @@ export function khoiTao({ db, route }) {
   const cotCv = db.prepare("PRAGMA table_info(cv_nhiem_vu)").all().map((c) => c.name);
   if (!cotCv.includes("ngay_bat_dau")) db.exec("ALTER TABLE cv_nhiem_vu ADD COLUMN ngay_bat_dau TEXT");
   // GĐ 11 — cá nhân đầu mối (nhan_su_id → ns_nhan_su, KHÔNG ràng buộc khóa ngoại chéo module) + đánh giá khi xác nhận. Rollback: DROP COLUMN từng cột.
-  for (const [c, kieu] of [["nhan_su_id", "INTEGER"], ["danh_gia", "TEXT"], ["nhan_xet", "TEXT"]]) if (!cotCv.includes(c)) db.exec(`ALTER TABLE cv_nhiem_vu ADD COLUMN ${c} ${kieu}`);
+  for (const [c, kieu] of [["nhan_su_id", "INTEGER"], ["danh_gia", "TEXT"], ["nhan_xet", "TEXT"], ["da_xoa", "INTEGER NOT NULL DEFAULT 0"], ["ngay_xoa", "TEXT"], ["nguoi_xoa_id", "INTEGER"]]) if (!cotCv.includes(c)) db.exec(`ALTER TABLE cv_nhiem_vu ADD COLUMN ${c} ${kieu}`);
   const phongs = (ma) => Object.fromEntries(db.prepare("SELECT id, ten FROM dv_phong WHERE ma_don_vi = ?").all(ma).map((p) => [p.id, p.ten]));
 
   function dkPhamVi(n) {
-    const p = ["ma_don_vi = ?", dkDoMat(n)]; const a = [n.ma_don_vi];
+    const p = ["ma_don_vi = ?", "da_xoa = 0", dkDoMat(n)]; const a = [n.ma_don_vi]; // việc đã xóa = coi như không tồn tại (mọi danh sách, thống kê, báo cáo, nhắc việc)
     if (!coThe.xemToanDonVi(n)) {
       p.push("(chu_tri_phong_id IS ? OR EXISTS (SELECT 1 FROM json_each(phoi_hop) WHERE value = ?))"); a.push(n.phong_id ?? -1, n.phong_id ?? -1);
     }
@@ -108,6 +108,14 @@ export function khoiTao({ db, route }) {
     if (!r) throw Object.assign(new Error("Không tìm thấy nhiệm vụ (hoặc bạn không có quyền xem)."), { status: 404 });
     return r;
   }
+  // Xóa việc: chỉ Chủ tịch/Phó. Đánh dấu da_xoa (giữ vết trong CSDL để truy nguyên, KHÔNG hiện ở đâu nữa, KHÔNG tính thống kê); nhật ký chỉ ghi mã việc.
+  function xoa(n, id) {
+    yeuCau(coThe.duyetGiao(n), "Chỉ Chủ tịch/Phó Chủ tịch được xóa nhiệm vụ.");
+    const r = lay(n, id);
+    db.prepare("UPDATE cv_nhiem_vu SET da_xoa = 1, ngay_xoa = ?, nguoi_xoa_id = ? WHERE id = ?").run(homNay(), n.id, r.id);
+    nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "nhiem-vu.xoa", doiTuong: r.id });
+    return { ok: true, id: r.id };
+  }
   function capNhatTienDo(n, id, pct, noiDung) {
     yeuCau(coThe.capNhatTienDo(n), "Không có quyền cập nhật tiến độ.");
     const r = lay(n, id);
@@ -180,7 +188,7 @@ export function khoiTao({ db, route }) {
   }
 
   // Cho module nhân sự: việc đang mở mà người này là đầu mối; bỏ đầu mối khi ngừng hoạt động.
-  dangKy("cong-viec.dauMoiDangMo", (n, nsId) => db.prepare("SELECT id, tieu_de FROM cv_nhiem_vu WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh'").all(n.ma_don_vi, +nsId));
+  dangKy("cong-viec.dauMoiDangMo", (n, nsId) => db.prepare("SELECT id, tieu_de FROM cv_nhiem_vu WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh' AND da_xoa = 0").all(n.ma_don_vi, +nsId));
   dangKy("cong-viec.boDauMoi", (n, nsId) => db.prepare("UPDATE cv_nhiem_vu SET nhan_su_id = NULL WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh'").run(n.ma_don_vi, +nsId));
   dangKy("cong-viec.tao", (n, d) => tao(n, d));
   dangKy("cong-viec.danhSach", danhSach);
@@ -199,6 +207,7 @@ export function khoiTao({ db, route }) {
     return r;
   });
   route("POST", "/api/nhiem-vu", ({ nguoi, body }) => ({ id: tao(nguoi, body) }));
+  route("POST", "/api/nhiem-vu/:id/xoa", ({ nguoi, params }) => xoa(nguoi, params.id));
   route("POST", "/api/nhiem-vu/:id/sua", ({ nguoi, params, body }) => sua(nguoi, params.id, body));
   dangKyBaoCao({ db, route, danhSach });
   route("POST", "/api/nhiem-vu/:id/tien-do", ({ nguoi, params, body }) => capNhatTienDo(nguoi, params.id, body.pct, body.noi_dung));
