@@ -83,5 +83,80 @@
   ],
   "baoCao": {
     "hanNopNgayThangSau": 5
+  },
+  "baoCaoKy": {
+    "tuan": {
+      "thuBatDau": 4,
+      "gio": "07:00",
+      "ghiChu": "Thứ 5 (0=CN): kỳ = thứ 5 tuần trước → thứ 4 tuần này; kế hoạch = thứ 5 này → thứ 4 tuần sau"
+    },
+    "thang": {
+      "ngayMoc": 19,
+      "gio": "07:00",
+      "ghiChu": "Mốc ngày 19: rà 1→19; việc tồn từ 19→cuối tháng; kế hoạch cả tháng sau"
+    }
+  },
+  "tinhNangSapCo": [
+    {
+      "ten": "Nhắc việc tự động hằng ngày 07:00 qua Telegram",
+      "trang_thai": "Đang phát triển"
+    },
+    {
+      "ten": "Báo cáo tuần tự tạo mỗi thứ 5 lúc 07:00",
+      "trang_thai": "Đang phát triển"
+    },
+    {
+      "ten": "Báo cáo tháng tự tạo vào ngày 19",
+      "trang_thai": "Đang phát triển"
+    },
+    {
+      "ten": "Kéo-thả đổi hạn ngay trên lịch",
+      "trang_thai": "Sắp có"
+    },
+    {
+      "ten": "Giao việc theo nhóm nhiều phòng phối hợp",
+      "trang_thai": "Sắp có"
+    }
+  ],
+  "nhanSu": {
+    "tienTo": "HT.NV.",
+    "soChuSo": 3,
+    "toiDaDongImport": 500,
+    "toiDaByteImport": 2097152,
+    "gioiTinh": [
+      "Nam",
+      "Nữ",
+      "Khác"
+    ],
+    "namSinhToiThieu": 1900,
+    "thuMucVault": "01_DON_VI"
+  },
+  "giaoFile": {
+    "toiDaTep": 10,
+    "toiDaByte": 20971520,
+    "toiDaDeXuatMoiTep": 60,
+    "toiDaTrangQuet": 8,
+    "nguongTrung": 0.8,
+    "dinhDang": [
+      "docx",
+      "doc",
+      "rtf",
+      "odt",
+      "pdf",
+      "txt",
+      "md",
+      "xlsx",
+      "csv",
+      "pptx",
+      "jpg",
+      "jpeg",
+      "png"
+    ],
+    "ai": {
+      "bat": true,
+      "lenh": "claude",
+      "timeoutGiay": 600,
+      "nganSachUsd": 1
+    }
   }
 }

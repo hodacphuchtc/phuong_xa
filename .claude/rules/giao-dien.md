@@ -3,7 +3,7 @@
 Mẫu xem được: `UI/mockup/hom-nay.html` (lãnh đạo), `UI/mockup/admin-khoi-tao.html` (quản trị). Màu/font: `thuong-hieu.md`.
 
 1. **Khung 3 cột (lãnh đạo):** menu trái · giữa (thanh trên + nội dung) · cột "Trợ lý" phải. Quản trị: 2 cột (menu + nội dung).
-2. **Menu lãnh đạo:** **Chính sách** (TRANG MẶC ĐỊNH, đứng đầu — bảng tin 3 tab: cả nước · thành phố · đơn vị; CEO chốt 18/12/2026) · Hôm nay · Trợ lý · Công việc · Lịch công tác · Văn bản · Báo cáo · Bộ não · Cài đặt. Menu quản trị: Đơn vị · Tin chính sách (hàng chờ duyệt) ·
+2. **Menu lãnh đạo:** **Thông tin** (đổi tên từ "Chính sách" 19/12/2026; TRANG MẶC ĐỊNH, đứng đầu — bảng tin 3 tab: cả nước · thành phố · đơn vị; CEO chốt 18/12/2026) · Công việc (mục "Hôm nay" đã bỏ khỏi menu 19/12/2026) · Trợ lý · Lịch công tác · Văn bản · Báo cáo · Bộ não · Cài đặt. Menu quản trị: Đơn vị · Tin chính sách (hàng chờ duyệt) ·
    Người dùng & phân quyền · Kho văn bản chung · Bot Telegram · Nhật ký truy cập · Kiểm tra cô lập.
 3. **Thanh trên luôn hiện danh tính phạm vi:** chip "Lãnh đạo · <Tên đơn vị>". **Không có chỗ chọn đơn vị** ở giao diện lãnh đạo.
 4. **Mỗi câu trả lời của Trợ lý kèm chip nguồn** (ngọc): "Nguồn: Văn bản chung · Điều 5" / "<Đơn vị> · <Ghi chú>". Không nguồn = không khẳng định.

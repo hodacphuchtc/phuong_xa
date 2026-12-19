@@ -9,6 +9,8 @@ import * as cuocHop from "../modules/cuoc-hop/index.mjs";
 import * as phanTich from "../modules/phan-tich/index.mjs";
 import * as chinhSach from "../modules/chinh-sach/index.mjs";
 import * as boNao from "../modules/bo-nao/index.mjs";
+import * as phanAnh from "../modules/phan-anh/index.mjs";
+import * as nhanSu from "../modules/nhan-su/index.mjs";
 
 // Điểm ghép module (composition root). Module không biết nhau — chỉ gọi qua sổ dịch vụ core/dich-vu.
 export function dungUngDung({ duongDanDb = ":memory:", goc, demo = false, taoVault = false }) {
@@ -22,6 +24,6 @@ export function dungUngDung({ duongDanDb = ":memory:", goc, demo = false, taoVau
   };
   const ctx = { db, route, goc, demo, taoVault };
   core.khoiTao(ctx);
-  for (const m of [congViec, vanBan, chiTieu, baoCao, cuocHop, phanTich, chinhSach, boNao]) m.khoiTao(ctx);
+  for (const m of [congViec, vanBan, chiTieu, baoCao, cuocHop, phanTich, chinhSach, boNao, phanAnh, nhanSu]) m.khoiTao(ctx);
   return { db, routes };
 }

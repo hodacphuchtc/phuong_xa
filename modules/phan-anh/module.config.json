@@ -1,0 +1,11 @@
+{
+  "id": "phan-anh",
+  "name": "Thông tin tiêu cực / phản ánh của người dân về đơn vị",
+  "version": "0.1.0",
+  "navigation": ["#/chinh-sach?khoi=phuong"],
+  "permissions": ["phan-anh.xem"],
+  "entities": ["pa_tin"],
+  "dependencies": ["core"],
+  "eventsPublished": [],
+  "eventsConsumed": []
+}

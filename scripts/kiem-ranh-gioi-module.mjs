@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const GOC = process.cwd(), MOD = join(GOC, "modules");
-const TIEN_TO = { "cong-viec": ["cv_"], "van-ban": ["vb_"], "chi-tieu": ["ct_"], "bao-cao": ["bc_"], "cuoc-hop": ["ch_"], "phan-tich": [], "chinh-sach": ["cs_"], "bo-nao": ["bn_"], core: ["dv_", "nd_", "nk_", "cfg_"] };
+const TIEN_TO = { "cong-viec": ["cv_"], "van-ban": ["vb_"], "chi-tieu": ["ct_"], "bao-cao": ["bc_"], "cuoc-hop": ["ch_"], "phan-tich": [], "chinh-sach": ["cs_"], "nhan-su": ["ns_"], "phan-anh": ["pa_"], "bo-nao": ["bn_"], core: ["dv_", "nd_", "nk_", "cfg_"] };
 const loi = [];
 const duyet = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? duyet(p) : p.endsWith(".mjs") ? [p] : []; });
 for (const m of readdirSync(MOD).filter((n) => statSync(join(MOD, n)).isDirectory())) {

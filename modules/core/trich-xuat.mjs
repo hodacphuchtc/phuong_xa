@@ -37,9 +37,16 @@ function timPhong(seg, phongs) {
   return thay.sort((a, b) => a.vt - b.vt);
 }
 
+/** Văn bản PDF/Word bị ngắt dòng theo khổ giấy: nối các dòng cùng một câu (dòng trước chưa kết thúc bằng . ; : ? ! và dòng sau không phải mục đánh số/gạch đầu dòng). */
+export function ghepDongNgat(text) {
+  const dong = String(text ?? "").replace(/\r/g, "").split("\n"), ra = [], MUC = /^\s*(?:\d+[.)]|[a-zđ][.)]|[-–•*]|[IVX]+\.)\s/i;
+  for (const l of dong) { const t = l.trim(); if (!t) { ra.push(""); continue; } const cuoi = ra.length ? ra[ra.length - 1] : ""; if (cuoi && !/[.;:?!]$/.test(cuoi.trim()) && !MUC.test(t)) ra[ra.length - 1] = `${cuoi.trim()} ${t}`; else ra.push(t); }
+  return ra.join("\n");
+}
+
 export function trichXuatNhiemVu(text, { ngayVanBan, phongs = [] }) {
   const ra = [];
-  const doan = String(text ?? "").replace(/\r/g, "").split(/\n+|(?<=[.;])\s+(?=[A-ZÀ-Ỹ0-9\-–])/);
+  const doan = ghepDongNgat(text).replace(/\r/g, "").split(/\n+|(?<=[.;])\s+(?=[A-ZÀ-Ỹ0-9\-–])/);
   for (let seg of doan) {
     seg = seg.trim().replace(/^(?:[-–•*]|\d+[.)]|[a-zđ][.)])\s*/i, "");
     if (seg.length < 12 || KHONG_PHAI_VIEC.test(seg) || !CUE.test(seg)) continue;

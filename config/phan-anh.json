@@ -1,0 +1,20 @@
+{
+  "_ghiChu": "Hằng số mục THÔNG TIN TIÊU CỰC / PHẢN ÁNH CỦA NGƯỜI DÂN về đơn vị (CEO 19/12/2026) — KHÔNG hardcode trong mã. Nguồn KHÔNG cần chính thống (báo, diễn đàn, mạng xã hội công khai) nhưng PHẢI có link https + tên nguồn; cấm lấy từ cổng của chính đơn vị (dùng loaiTruTheoDonVi của config/nguon-tin.json). Tin KHÔNG duyệt trước, chỉ Chủ tịch xem. Mức độ do CODE tính theo từ khóa, AI không chấm. Thông tin người phản ánh: chỉ tên/tài khoản hiển thị công khai + liên hệ do chính họ đăng công khai; tự xóa sau giuTinNgay ngày. NỚI 19/12/2026: cuaSoQuetNgay = chỉ nhận tin đăng trong N ngày gần nhất (trước là 7), giuTinNgay = giữ N ngày (trước là 30) vì phản ánh tiêu cực thường kéo dài.",
+  "hanMucMoiNgay": 10,
+  "cuaSoQuetNgay": 90,
+  "giuTinNgay": 90,
+  "tomTatToiDa": 320,
+  "khoangNgay": { "ngay": 0, "tuan": 6, "thang": 29, "quy": 89 },
+  "kenh": { "bao": "Báo chí", "mang-xa-hoi": "Mạng xã hội", "dien-dan": "Diễn đàn", "khac": "Khác" },
+  "mucDo": {
+    "cao": ["tử vong", "chết", "hỏa hoạn", "cháy", "nổ", "đông người", "khiếu kiện", "tố cáo", "tham nhũng", "bạo lực", "ngộ độc", "sập", "đuối nước", "đánh nhau", "lừa đảo", "ô nhiễm nghiêm trọng", "sạt lở", "tai nạn nghiêm trọng"],
+    "trungBinh": ["bức xúc", "phản ánh", "ùn tắc", "chậm trễ", "nhũng nhiễu", "lấn chiếm", "mất an ninh", "trộm", "cướp", "ngập", "ô nhiễm", "hôi thối", "xả thải", "bỏ mặc", "xuống cấp", "mất điện", "mất nước", "tai nạn", "gây rối", "vi phạm"]
+  },
+  "nguonMienPhi": {
+    "_ghiChu": "Nguồn MIỄN PHÍ, KHÔNG ĐĂNG NHẬP bất kỳ tài khoản mạng xã hội nào (không rủi ro khóa nick). Google News RSS = bài báo mới nhất; Telegram = kênh CÔNG KHAI (điền tên kênh vào kenh[]). Facebook/TikTok/Zalo: người trong Văn phòng chuyển link/nội dung vào ô 'Thêm phản ánh' (ADR-005).",
+    "googleNews": { "bat": true, "ngay": 90, "truyVan": ["\"phường Hương Trà\" Đà Nẵng", "\"Hương Trà\" Đà Nẵng kiến nghị OR phản ánh OR bức xúc", "\"An Sơn\" OR \"Hòa Hương\" OR \"Tam Ngọc\" Hương Trà Đà Nẵng"] },
+    "telegram": { "bat": true, "kenh": [] },
+    "tuKhoaQuanTam": ["kiến nghị", "cử tri", "phản ánh", "bức xúc", "khiếu nại", "tố cáo", "đối thoại"]
+  },
+  "nhanMucDo": { "cao": "Cao", "trung-binh": "Trung bình", "thap": "Thấp" }
+}

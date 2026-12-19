@@ -5,7 +5,7 @@ import * as nhatKy from "../core/nhat-ky.mjs";
 import cfg from "../core/cau-hinh.mjs";
 import { join } from "node:path";
 import { doiChieu, kyTruoc, hanNop } from "./doi-chieu.mjs";
-import { docCsv, docXlsx, soVN } from "./doc-bang.mjs";
+import { docCsv, docXlsx, soVN } from "../core/doc-bang.mjs";
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS bc_bao_cao (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_don_vi TEXT NOT NULL, phong_id INTEGER NOT NULL, ky TEXT NOT NULL,

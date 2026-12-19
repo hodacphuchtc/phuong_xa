@@ -3,8 +3,8 @@ import { coThe, yeuCau, xemHanChe } from "../core/quyen.mjs";
 import * as nhatKy from "../core/nhat-ky.mjs";
 import { join } from "node:path";
 import cfgNao from "./cau-hinh.mjs";
-import { SCHEMA, ghiVaoBoNao, DO_MAT_HOP_LE } from "./ghi-nho.mjs";
-import { docChuTuTep, duoiTep } from "./doc-tep.mjs";
+import { SCHEMA, ghiVaoBoNao, ghiDeGhiChuCoDinh, DO_MAT_HOP_LE } from "./ghi-nho.mjs";
+import { docChuTuTep, duoiTep } from "../core/doc-tep.mjs";
 import { docLink } from "./doc-link.mjs";
 import { dongBoDrive, lietKeTepCho, thuMucDrive, idCongKhai } from "./drive.mjs";
 import { lietKe, idHopLe } from "./drive-cong-khai.mjs";
@@ -47,6 +47,8 @@ export function khoiTao({ db, route, goc }) {
     return kq;
   }
   dangKy("bo-nao.nap", nap);
+  // Dịch vụ cho module khác: ghi đè ghi chú cố định trong vault ĐƠN VỊ của người gọi (đơn vị lấy từ phiên, không từ tham số).
+  dangKy("bo-nao.ghiDe", (nguoi, o) => ghiDeGhiChuCoDinh({ db, goc, maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, ...o }));
   route("POST", "/api/bo-nao/nap", ({ nguoi, body }) => nap(nguoi, body));
 
   // Lịch sử nạp: k=10 → 10 lần gần nhất; k=1|2|3 → trong 1/2/3 tháng (tối đa 3 tháng, tối đa 200 dòng). Dữ liệu bộ não vẫn lưu mãi; đây chỉ là cửa sổ xem.

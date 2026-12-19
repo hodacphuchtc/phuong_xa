@@ -1,4 +1,5 @@
 import { napTuChat } from "/trang-bn.mjs";
+import { theNhanSu } from "/trang-ns.mjs";
 import { theDoiMatKhau, theTaiKhoan, hopTab } from "/trang-xt.mjs";
 import { h, get, post, nhan, thongBao, loiHien, hopThoai, dangKyTrang, moc, dinhDang, traLoi, NHAN_MUC } from "/ui.mjs";
 
@@ -102,6 +103,7 @@ dangKyTrang("bao-cao", async (toi) => {
 // ---------------- Cài đặt (demo) ----------------
 // Cài đặt của người dùng: đổi mật khẩu · tài khoản/email. (Các công cụ thử nghiệm — đổi ngày hệ thống, mô phỏng bot — đã gỡ khỏi giao diện để khỏi rối.)
 dangKyTrang("cai-dat", async (toi) => hopTab("⚙️ Cài đặt", [
+  ...(toi.quyen.giaoViec ? [["ns", "👥 Nhân sự", [await theNhanSu()]]] : []),
   ["mk", "🔑 Đổi mật khẩu", [h("div", { class: "card" }, h("h2", {}, "🔑 Đổi mật khẩu"), theDoiMatKhau())]],
   ["tk", "👤 Tài khoản", [theTaiKhoan(toi, () => moc.lamMoi?.())]],
 ]));

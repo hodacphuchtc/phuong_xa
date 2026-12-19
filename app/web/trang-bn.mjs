@@ -40,16 +40,16 @@ dangKyTrang("bo-nao", async (toi) => {
     nhan.start(); mic.setAttribute("aria-pressed", "true"); mic.classList.add("dang"); mic.textContent = "⏹ Dừng nói";
   } } }, "🎤 Bấm để nói") : null;
   const khung = { chu: h("div", { class: "bn-khung" }, o, mic), link: h("div", { class: "bn-khung" }, lk), tep: h("div", { class: "bn-khung" }, tep, h("p", { class: "nho" }, "Word, PDF, văn bản… (tối đa 20 MB mỗi tệp)")) };
-  const tomTat = h("p", { class: "bn-tom" });
+  const tomTat = h("div", { class: "bn-tom" });
   const TEN_CHE = { chu: "gõ / nói", link: "link", tep: "tệp" }, TEN_MAT = { "han-che": "CHỈ CHỦ TỊCH xem", "noi-bo": "CHUNG (cả đơn vị xem)" };
-  function capTomTat() { tomTat.replaceChildren("Sẽ nạp: ", h("b", {}, TEN_CHE[cheDo]), " · ", h("b", {}, TEN_MAT[mat])); }
+  function capTomTat() { const dong = (nhan, gt) => h("div", { class: "bn-tom-d" }, h("small", {}, nhan), h("b", {}, gt)); tomTat.replaceChildren(dong("Cách nạp", TEN_CHE[cheDo]), dong("Ai được xem", TEN_MAT[mat])); }
   const nutChe = {};
   const chonChe = (k) => { cheDo = k; for (const [kk, n] of Object.entries(nutChe)) n.classList.toggle("on", kk === k); for (const [kk, f] of Object.entries(khung)) f.hidden = kk !== k; capTomTat(); };
   const theChon = (bieu, ten, mota, lop) => [h("span", { class: "bn-bieu " + lop }, bieu), h("b", {}, ten), h("small", {}, mota)];
   const tabs = h("div", { class: "bn-chon c3", role: "tablist" }, [["chu", "✍️", "Gõ / Nói", "Viết hoặc nói", "xanh"], ["link", "🔗", "Link", "Dán đường dẫn", "ngoc"], ["tep", "📎", "Tệp", "Word, PDF…", "vang"]].map(([k, ic, t, mt, lop]) => (nutChe[k] = h("button", { type: "button", role: "tab", on: { click: () => chonChe(k) } }, ...theChon(ic, t, mt, lop)))));
   const nutMat = {};
   const chonMat = (k) => { mat = k; for (const [kk, n] of Object.entries(nutMat)) n.classList.toggle("on", kk === k); capTomTat(); };
-  const matChon = h("div", { class: "bn-chon c2", role: "group", "aria-label": "Ai xem được" }, [["han-che", "🔒", "Chỉ Chủ tịch", "Mặc định · riêng tư", "do"], ["noi-bo", "👥", "Chung", "Cả đơn vị cùng xem", "ngoc"]].filter(([k]) => laChuTich || k === "noi-bo").map(([k, ic, t, mt, lop]) => (nutMat[k] = h("button", { type: "button", on: { click: () => chonMat(k) } }, ...theChon(ic, t, mt, lop)))));
+  const matChon = h("div", { class: "bn-chon doc", role: "group", "aria-label": "Ai xem được" }, [["han-che", "🔒", "Chỉ Chủ tịch", "Mặc định · riêng tư", "do"], ["noi-bo", "👥", "Chung", "Cả đơn vị cùng xem", "ngoc"]].filter(([k]) => laChuTich || k === "noi-bo").map(([k, ic, t, mt, lop]) => (nutMat[k] = h("button", { type: "button", on: { click: () => chonMat(k) } }, ...theChon(ic, t, mt, lop)))));
   const nutNap = h("button", { class: "btn lon", on: { click: nap } }, "⚡ Nạp ngay");
   async function nap() {
     const files = [...tep.files];
@@ -66,9 +66,9 @@ dangKyTrang("bo-nao", async (toi) => {
   chonChe("chu"); chonMat(mat);
   const buoc = (so, ten, mota) => h("div", { class: "bn-buoc" }, h("span", { class: "bn-so" }, so), h("div", {}, h("h3", {}, ten), h("small", {}, mota)));
   const oNap = duocNap ? h("section", { class: "card bn-the bn-nap" }, h("h2", {}, "🧠 Nạp vào bộ não — 3 bước"),
-    h("div", { class: "bn-3b" }, h("div", { class: "bn-b" }, buoc("1", "Nhập thông tin", "Chọn cách đưa thông tin vào, rồi nhập"), tabs, khung.chu, khung.link, khung.tep),
-    h("div", { class: "bn-b" }, buoc("2", "Ai được xem?", laChuTich ? "Mặc định chỉ Chủ tịch xem; chọn Chung nếu cả đơn vị cùng xem" : "Thông tin nạp sẽ dùng chung trong đơn vị"), matChon),
-    h("div", { class: "bn-b" }, buoc("3", "Nạp ngay", "Bấm nút để nạp vào bộ não"), nutNap)), ket) : h("div", { class: "card rong" }, "Tài khoản này chỉ được tra cứu bộ não.");
+    h("div", { class: "bn-3b" }, h("div", { class: "bn-b" }, buoc("1", "Nhập thông tin", "Chọn cách đưa vào, rồi nhập"), tabs, khung.chu, khung.link, khung.tep),
+    h("div", { class: "bn-b" }, buoc("2", "Ai được xem?", laChuTich ? "Mặc định riêng tư, chọn Chung nếu cả đơn vị xem" : "Thông tin nạp dùng chung trong đơn vị"), matChon),
+    h("div", { class: "bn-b" }, buoc("3", "Xác nhận & nạp", "Kiểm tra lại rồi bấm nạp"), tomTat, nutNap)), ket) : h("div", { class: "card rong" }, "Tài khoản này chỉ được tra cứu bộ não.");
 
   // ----- Google Drive: dán link thư mục → nạp ngay (và tự nạp 4:00 sáng) -----
   const oLink = h("input", { type: "url", inputmode: "url", placeholder: "Dán link thư mục Google Drive (drive.google.com/drive/folders/…)" });

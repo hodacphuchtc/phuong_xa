@@ -6,12 +6,12 @@ Nạp báo cáo phòng (CSV/XLSX), đối chiếu 6 loại sai lệch có nguồ
 
 ## 2. Phạm vi (In / Out)
 
-- **In:** bảng `bc_*`; `doi-chieu.mjs`, `doc-bang.mjs`; gọi chi-tieu/cong-viec qua sổ dịch vụ.
+- **In:** bảng `bc_*`; `doi-chieu.mjs`; đọc bảng dùng `core/doc-bang.mjs`; gọi chi-tieu/cong-viec qua sổ dịch vụ.
 - **Out:** Lưu số liệu (chi-tieu.ghiSoLieu).
 
 ## 3. Cấu trúc bên trong
 
-`index.mjs` · `doi-chieu.mjs` · `doc-bang.mjs`
+`index.mjs` · `doi-chieu.mjs`
 
 ## 4. Phụ thuộc
 

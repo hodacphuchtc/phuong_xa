@@ -11,7 +11,26 @@ export const h = (tag, thuoctinh = {}, ...con) => {
   for (const c of con.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 };
+// ---- CHỈ BÁO "ĐANG XỬ LÝ" TOÀN CỤC (rule giao-dien.md điều 13): mọi yêu cầu gọi máy chủ kéo dài > 0,3 giây đều hiện thanh chạy ở đầu trang + nhãn "Đang xử lý…" có vòng quay.
+let dangChay = 0, hen = null, chiBao = null;
+function capNhatChiBao() {
+  if (dangChay > 0 && !hen && !chiBao) hen = setTimeout(() => { hen = null; if (dangChay > 0 && !chiBao) { chiBao = h("div", { class: "xl-toan-cuc", role: "status", "aria-live": "polite" }, h("i", { class: "xl-bar" }), h("span", { class: "xl-nhan" }, h("i", { class: "quay-vong" }), "Đang xử lý…")); document.body.append(chiBao); } }, 300);
+  if (dangChay === 0) { clearTimeout(hen); hen = null; chiBao?.remove(); chiBao = null; }
+}
+/** Chạy tác vụ bất kỳ (đọc tệp, tính toán…) có hiện chỉ báo toàn cục. */
+export async function dangXuLy(f) { dangChay++; capNhatChiBao(); try { return await f(); } finally { dangChay--; capNhatChiBao(); } }
+/** Nút đang làm việc: khóa nút, hiện vòng quay + chữ, xong trả lại. Dùng cho MỌI nút kích hoạt xử lý > 0,3 giây. */
+export async function quayNut(nut, chu, f) {
+  const cu = [...nut.childNodes], cuDis = nut.disabled; nut.disabled = true; nut.classList.add("dang-quay"); nut.replaceChildren(h("i", { class: "quay-vong" }), chu);
+  try { return await f(); } finally { nut.classList.remove("dang-quay"); nut.disabled = cuDis; nut.replaceChildren(...cu); }
+}
+/** Khối "đang tải" có vòng quay (thay chữ trơn). */
+export const dangTai = (noi = "Đang tải…") => h("div", { class: "rong dang-tai-khoi", role: "status" }, h("i", { class: "quay-vong lon" }), noi);
 export async function api(method, duong, body) {
+  dangChay++; capNhatChiBao();
+  try { return await apiTho(method, duong, body); } finally { dangChay--; capNhatChiBao(); }
+}
+async function apiTho(method, duong, body) {
   const r = await fetch(duong, { method, headers: { "Content-Type": "application/json", "X-Yeu-Cau": "fetch" }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && duong !== "/api/toi") { location.hash = "#/dang-nhap"; throw new Error(j.loi); }
@@ -28,6 +47,21 @@ export const loiHien = (e) => thongBao(e.message ?? String(e), "loi");
 export function hopThoai(tieuDe, noiDung) {
   const lop = h("div", { class: "hop-thoai", on: { click: (e) => e.target === lop && lop.remove() } }, h("div", {}, h("div", { class: "ngan", style: "justify-content:space-between" }, h("h2", {}, tieuDe), h("button", { class: "btn ph nho", on: { click: () => lop.remove() } }, "Đóng")), noiDung));
   document.body.append(lop); return lop;
+}
+// Xem tài liệu toàn màn hình: lớp phủ che cả trang (+ Fullscreen API nếu được), luôn có nút "Thoát toàn màn hình" và phím Esc; thoát là về đúng màn hình đang xem.
+export function xemToanManHinh(url, tieuDe, urlTai) {
+  let dong = false;
+  const thoat = () => { if (dong) return; dong = true; document.removeEventListener("keydown", phim); document.removeEventListener("fullscreenchange", doiCheDo); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); lop.remove(); document.body.classList.remove("dang-xem-fs"); };
+  const phim = (e) => e.key === "Escape" && thoat();
+  const doiCheDo = () => { if (!document.fullscreenElement) thoat(); };
+  const lop = h("div", { class: "xem-fs", role: "dialog", "aria-label": tieuDe },
+    h("div", { class: "xem-fs-bar" }, h("b", {}, tieuDe), urlTai ? h("a", { class: "btn nho ngoc", href: urlTai, download: "" }, "⬇ Tải xuống") : null,
+      h("button", { class: "btn nho do xem-fs-thoat", type: "button", on: { click: thoat } }, "✕ Thoát toàn màn hình")),
+    h("iframe", { class: "xem-fs-khung", src: url, title: tieuDe }));
+  document.body.append(lop); document.body.classList.add("dang-xem-fs");
+  document.addEventListener("keydown", phim);
+  lop.requestFullscreen?.().then(() => document.addEventListener("fullscreenchange", doiCheDo)).catch(() => {});
+  return { dong: thoat };
 }
 export function xacNhanDong(msg) { return window.confirm(msg); }
 

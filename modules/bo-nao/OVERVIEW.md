@@ -6,7 +6,7 @@
 
 ## 2. Phạm vi (In / Out)
 
-- **In:** `ghi-nho.mjs` (quy hoạch thư mục + liên kết Obsidian) · `doc-tep.mjs` (docx/doc/rtf/pdf/txt…) · `doc-link.mjs` (đọc link có rào SSRF) · `drive.mjs` (đồng bộ thư mục Drive) · bảng `bn_ghi_chu` (chỉ mục nhanh), `bn_da_nap` (sổ chống nạp lại), `bn_dong_bo` (lịch sử đồng bộ).
+- **In:** `ghi-nho.mjs` (quy hoạch thư mục + liên kết Obsidian) · đọc chữ từ tệp dùng `core/doc-tep.mjs` · `doc-link.mjs` (đọc link có rào SSRF) · `drive.mjs` (đồng bộ thư mục Drive) · bảng `bn_ghi_chu` (chỉ mục nhanh), `bn_da_nap` (sổ chống nạp lại), `bn_dong_bo` (lịch sử đồng bộ).
 - **Out:** tra cứu (van-ban.tim đọc vault qua core/duong-nao); đường dẫn vault (core).
 
 ## 3. Quy hoạch trong vault (config/bo-nao.json)

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { nhanNhiemVu } from "../modules/cong-viec/trang-thai.mjs";
 import { danhGia, xuHuong, duBao, hoiQuyTuyenTinh, mucDo } from "../modules/chi-tieu/tinh.mjs";
 import { doiChieu } from "../modules/bao-cao/doi-chieu.mjs";
-import { soVN, docCsv } from "../modules/bao-cao/doc-bang.mjs";
+import { soVN, docCsv } from "../modules/core/doc-bang.mjs";
 import { congNgay, soNgay } from "../modules/core/gio.mjs";
 
 const HOM = "2026-12-17";

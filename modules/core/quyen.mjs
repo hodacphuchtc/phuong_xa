@@ -19,6 +19,7 @@ export function xemHanChe(n) {
 export const coThe = {
   nhapLieu: (n) => ["chu_tich", "pho_chu_tich", "van_phong"].includes(n.vai_tro),
   giaoViec: (n) => ["chu_tich", "pho_chu_tich", "van_phong"].includes(n.vai_tro),
+  duyetGiao: (n) => ["chu_tich", "pho_chu_tich"].includes(n.vai_tro), // duyệt đề xuất giao việc (từ file/văn bản): CHỈ lãnh đạo
   xacNhanHoanThanh: (n) => ["chu_tich", "pho_chu_tich"].includes(n.vai_tro),
   duyetTrichXuat: (n) => ["chu_tich", "pho_chu_tich", "van_phong"].includes(n.vai_tro),
   capNhatTienDo: (n) => ["chu_tich", "pho_chu_tich", "van_phong", "truong_phong"].includes(n.vai_tro),

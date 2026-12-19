@@ -47,14 +47,15 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - Chi tiết: `.claude/rules/` (workflow, security, module-boundaries, co-lap-bo-nao, tech-defaults,
   ngon-ngu-ui).
 
-## BÀN GIAO PHIÊN GẦN NHẤT (19/12/2026 — ghi đè mỗi phiên)
+## BÀN GIAO PHIÊN GẦN NHẤT (19/12/2026 chiều — ghi đè mỗi phiên)
 
-1. **Vừa xong:** GĐ 8.1–8.5 (commit `9901160`: đăng nhập có ảnh, quên/đổi mật khẩu qua email, SMTP, Bộ não làm lại, admin hỏi theo tên phường). Phiên này: TẠM ẨN menu lãnh đạo "Trợ lý · Lịch công tác · Văn bản · Chỉ tiêu · Báo cáo" + nhóm "Khác"/nút "Thêm" (`TAM_AN` ở `app/web/app.mjs`; trang vẫn còn, ô tìm đầu trang vẫn mở #/tro-ly; bật lại = xóa khóa).
-2. **Đang dở:** 8.6 (xóa tệp Drive sau khi học) · 8.7 (email + thư kích hoạt 5 tài khoản) · GĐ 9 tin tiêu cực (mới duyệt hướng) · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1. File chưa commit của PHIÊN KHÁC (báo cáo tuần/tháng, `modules/phan-anh/`, `modules/cong-viec/*`, `PLAN/PLAN.md`, `config/nghiep-vu.json`, `app/server.mjs`…) — đừng gom; `app/web/app.mjs` còn 1 dòng import `trang-cv.mjs` của phiên đó.
-3. **Chặn NGƯỜI:** khởi động lại máy chủ để thấy menu mới: `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` · CEO chốt 9.4 (thông tin người phản ánh) · nghiệm thu 7.6/7.7 · token/ID Telegram, dữ liệu thật của Phường.
-4. **Đã đo, đừng đo lại:** cổng Chính phủ/Nhân Dân/Đà Nẵng/phường KHÔNG có RSS (tin qua `/quet_tin`); Gemini trong GPM sai tài khoản → dùng ChatGPT; ảnh lệch > 6% đặt TRỌN trên nền mờ.
-5. **Cạm bẫy:** `npm run seed:lam-lai` xóa DB thật · `replaceChildren(null|mảng)` in "null" → dùng `...mảng` + lọc null · ID Drive chỉ ở `config/bo-nao.local.json` · nhiều phiên cùng repo: stage theo đường dẫn/hunk, không `git add -A`.
-6. **Vận hành:** web thật launchd `vn.satarobo.lanh-dao-server` (cổng 3940) → https://chutich.agentceo.vn; lịch nạp bộ não 4:00, quét tin 5:30. **Lệnh:** `node --test tests/` · `npm run check`.
+1. **Vừa xong (11.3 nhân sự, 133 test xanh):** thêm SĐT + email (chuẩn hóa giữ số 0, +84, Excel rụng 0) · tìm không dấu/theo SĐT · xóa theo chọn/một người/toàn bộ (cần xác nhận khi là đầu mối việc mở) · MỘT nút "Tải file mẫu" = phục vụ `OUTPUT/<mã-đơn-vị>/mau-nhap-nhan-su.xlsx` (có thì dùng, không thì sinh 10 người giả) · xem trước import đủ cột · **sinh nhật hôm nay**: nút đỏ ở Công việc + 3 tin Zalo/người (`config/loi-chuc.json`, bảng `ns_loi_chuc`, `app/web/trang-sn.mjs`) · ẩn khối "Tính năng đang phát triển" ở Tổng quan. Commit gộp cả cụm GĐ 10–11 + 9 vì không tách được (test chạy trên cả cây).
+2. **Đang dở:** 8.6 · 8.7 · GĐ 9 (9.9 chờ CEO chọn phương án, ADR-005) · 10.0–10.4, 11.1, 11.2, 11.4 (code+test xong, CHƯA tick: chờ CEO bấm thử) · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1.
+3. **Chặn NGƯỜI:** CEO nhập thử 10 nhân sự (file mẫu), thử sinh nhật (nhập 1 người sinh hôm nay), sửa 2 dòng trùng SĐT/email trong file mẫu · CEO chốt 9.4/9.9 · nghiệm thu 7.6/7.7 · token/ID Telegram · dữ liệu thật của Phường.
+4. **Đã đo, đừng đo lại:** cổng Chính phủ/Nhân Dân/Đà Nẵng/phường KHÔNG có RSS (tin qua `/quet_tin`); Gemini trong GPM sai tài khoản → dùng ChatGPT; ảnh lệch > 6% đặt TRỌN trên nền mờ; máy chủ chạy code CŨ cho đến khi kickstart (đã xin phép lệnh này trong phiên, mỗi phiên phải xin lại).
+5. **Cạm bẫy:** `npm run seed:lam-lai` xóa DB thật · `replaceChildren(null)` in "null" → lọc null (`...[a,b].filter(Boolean)`) · test dùng `khoiDongThu` đọc thật `OUTPUT/huong-tra` (không ghi) · ID Drive chỉ ở `config/bo-nao.local.json` · nhiều phiên cùng repo: stage theo đường dẫn.
+6. **Vận hành:** web thật launchd `vn.satarobo.lanh-dao-server` (cổng 3940) → https://chutich.agentceo.vn; khởi động lại: `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server`. **Lệnh:** `node --test tests/` · `npm run check`.
+
 
 ## TRẠNG THÁI (cập nhật 18/12/2026)
 

@@ -163,6 +163,23 @@ export function khoiTao({ db, route, goc }) {
     return { khoi: query.khoi, cap_nhat_luc: lanCuoi || null, hom_nay: homNay(), ten_khoi: cung[0]?.ten_so_huu ?? null, tong: loc.length, trang, so_trang: soTrang, tin: trangTin.map(the), hot: hot.map(the),
       chu_de: [...dem].map(([ten, so]) => ({ ten, so })).sort((a, b) => b.so - a.so || a.ten.localeCompare(b.ten)) };
   });
+  // TÌM KIẾM CHỈ TRONG TIN CHÍNH SÁCH (CEO 19/12/2026): không đụng bộ não/vault. Mọi tab nhìn thấy được; điểm = số lần khớp (tiêu đề nặng hơn).
+  route("GET", "/api/chinh-sach/tim", ({ nguoi, query }) => {
+    const q = CHUAN(query.q).trim().replace(/\s+/g, " ");
+    if (q.length < 2) throw loi("Gõ ít nhất 2 ký tự để tìm.");
+    const tu = q.split(" ");
+    const { hang } = hangDaDuyet(nguoi, query.ma_don_vi);
+    const dem = (van, k) => { let n = 0, i = -1; while ((i = van.indexOf(k, i + 1)) !== -1) n++; return n; };
+    const kq = hang.map((t) => {
+      const dc = t.diem_chinh ? JSON.parse(t.diem_chinh).join(" ") : "";
+      const tieu = CHUAN(t.tieu_de), than = CHUAN(`${t.tom_tat} ${dc} ${t.chu_de ?? ""} ${t.so_hieu_vb ?? ""} ${t.nguon_ten ?? ""}`);
+      if (!tu.every((k) => tieu.includes(k) || than.includes(k))) return null;
+      return { t, diem: tu.reduce((s, k) => s + 3 * dem(tieu, k) + dem(than, k), 0) + (tieu.includes(q) ? 5 : 0) };
+    }).filter(Boolean).sort((a, b) => b.diem - a.diem || String(b.t.ngay_ban_hanh ?? "").localeCompare(String(a.t.ngay_ban_hanh ?? "")) || b.t.id - a.t.id);
+    const ra = kq.slice(0, 20).map(({ t }) => ({ ...the(t), khoi: Object.keys(KHOI).find((k) => KHOI[k] === t.cap) }));
+    ghiNeuQuanTri(nguoi, kq.slice(0, 20).map((x) => x.t));
+    return { q: query.q, tong: kq.length, tin: ra };
+  });
   route("GET", "/api/chinh-sach/tin/:id", ({ nguoi, params, query }) => {
     const { hang } = hangDaDuyet(nguoi, query.ma_don_vi);
     const t = hang.find((x) => x.id === +params.id);

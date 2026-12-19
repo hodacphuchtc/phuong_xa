@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, mkdirSync, unlinkSync } from "node:fs";
 import { join, relative, sep, extname, basename } from "node:path";
 import cfgNao from "./cau-hinh.mjs";
-import { docChuTuTep } from "./doc-tep.mjs";
+import { docChuTuTep } from "../core/doc-tep.mjs";
 import { ghiVaoBoNao } from "./ghi-nho.mjs";
 import { lietKe, taiTep } from "./drive-cong-khai.mjs";
 

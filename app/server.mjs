@@ -8,6 +8,7 @@ import { goi } from "../modules/core/dich-vu.mjs";
 import { homNay, dinhDangVN } from "../modules/core/gio.mjs";
 import { xemNoiDung } from "../modules/core/quyen.mjs";
 import { xuLyLenh, batDauBotThat } from "./kenh/bot.mjs";
+import { batDauLichNen } from "./lich-nen.mjs";
 
 const GOC = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const KIEU = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webmanifest": "application/manifest+json; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -83,7 +84,7 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
           return res.end(kq._html);
         }
         if (kq && typeof kq === "object" && "_bin" in kq) {
-          res.writeHead(200, { "Content-Type": kq._loai, "Cache-Control": "private, max-age=300" });
+          res.writeHead(200, { "Content-Type": kq._loai, "Cache-Control": kq._ten ? "private, no-store" : "private, max-age=300", ...(kq._ten && query.tai ? { "Content-Disposition": `attachment; filename="${kq._ten}"` } : {}) });
           return res.end(kq._bin);
         }
         const hs = {};
@@ -138,6 +139,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { server, db } = taoMayChu({ demo: !congKhai });
   if (!db.prepare("SELECT 1 FROM dv_don_vi LIMIT 1").get()) console.log("⚠️  CSDL trống — chạy `node app/seed-demo.mjs` để nạp dữ liệu MẪU.");
   const dungBot = batDauBotThat(db); // chỉ chạy khi có biến môi trường TELEGRAM_BOT_TOKEN__…; không có thì bỏ qua
-  process.on("SIGINT", () => { dungBot(); process.exit(0); });
+  const dungLich = process.env.TAT_LICH_NEN === "1" ? () => {} : batDauLichNen(db, join(GOC, "data", "lich-nen.json")); // nhắc việc 07:00 · báo cáo tuần (thứ 5) · báo cáo tháng (ngày 19)
+  process.on("SIGINT", () => { dungBot(); dungLich(); process.exit(0); });
   server.listen(cong, "127.0.0.1", () => console.log(`✅ Trợ lý Điều hành chạy tại http://127.0.0.1:${cong}  (chỉ máy này truy cập được)`));
 }

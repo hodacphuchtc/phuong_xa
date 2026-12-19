@@ -1,4 +1,5 @@
 import { h, get, post, thongBao, loiHien, dangKyTrang } from "/ui.mjs";
+import { demTieuCuc, veTieuCuc } from "/trang-pa.mjs";
 
 // ---------- Trang tin chủ trương – chính sách (lãnh đạo): bố cục như trang tin, 3 tab ----------
 const VN = (s) => (s ? s.split("-").reverse().join("/") : "");
@@ -27,6 +28,14 @@ function the(t) {
     h("div", { class: "cs-nd" }, h("div", { class: "cs-cd" }, t.chu_de ?? "Tin", NHAN_PV[t.pham_vi] ? h("span", { class: "nhan cao" }, NHAN_PV[t.pham_vi]) : null),
       h("h3", {}, t.ttieu_de ?? t.tieu_de), h("p", { class: "cs-tt" }, t.tom_tat), meta(t)));
 }
+// Tìm kiếm CHỈ trong tin chính sách (không đụng bộ não). Kết quả hiện ngay bên dưới ô tìm, mở từng tin xem tóm tắt/điểm chính/nguồn tại chỗ.
+function veKetQuaTim(vung, kq) {
+  vung.replaceChildren(h("p", { class: "cs-tieude" }, h("b", {}, kq.tong ? `Tìm thấy ${kq.tong} tin${kq.tong > kq.tin.length ? " (hiện " + kq.tin.length + " tin khớp nhất)" : ""} cho “${kq.q}”` : `Không có tin chính sách nào khớp “${kq.q}”`), h("span", { class: "nho" }, " · chỉ tìm trong các tin chính sách")),
+    kq.tin.length ? h("div", { class: "cs-kq" }, kq.tin.map((t) => h("details", { class: "cs-kq-tin" },
+      h("summary", {}, h("span", { class: "cs-kq-the" }, TAB.find(([k]) => k === t.khoi)?.[2] ?? "Tin"), h("b", {}, t.tieu_de), h("small", {}, [t.ngay_ban_hanh ? VN(t.ngay_ban_hanh) : null, t.nguon?.ten].filter(Boolean).join(" · "))),
+      h("div", { class: "cs-kq-nd" }, h("p", {}, t.tom_tat), t.diem_chinh.length ? h("ul", { class: "cs-diem" }, t.diem_chinh.map((x) => h("li", {}, x))) : null,
+        h("p", { class: "ngan" }, t.nguon && lienKetAnToan(t.nguon.link) ? h("a", { class: "btn nho ph", href: t.nguon.link, target: "_blank", rel: "noopener noreferrer" }, "Bài gốc ↗") : null, h("a", { class: "btn nho", href: "#/chinh-sach/" + t.id }, "Mở đầy đủ →")))))) : h("div", { class: "card rong" }, "Thử từ khóa ngắn hơn (ví dụ: “thuế”, “đất đai”, “sáp nhập”)."));
+}
 const dinhDangLuc = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) || iso.length <= 10 ? VN(iso.slice(0, 10)) : d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " " + VN(iso.slice(0, 10)); };
 const capNhatHomNay = (d) => !!d.cap_nhat_luc && new Date(d.cap_nhat_luc).toLocaleDateString("sv-SE") === d.hom_nay;
 function dongNong(t, i) {
@@ -36,11 +45,33 @@ function dongNong(t, i) {
 dangKyTrang("chinh-sach", async (toi, phan) => {
   if (phan) return chiTiet(Number(phan));
   const q = hash().q;
+  let che = q.get("muc") === "tieu-cuc" ? "tieu-cuc" : "chung", pa; // pa: null = không có quyền xem mục tiêu cực (chỉ Chủ tịch)
   let khoi = TAB.some(([k]) => k === q.get("khoi")) ? q.get("khoi") : "ca-nuoc", khoang = MOC.some(([k]) => k === q.get("khoang")) ? q.get("khoang") : null;
-  const vung = h("div", { class: "cs-trang-moi" }), noi = h("div", { class: "cs-ds" });
+  const vung = h("div", { class: "cs-trang-moi" }), noi = h("div", { class: "cs-ds" }), kqTim = h("div", { class: "cs-tim-kq" });
+  const oTim = h("input", { type: "search", name: "tim-chinh-sach", autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", placeholder: "Tìm trong tin chính sách (ví dụ: thuế, đất đai, sáp nhập)…", value: q.get("tim") ?? "" });
+  async function tim() {
+    const t = oTim.value.trim();
+    if (t.length < 2) { kqTim.replaceChildren(); noi.hidden = false; return; }
+    kqTim.replaceChildren(h("div", { class: "rong" }, "Đang tìm…"));
+    try { veKetQuaTim(kqTim, await get("/api/chinh-sach/tim?q=" + encodeURIComponent(t))); } catch (e) { kqTim.replaceChildren(h("div", { class: "loi" }, e.message)); }
+  }
+  const hopTim = h("div", { class: "cs-tim" }, oTim, h("button", { class: "btn", type: "button", on: { click: tim } }, "🔎 Tìm"), h("button", { class: "btn ph", type: "button", on: { click: () => { oTim.value = ""; kqTim.replaceChildren(); } } }, "Xóa"));
+  oTim.addEventListener("keydown", (e) => { if (e.key === "Enter") tim(); });
   const nutTab = {}, nutMoc = {};
   const dongBoNut = () => { for (const [k, n] of Object.entries(nutTab)) { n.classList.toggle("on", k === khoi); n.setAttribute("aria-selected", String(k === khoi)); } for (const [k, n] of Object.entries(nutMoc)) { n.classList.toggle("on", k === khoang); n.setAttribute("aria-selected", String(k === khoang)); } };
+  const hangCheDo = h("div", { class: "pa-chedo", role: "tablist", "aria-label": "Loại tin của phường", hidden: "" }), hangMoc = h("div", { class: "cs-chip3d", role: "tablist", "aria-label": "Khoảng thời gian" });
+  async function capNhatCheDo() {
+    if (khoi !== "phuong") { che = "chung"; hangCheDo.hidden = true; return; }
+    if (pa === undefined) pa = await demTieuCuc();
+    if (!pa) { che = "chung"; hangCheDo.hidden = true; return; }
+    hangCheDo.hidden = false;
+    hangCheDo.replaceChildren(h("button", { type: "button", role: "tab", "aria-selected": String(che === "chung"), class: che === "chung" ? "on" : "", on: { click: () => { che = "chung"; ve(); } } }, "📰 Tin chung"),
+      h("button", { type: "button", role: "tab", "aria-selected": String(che === "tieu-cuc"), class: "pa-nut-tc" + (che === "tieu-cuc" ? " on" : ""), on: { click: () => { che = "tieu-cuc"; ve(); } } }, pa.xem === false ? "⚠ Thêm phản ánh tiêu cực" : "⚠ Thông tin tiêu cực cần xem xét", pa.tuan ? h("small", {}, String(pa.tuan)) : null));
+  }
   async function ve(tuChon = false) {
+    await capNhatCheDo();
+    if (che === "tieu-cuc") { hangMoc.hidden = true; const kh = khoang ?? "tuan"; await veTieuCuc(noi, { khoang: kh, chiThem: pa.xem === false, doiKhoang: (k) => { khoang = k; ve(); } }); dongBoNut(); history.replaceState(null, "", "#/chinh-sach?khoi=phuong&muc=tieu-cuc&khoang=" + kh); return; }
+    hangMoc.hidden = false;
     noi.replaceChildren(h("div", { class: "rong" }, "Đang tải…"));
     let d;
     try { d = await get("/api/chinh-sach/tin?khoi=" + khoi + "&khoang=" + (khoang ?? "ngay")); } catch (e) { noi.replaceChildren(h("div", { class: "loi" }, e.message)); return; }
@@ -49,18 +80,19 @@ dangKyTrang("chinh-sach", async (toi, phan) => {
     dongBoNut();
     for (const [k, n] of Object.entries(nutMoc)) n.querySelector("small").textContent = d.dem[k] ? String(d.dem[k]) : "";
     const ten = { ngay: "hôm nay", tuan: "1 tuần gần nhất", thang: "1 tháng gần nhất" }[khoang];
-    noi.replaceChildren(
+    rc(noi,
       h("p", { class: "cs-tieude" }, h("b", {}, d.tin.length ? "🔥 " + d.tin.length + " tin nóng nhất " + ten : "Chưa có tin " + ten), d.ten_khoi ? h("span", { class: "nho" }, " · " + d.ten_khoi) : null),
       d.tin.length ? h("div", { class: "cs-luoi" }, d.tin.map(the))
         : h("div", { class: "card rong" }, khoang === "ngay" ? "Hôm nay chưa có tin mới." : "Chưa có tin trong khoảng này.", h("br"), khoang !== "thang" ? h("button", { class: "btn ph nho cach", on: { click: () => { khoang = khoang === "ngay" ? "tuan" : "thang"; ve(); } } }, "Xem " + (khoang === "ngay" ? "1 tuần" : "1 tháng") + " gần nhất →") : null),
       d.cap_nhat_luc ? h("p", { class: "nho cs-capnhat" + (capNhatHomNay(d) ? "" : " cu") }, (capNhatHomNay(d) ? "Cập nhật lúc " : "Lần cập nhật gần nhất: ") + dinhDangLuc(d.cap_nhat_luc)) : null);
     history.replaceState(null, "", "#/chinh-sach?khoi=" + khoi + "&khoang=" + khoang);
   }
-  vung.append(
+  vung.append(hopTim, kqTim,
     h("div", { class: "cs-3d", role: "tablist", "aria-label": "Phạm vi tin" }, TAB.map(([k, ic, t]) => (nutTab[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoi = k; ve(); } } }, h("i", { class: "cs-ic" }, ic), h("span", {}, t))))),
-    h("div", { class: "cs-chip3d", role: "tablist", "aria-label": "Khoảng thời gian" }, MOC.map(([k, ic, t]) => (nutMoc[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoang = k; ve(); } } }, h("span", {}, ic + " " + t), h("small", {}))))),
+    hangCheDo, (MOC.forEach(([k, ic, t]) => hangMoc.append(nutMoc[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoang = k; ve(); } } }, h("span", {}, ic + " " + t), h("small", {})))), hangMoc),
     noi);
   await ve();
+  if (oTim.value.trim()) tim();
   return vung;
 });
 

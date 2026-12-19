@@ -1,3 +1,4 @@
+process.env.KHONG_GHI_BO_NAO = "1"; // kiểm thử KHÔNG được ghi vào vault thật BO_NAO/
 import { taoMayChu } from "../app/server.mjs";
 import { nap } from "../app/seed-demo.mjs";
 import { datNgayGiaLap } from "../modules/core/gio.mjs";
@@ -27,7 +28,7 @@ export async function khoiDongThu({ seed = true } = {}) {
       const t = await res.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
       return { status: res.status, body: j };
     };
-    return { id, get: (p) => goi("GET", p), post: (p, b = {}) => goi("POST", p, b) };
+    return { id, getRaw: (p) => fetch(`http://127.0.0.1:${cong}${p}`, { headers: { "X-Yeu-Cau": "fetch", cookie } }), get: (p) => goi("GET", p), post: (p, b = {}) => goi("POST", p, b) };
   }
   return { ...m, cong, dangNhap, dong: m.dong };
 }

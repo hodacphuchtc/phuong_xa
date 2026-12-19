@@ -1,9 +1,11 @@
 import { homNay, dinhDangVN, soNgay } from "../core/gio.mjs";
-import { dangKy } from "../core/dich-vu.mjs";
+import { dangKy, goi, coDichVu } from "../core/dich-vu.mjs";
 import { coThe, dkDoMat, yeuCau, xemHanChe } from "../core/quyen.mjs";
 import * as nhatKy from "../core/nhat-ky.mjs";
 import cfg from "../core/cau-hinh.mjs";
 import { nhanNhiemVu, nhanChu, dangMo, canhBao } from "./trang-thai.mjs";
+import { giaoKhoang } from "./bao-cao-ky.mjs";
+import { dangKyBaoCao } from "./api-bao-cao.mjs";
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS cv_nhiem_vu (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_don_vi TEXT NOT NULL, tieu_de TEXT NOT NULL,
@@ -19,6 +21,11 @@ const jp = (s) => { try { return JSON.parse(s || "[]"); } catch { return []; } }
 
 export function khoiTao({ db, route }) {
   db.exec(SCHEMA);
+  // Di trú nhẹ (GĐ 10): ngày bắt đầu cho lịch/Gantt. Rollback: ALTER TABLE cv_nhiem_vu DROP COLUMN ngay_bat_dau.
+  const cotCv = db.prepare("PRAGMA table_info(cv_nhiem_vu)").all().map((c) => c.name);
+  if (!cotCv.includes("ngay_bat_dau")) db.exec("ALTER TABLE cv_nhiem_vu ADD COLUMN ngay_bat_dau TEXT");
+  // GĐ 11 — cá nhân đầu mối (nhan_su_id → ns_nhan_su, KHÔNG ràng buộc khóa ngoại chéo module) + đánh giá khi xác nhận. Rollback: DROP COLUMN từng cột.
+  for (const [c, kieu] of [["nhan_su_id", "INTEGER"], ["danh_gia", "TEXT"], ["nhan_xet", "TEXT"]]) if (!cotCv.includes(c)) db.exec(`ALTER TABLE cv_nhiem_vu ADD COLUMN ${c} ${kieu}`);
   const phongs = (ma) => Object.fromEntries(db.prepare("SELECT id, ten FROM dv_phong WHERE ma_don_vi = ?").all(ma).map((p) => [p.id, p.ten]));
 
   function dkPhamVi(n) {
@@ -30,36 +37,70 @@ export function khoiTao({ db, route }) {
   }
   function lam(n, rows) {
     const hom = homNay(); const ph = phongs(n.ma_don_vi);
+    const ns = coDichVu("nhan-su.tenTheoId") ? goi("nhan-su.tenTheoId", n.ma_don_vi) : {};
     return rows.map((r) => {
       const nhan = nhanNhiemVu(r, hom);
       const phoi = jp(r.phoi_hop);
       return { ...r, phoi_hop: phoi, nhan, nhan_chu: nhanChu(nhan), han_vn: dinhDangVN(r.han), canh_bao: canhBao(nhan), dang_mo: dangMo(nhan),
         so_ngay_tre: r.han && !r.trang_thai.startsWith("hoan") ? Math.max(0, soNgay(hom, r.han)) : 0,
-        chu_tri_ten: ph[r.chu_tri_phong_id] ?? null, phoi_hop_ten: phoi.map((i) => ph[i]).filter(Boolean) };
+        chu_tri_ten: ph[r.chu_tri_phong_id] ?? null, nhan_su_ten: ns[r.nhan_su_id] ?? null, phoi_hop_ten: phoi.map((i) => ph[i]).filter(Boolean) };
     });
   }
-  function danhSach(n, { nhan, phong_id, q, dang_mo: dm } = {}) {
+  function danhSach(n, { nhan, phong_id, q, dang_mo: dm, tu, den, nhan_su_id } = {}) {
     yeuCau(n.vai_tro !== "quan_tri", "Quản trị hệ thống không xem nội dung nhiệm vụ.");
     const k = dkPhamVi(n); let sql = `SELECT * FROM cv_nhiem_vu WHERE ${k.sql}`; const a = [...k.a];
     if (phong_id) { sql += " AND chu_tri_phong_id = ?"; a.push(+phong_id); }
+    if (nhan_su_id) { sql += " AND nhan_su_id = ?"; a.push(+nhan_su_id); }
     if (q) { sql += " AND tieu_de LIKE ?"; a.push(`%${q}%`); }
     let rows = lam(n, db.prepare(sql + " ORDER BY COALESCE(han,'9999-12-31'), id").all(...a));
     if (nhan) rows = rows.filter((r) => r.nhan === nhan);
     if (dm) rows = rows.filter((r) => r.dang_mo);
+    if (tu || den) { const t = tu || "0000-01-01", d = den || "9999-12-31"; rows = rows.filter((r) => giaoKhoang(r, t, d) || (r.ngay_hoan_thanh && r.ngay_hoan_thanh >= t && r.ngay_hoan_thanh <= d)); }
     return rows;
+  }
+  // Cá nhân đầu mối: phải là nhân sự ĐANG HOẠT ĐỘNG của đúng đơn vị; có đầu mối mà chưa có phòng chủ trì → lấy phòng của người đó.
+  function dauMoi(n, d, hienTai = null) {
+    if (d.nhan_su_id === undefined) return { nhan_su_id: hienTai, phong: d.chu_tri_phong_id };
+    if (!d.nhan_su_id) return { nhan_su_id: null, phong: d.chu_tri_phong_id };
+    const p = coDichVu("nhan-su.lay") ? goi("nhan-su.lay", n.ma_don_vi, d.nhan_su_id) : null;
+    if (!p || !p.hoat_dong) throw Object.assign(new Error("Cá nhân đầu mối phải là nhân sự đang hoạt động của đơn vị (Cài đặt → Nhân sự)."), { status: 400 });
+    return { nhan_su_id: p.id, phong: d.chu_tri_phong_id ?? p.phong_id };
   }
   function tao(n, d) {
     yeuCau(coThe.giaoViec(n), "Chỉ Chủ tịch/Phó Chủ tịch/Văn phòng được giao việc.");
     if (!d.tieu_de?.trim()) throw Object.assign(new Error("Thiếu nội dung nhiệm vụ."), { status: 400 });
-    if (d.han && !/^\d{4}-\d{2}-\d{2}$/.test(d.han)) throw Object.assign(new Error("Hạn phải dạng YYYY-MM-DD."), { status: 400 });
+    kiemNgay(d);
+    const dm = dauMoi(n, d);
+    if (!dm.nhan_su_id && (d.nguon_loai ?? "nhap-tay") === "nhap-tay" && coDichVu("nhan-su.coNhanSu") && goi("nhan-su.coNhanSu", n.ma_don_vi)) throw Object.assign(new Error("Hãy chọn cá nhân đầu mối chịu trách nhiệm xử lý và báo cáo."), { status: 400 });
     const mat = d.do_mat ?? "noi-bo";
     if (!cfg.doMat.hopLe.includes(mat)) throw Object.assign(new Error("Độ mật không hợp lệ."), { status: 400 });
     if (mat === "han-che") yeuCau(xemHanChe(n), "Chỉ Chủ tịch được tạo nhiệm vụ mức hạn chế.");
-    const r = db.prepare(`INSERT INTO cv_nhiem_vu (ma_don_vi, tieu_de, nguon_loai, nguon_ref, chu_tri_phong_id, phoi_hop, han, trang_thai, do_mat, linh_vuc, ngay_tao, doan_goc)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(n.ma_don_vi, d.tieu_de.trim(), d.nguon_loai ?? "nhap-tay", d.nguon_ref ?? null, d.chu_tri_phong_id ?? null,
-      JSON.stringify(d.phoi_hop ?? []), d.han ?? null, "chua-thuc-hien", mat, d.linh_vuc ?? null, homNay(), d.doan_goc ?? null);
+    const r = db.prepare(`INSERT INTO cv_nhiem_vu (ma_don_vi, tieu_de, nguon_loai, nguon_ref, chu_tri_phong_id, phoi_hop, han, trang_thai, do_mat, linh_vuc, ngay_tao, doan_goc, ngay_bat_dau, nhan_su_id)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(n.ma_don_vi, d.tieu_de.trim(), d.nguon_loai ?? "nhap-tay", d.nguon_ref ?? null, dm.phong ?? null,
+      JSON.stringify(d.phoi_hop ?? []), d.han ?? null, "chua-thuc-hien", mat, d.linh_vuc ?? null, homNay(), d.doan_goc ?? null, d.ngay_bat_dau || null, dm.nhan_su_id);
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "nhiem-vu.tao", doiTuong: r.lastInsertRowid });
     return Number(r.lastInsertRowid);
+  }
+  function kiemNgay(d) {
+    for (const [k, t] of [["han", "Hạn"], ["ngay_bat_dau", "Ngày bắt đầu"]]) if (d[k] && !/^\d{4}-\d{2}-\d{2}$/.test(d[k])) throw Object.assign(new Error(`${t} phải dạng YYYY-MM-DD.`), { status: 400 });
+    if (d.han && d.ngay_bat_dau && d.ngay_bat_dau > d.han) throw Object.assign(new Error("Ngày bắt đầu không được sau hạn."), { status: 400 });
+  }
+  // Sửa/giao lại: chỉ các trường được phép; việc đã hoàn thành thì khóa.
+  function sua(n, id, d) {
+    yeuCau(coThe.giaoViec(n), "Chỉ Chủ tịch/Phó Chủ tịch/Văn phòng được sửa/giao lại.");
+    const r = lay(n, id);
+    if (r.trang_thai === "hoan-thanh") throw Object.assign(new Error("Nhiệm vụ đã hoàn thành."), { status: 409 });
+    const moi = { han: d.han !== undefined ? d.han || null : r.han, ngay_bat_dau: d.ngay_bat_dau !== undefined ? d.ngay_bat_dau || null : r.ngay_bat_dau };
+    kiemNgay(moi);
+    const tieuDe = d.tieu_de !== undefined ? String(d.tieu_de).trim() : r.tieu_de; if (!tieuDe) throw Object.assign(new Error("Thiếu nội dung nhiệm vụ."), { status: 400 });
+    const ph = phongs(n.ma_don_vi);
+    const dm = dauMoi(n, d, r.nhan_su_id);
+    const chuTri = d.chu_tri_phong_id !== undefined ? (d.chu_tri_phong_id ? +d.chu_tri_phong_id : null) : (dm.nhan_su_id !== r.nhan_su_id && dm.phong && !r.chu_tri_phong_id ? +dm.phong : r.chu_tri_phong_id);
+    if (chuTri && !ph[chuTri]) throw Object.assign(new Error("Phòng chủ trì không thuộc đơn vị."), { status: 400 });
+    const phoi = d.phoi_hop !== undefined ? (Array.isArray(d.phoi_hop) ? d.phoi_hop.map(Number).filter((i) => ph[i]) : []) : jp(r.phoi_hop);
+    db.prepare("UPDATE cv_nhiem_vu SET tieu_de=?, chu_tri_phong_id=?, phoi_hop=?, han=?, ngay_bat_dau=?, nhan_su_id=? WHERE id=?").run(tieuDe, chuTri, JSON.stringify(phoi), moi.han, moi.ngay_bat_dau, dm.nhan_su_id, r.id);
+    nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "nhiem-vu.sua", doiTuong: r.id });
+    return lam(n, [db.prepare("SELECT * FROM cv_nhiem_vu WHERE id = ?").get(r.id)])[0];
   }
   function lay(n, id) {
     const k = dkPhamVi(n);
@@ -86,11 +127,13 @@ export function khoiTao({ db, route }) {
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "nhiem-vu.bao-hoan-thanh", doiTuong: r.id });
     return lam(n, [db.prepare("SELECT * FROM cv_nhiem_vu WHERE id = ?").get(r.id)])[0];
   }
-  function xacNhan(n, id, dongY, lyDo) {
+  const DANH_GIA = ["tot", "dat", "can-co-gang"];
+  function xacNhan(n, id, dongY, lyDo, danhGia, nhanXet) {
     yeuCau(coThe.xacNhanHoanThanh(n), "Chỉ Chủ tịch/Phó Chủ tịch được xác nhận hoàn thành.");
     const r = lay(n, id);
     if (r.trang_thai !== "cho-xac-nhan") throw Object.assign(new Error("Nhiệm vụ chưa được báo hoàn thành."), { status: 409 });
-    if (dongY) db.prepare("UPDATE cv_nhiem_vu SET trang_thai='hoan-thanh', ngay_hoan_thanh=? WHERE id=?").run(homNay(), r.id);
+    if (dongY && danhGia && !DANH_GIA.includes(danhGia)) throw Object.assign(new Error("Đánh giá không hợp lệ."), { status: 400 });
+    if (dongY) db.prepare("UPDATE cv_nhiem_vu SET trang_thai='hoan-thanh', ngay_hoan_thanh=?, danh_gia=?, nhan_xet=? WHERE id=?").run(homNay(), danhGia || null, nhanXet ? String(nhanXet).slice(0, 500) : null, r.id);
     else {
       db.prepare("UPDATE cv_nhiem_vu SET trang_thai='dang-thuc-hien', tien_do=90 WHERE id=?").run(r.id);
       db.prepare("INSERT INTO cv_tien_do (nv_id, ngay, nguoi_id, pct, noi_dung) VALUES (?,?,?,?,?)").run(r.id, homNay(), n.id, 90, `Trả lại: ${lyDo ?? ""}`);
@@ -131,11 +174,14 @@ export function khoiTao({ db, route }) {
       const ds = danhSach(u, { dang_mo: true }).filter((r) => r.canh_bao || (r.han && cfg.nhiemVu.nhacTruocNgay.includes(soNgay(r.han, hom))));
       if (!ds.length) continue;
       out.push({ nguoi_id: u.id, telegram_id: u.telegram_id, ten: u.ten,
-        noi_dung: ds.slice(0, 8).map((r) => `#${r.id} ${r.tieu_de.slice(0, 70)} — ${r.nhan_chu}${r.han ? ` (hạn ${r.han_vn})` : ""}`).join("\n") });
+        noi_dung: ds.slice(0, 8).map((r) => `#${r.id} ${r.tieu_de.slice(0, 70)} — ${r.nhan_chu}${r.han ? ` (hạn ${r.han_vn})` : ""}${r.nhan_su_ten ? ` · đầu mối ${r.nhan_su_ten.split(" · ")[0]}` : ""}`).join("\n") });
     }
     return out;
   }
 
+  // Cho module nhân sự: việc đang mở mà người này là đầu mối; bỏ đầu mối khi ngừng hoạt động.
+  dangKy("cong-viec.dauMoiDangMo", (n, nsId) => db.prepare("SELECT id, tieu_de FROM cv_nhiem_vu WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh'").all(n.ma_don_vi, +nsId));
+  dangKy("cong-viec.boDauMoi", (n, nsId) => db.prepare("UPDATE cv_nhiem_vu SET nhan_su_id = NULL WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh'").run(n.ma_don_vi, +nsId));
   dangKy("cong-viec.tao", (n, d) => tao(n, d));
   dangKy("cong-viec.danhSach", danhSach);
   dangKy("cong-viec.thongKe", thongKe);
@@ -153,9 +199,11 @@ export function khoiTao({ db, route }) {
     return r;
   });
   route("POST", "/api/nhiem-vu", ({ nguoi, body }) => ({ id: tao(nguoi, body) }));
+  route("POST", "/api/nhiem-vu/:id/sua", ({ nguoi, params, body }) => sua(nguoi, params.id, body));
+  dangKyBaoCao({ db, route, danhSach });
   route("POST", "/api/nhiem-vu/:id/tien-do", ({ nguoi, params, body }) => capNhatTienDo(nguoi, params.id, body.pct, body.noi_dung));
   route("POST", "/api/nhiem-vu/:id/bao-hoan-thanh", ({ nguoi, params, body }) => baoHoanThanh(nguoi, params.id, body.bang_chung));
-  route("POST", "/api/nhiem-vu/:id/xac-nhan", ({ nguoi, params, body }) => xacNhan(nguoi, params.id, body.dong_y !== false, body.ly_do));
+  route("POST", "/api/nhiem-vu/:id/xac-nhan", ({ nguoi, params, body }) => xacNhan(nguoi, params.id, body.dong_y !== false, body.ly_do, body.danh_gia, body.nhan_xet));
   route("GET", "/api/thong-ke/phong", ({ nguoi }) => thongKePhong(nguoi));
   return { danhSach, tao, thongKe };
 }

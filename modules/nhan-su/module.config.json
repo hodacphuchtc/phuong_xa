@@ -1,0 +1,11 @@
+{
+  "id": "nhan-su",
+  "name": "Nhân sự (hồ sơ để giao việc, không đăng nhập)",
+  "version": "0.1.0",
+  "navigation": [],
+  "permissions": [],
+  "entities": ["ns_nhan_su", "ns_loi_chuc"],
+  "dependencies": ["core"],
+  "eventsPublished": [],
+  "eventsConsumed": []
+}

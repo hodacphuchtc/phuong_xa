@@ -103,3 +103,25 @@ export function ghiVaoBoNao({ db, goc, maDonVi, nguoiId = null, tieuDe, noiDung 
     .run(maDonVi, rel, ten, tieu, loaiGc, JSON.stringify(chuDe), JSON.stringify(soHieu), nhanMat, nguon.loai, nguon.ref ?? null, hash, homNay(), new Date().toISOString(), nguoiId);
   return { trung: false, duong_dan: rel, ten, loai: loaiGc, chu_de: chuDe, so_hieu: soHieu, lien_quan: dsLq.map((r) => r.ten), do_mat: nhanMat };
 }
+
+// GHI ĐÈ một ghi chú CỐ ĐỊNH (cùng đường dẫn, nội dung thay mới mỗi lần) — dùng cho danh sách do hệ thống sinh (vd danh sách nhân sự).
+// Chỉ nhận thư mục/tên tệp an toàn; vẫn qua cổng độ mật; có bản ghi chỉ mục để tra cứu thấy.
+export function ghiDeGhiChuCoDinh({ db, goc, maDonVi, nguoiId = null, thuMuc = "01_DON_VI", tenTep, tieuDe, noiDung, doMat = "noi-bo", nguonRef = "" }) {
+  if (!/^[0-9A-Z_]+$/.test(thuMuc) || !/^[a-z0-9-]+$/.test(tenTep ?? "")) throw loi("Tên ghi chú cố định không hợp lệ.");
+  if (!DO_MAT_HOP_LE.includes(doMat)) throw loi("Độ mật không hợp lệ.");
+  const cong = kiemTraNap({ do_mat: doMat, noi_dung: `${tieuDe}\n${noiDung}`, ten_tep: "" });
+  if (!cong.ok) throw loi(cong.ly_do, 422);
+  const vault = duongVaultCuaNut(db, goc, maDonVi);
+  if (!vault) throw loi(`Chưa có bộ não (vault) cho đơn vị "${maDonVi}".`, 404);
+  const g = realpathSync(vault), rel = `${thuMuc}/${tenTep}.md`, dir = join(g, thuMuc);
+  mkdirSync(dir, { recursive: true });
+  if (realpathSync(dir) !== join(g, thuMuc)) throw loi("Đường dẫn ra ngoài bộ não — từ chối.", 403);
+  const text = String(noiDung).replace(/\r/g, "").trim(), hash = createHash("sha256").update(`${rel}|${text}`).digest("hex").slice(0, 24);
+  const fm = ["---", "loai: ghi-chep", `tieu_de: ${yaml(tieuDe)}`, `do_mat: ${doMat === "han-che" ? "mat" : doMat}`, `ngay: ${homNay()}`, `ngay_nap: ${homNay()}`, "nguon: he-thong", `nguon_ref: ${yaml(nguonRef)}`, "so_hieu: []", "chu_de: []", "lien_quan: []", `hash: ${hash}`, "---"].join("\n");
+  writeFileSync(join(g, rel), `${fm}\n# ${tieuDe}\n\n${text}\n`);
+  const cu = db.prepare("SELECT id FROM bn_ghi_chu WHERE ma_don_vi = ? AND duong_dan = ?").get(maDonVi, rel);
+  if (cu) db.prepare("UPDATE bn_ghi_chu SET tieu_de=?, do_mat=?, hash=?, ngay_nap=?, nap_luc=?, nguoi_id=? WHERE id=?").run(tieuDe, doMat, hash, homNay(), new Date().toISOString(), nguoiId, cu.id);
+  else db.prepare("INSERT INTO bn_ghi_chu (ma_don_vi, duong_dan, ten, tieu_de, loai, do_mat, nguon, nguon_ref, hash, ngay_nap, nap_luc, nguoi_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(maDonVi, rel, tenTep, tieuDe, "ghi-chep", doMat, "he-thong", nguonRef, hash, homNay(), new Date().toISOString(), nguoiId);
+  return { duong_dan: rel, do_mat: doMat };
+}

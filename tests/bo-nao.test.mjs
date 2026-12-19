@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { moDb, khoiTaoCore } from "../modules/core/db.mjs";
 import { SCHEMA, ghiVaoBoNao, slug, trichSoHieu, doanLoai } from "../modules/bo-nao/ghi-nho.mjs";
 import { laDiaChiRieng, kiemTraDiaChi, docLink, htmlThanhChu } from "../modules/bo-nao/doc-link.mjs";
-import { docChuTuTep } from "../modules/bo-nao/doc-tep.mjs";
+import { docChuTuTep } from "../modules/core/doc-tep.mjs";
 import { dongBoDrive } from "../modules/bo-nao/drive.mjs";
 import { phanTichThuMuc, lietKe, urlTai, idHopLe } from "../modules/bo-nao/drive-cong-khai.mjs";
 

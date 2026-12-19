@@ -209,3 +209,174 @@
   - (b) mở Chính sách trên điện thoại: 3 ô biểu tượng + 3 nút mốc + tối đa 6 thẻ.
   - (c) `tests/chinh-sach.test.mjs` (3 mốc, dọn tin cũ + tệp ảnh, loại nguồn phường).
   - (d) 0,5 ngày.
+
+## GIAI ĐOẠN 8 — Đăng nhập thật qua email + giao diện điện thoại + Bộ não làm lại (CEO yêu cầu 18–19/12/2026)
+
+**DEMO kết thúc GĐ:** mở https://chutich.agentceo.vn trên điện thoại → màn đăng nhập có ảnh, chữ "Bộ não thứ 2 · Của người lãnh đạo"; bấm "Quên mật khẩu?" → thư mật khẩu tạm về email (hiện email đã che) → đăng nhập → bắt buộc đặt mật khẩu mới → vào Bộ não: tra cứu đầu trang, nạp 3 bước, dán link Drive, lịch sử.
+
+- [x] **8.1 — Màn đăng nhập có ảnh AI (web 2 cột, mobile toàn màn hình), tên "Sếp" + biểu tượng la bàn, chống tràn ngang** ✅ (19/12/2026 — đo trong Chrome ở 360/390/430 px, `tests/giao-dien-di-dong.test.mjs` xanh; 3 ảnh GPM; CEO chưa chốt giữ PA1 web + PA2 mobile)
+  - (a) `app/web/app.mjs` (`dn-man`), `app.css` (khối chống tràn ngang ở CUỐI), `manifest.webmanifest`, `sep-*.png`, `UI/nhan-dien/anh/`, server gắn `?v=` + cho đệm ảnh (iPhone không lưu biểu tượng khi `no-store`).
+  - (b) chờ anh: xóa lối tắt cũ → Safari (tab riêng tư) → Thêm vào MH chính → thấy la bàn + tên Sếp; nếu vẫn chữ cái → báo, đọc `data/server.log` dòng `[icon]`.
+  - (c) test cấu trúc + đo bằng iframe; rule `giao-dien.md` điều 11–12.
+  - (d) 2 ngày.
+- [x] **8.2 — Quên/đổi mật khẩu qua email; email BẮT BUỘC; tự đổi email; che email 4 đầu/4 cuối** ✅ (19/12/2026 — `tests/xac-thuc.test.mjs` 5 test xanh)
+  - (a) `modules/core/xac-thuc.mjs`: mật khẩu tạm lưu riêng, hạn 30 phút/72 giờ, đăng nhập bằng nó bị chặn mọi API tới khi đổi; giới hạn 3 lần/giờ; trả lời "quên" luôn cùng dạng (email giả cho tên không có thật); `/api/doi-mat-khau`, `/api/doi-email`, `/api/quan-tri/kich-hoat`.
+  - (b) chờ anh: Chủ tịch Hương Trà đã nhận thư kích hoạt (hết hạn 21/12 20:11) → đăng nhập bằng mật khẩu tạm → đặt mật khẩu mới.
+  - (c) 5 test + đã thử thật trên web.
+  - (d) 1,5 ngày.
+- [x] **8.3 — Gửi email SMTP (info@satarobo.vn) + cấu hình email cho quản trị + lưu bản sao vào "Đã gửi"** ✅ (19/12/2026 — `tests/gui-mail.test.mjs`; Sent 150→151 khi thử thật)
+  - (a) `modules/core/gui-mail.mjs` + `imap-luu.mjs` (Node thuần), `config/email.json`; mật khẩu hộp thư đọc từ Keychain dùng chung Agent CEO (chỉ đọc); tab "Cấu hình email" + "Gửi thư thử" ở Cài đặt quản trị.
+  - (b) chờ anh: không còn (đã thấy thư thử trong Đã gửi).
+  - (c) máy chủ SMTP/IMAP giả trong test.
+  - (d) 1 ngày.
+- [x] **8.4 — Trang Bộ não làm lại: tra cứu đầu trang (gõ/nói bằng micro bàn phím), nạp 3 bước, dán link Drive từng đơn vị, lịch sử 10/1/2/3 tháng** ✅ (19/12/2026 — test xanh; ranh giới module đã xanh: bảng `bn_drive_lien_ket` riêng)
+  - (a) `app/web/trang-bn.mjs`, `modules/bo-nao/` (liên kết Drive khóa đúng đơn vị người dán).
+  - (b) chờ anh: thả 1 tệp vào thư mục Drive → "Nạp ngay từ Drive" → thấy ở Lịch sử nạp.
+  - (c) đã thử API trên web thật; thư mục Drive đang rỗng.
+  - (d) 1,5 ngày.
+- [x] **8.5 — Admin hỏi theo tên phường (web + Telegram) có nhật ký; ghi chú đăng nhập trong bộ não chỉ Chủ tịch + admin; bot Telegram chuyển sang tài khoản admin** ✅ (19/12/2026 — `tests/hoi-quan-tri.test.mjs`, `tests/thong-tin-dang-nhap.test.mjs`)
+  - (a) `hoiQuanTri` (đọc như Văn phòng đơn vị, không mở nội dung hạn chế), `chi_cho` trong vault; launchd `vn.satarobo.lanh-dao-server` giữ token bot.
+  - (b) chờ anh: nhắn `/start` cho bot (chưa kiểm bot trả lời thật).
+  - (c) 6 test.
+  - (d) 1 ngày.
+- [ ] **8.6 — Xóa tệp trên Drive sau khi bộ não đã học**
+  - (a) code xóa đã có cho thư mục đồng bộ trên máy; link công khai chỉ đọc nên không xóa được.
+  - (e) chặn: NGƯỜI — cài Google Drive cho máy tính trên Mac mini, đăng nhập steg.owner, rồi đặt `drive.duongDan`.
+- [ ] **8.7 — Gắn email + gửi thư kích hoạt cho 5 tài khoản còn lại (pct, vp, tpkt, tpvh, tpca)**
+  - (a) `node scripts/tao-tai-khoan.mjs --email ten=dia-chi` hoặc quản trị gọi `/api/quan-tri/kich-hoat`.
+  - (e) chặn: NGƯỜI — email từng người.
+
+## GIAI ĐOẠN 9 — Tin tiêu cực / phản ánh của người dân về Phường (CEO yêu cầu 19/12/2026; CEO duyệt làm toàn bộ 19/12; mức dữ liệu cá nhân theo đề xuất)
+
+**DEMO kết thúc GĐ:** Chủ tịch mở tab Phường → thấy mục "⚠ Thông tin tiêu cực cần xem xét" (≤ 10 tin/ngày, có nguồn, mức độ, vì sao ảnh hưởng điều hành, gợi ý xử lý) + bảng tổng hợp theo nguồn/chủ đề → bấm "Tạo tài liệu" chọn HTML/Word/Excel/PowerPoint/PDF → xem toàn màn hình → "Quay lại".
+
+**Thiết kế thực tế:** bảng riêng `pa_tin` ở module mới `modules/phan-anh/` (không dùng cột `loai_tin` trong `cs_tin` — để tin tiêu cực không bao giờ lọt vào các truy vấn tin chung).
+
+**Quyết định CEO 19/12:** nguồn tiêu cực KHÔNG bắt buộc chính thống (báo, diễn đàn, mạng xã hội công khai) nhưng PHẢI trích nguồn + link; KHÔNG lấy từ cổng của Phường; tin KHÔNG duyệt trước (tự hiện); chỉ Chủ tịch xem; tin chung quét như cũ.
+
+- [x] **9.1 ✅ (19/12/2026, `tests/phan-anh.test.mjs` xanh) — Tách loại tin: cột `loai_tin` (thuong | tieu-cuc) + mức độ + nguồn kênh; quyền xem chỉ Chủ tịch** 🔴
+  - (a) `modules/chinh-sach/index.mjs` (SCHEMA + `nguoiXem`), `config/nguon-tin.json` (khối `tieuCuc`: hạn mức 10/ngày, kênh, miền loại trừ `huongtra.danang.gov.vn`), cô lập theo đơn vị.
+  - (b) Đăng nhập Chủ tịch → thấy mục; đăng nhập vai khác/đơn vị khác → không thấy, API trả rỗng.
+  - (c) Test quyền + tin cũ mặc định `thuong` không đổi.
+  - (d) 1 ngày. (e) chặn: MÁY.
+- [ ] **9.2 (dở — code + lệnh xong, lịch quét đổi sang 4:00 hằng ngày 19/12; quét thử 19/12: 0 tin đủ chuẩn trong 7 ngày — bài tìm được đều cũ; chờ lần quét 4:00 ngày 20/12 để nghiệm thu; 19/12 đã NỚI cửa sổ quét 7→90 ngày, giữ tin 30→90 ngày, thêm tab "3 tháng") — Lệnh `/quet_tin_tieu_cuc` + nạp (nạp tự hiện, ghi nhật ký, tự xóa > 30 ngày)**
+  - (a) `.claude/commands/quet_tin_tieu_cuc.md`, `scripts/chinh-sach/nap-tin-tieu-cuc.mjs`, lịch launchd sau 5:30; mỗi tin: tóm tắt, vì sao ảnh hưởng điều hành, gợi ý hướng xử lý (tham khảo), kênh+link nguồn, ngày đăng, mức độ; khử trùng sự kiện.
+  - (b) Chạy thử 1 lần → có tối đa 10 tin kèm link mở được.
+  - (c) Test nạp: loại tin từ cổng Phường, loại tin thiếu link, chỉ dẫn lạ trong bài không bị làm theo.
+  - (d) 1,5 ngày. (e) chặn: MÁY (mạng xã hội kín/Zalo/nhóm riêng KHÔNG quét được — chỉ nội dung công khai).
+- [x] **9.3 ✅ (19/12/2026, đo 360/390 px không tràn ngang; bấm thử trên web thử) — Giao diện: tách 2 mục trong tab Phường + bảng tổng hợp (theo nguồn, chủ đề, mức độ, ngày)**
+  - (a) `app/web/trang-cs.mjs` + css, đo 360/390 px.
+  - (b) Bấm xem được đủ; trạng thái trống có hướng dẫn.
+  - (c) Test giao diện + `giao-dien-di-dong`.
+  - (d) 1,5 ngày. (e) chặn: MÁY.
+- [x] **9.4 ✅ (19/12/2026) — Người phản ánh & liên hệ ở mức tối thiểu:** chỉ tên/tài khoản hiển thị + liên hệ do chính họ đăng công khai; chỉ Chủ tịch xem; tệp xuất/bộ não mặc định KHÔNG kèm (phải tích chọn); tự xóa sau 30 ngày.
+- [x] **9.5 ✅ (19/12/2026, đã mở thử Word/Excel/PowerPoint bằng LibreOffice, PDF bằng Chrome) — Xuất tài liệu 5 định dạng: HTML · Word · Excel · PowerPoint · PDF (Node thuần, không gói ngoài)**
+  - (a) `modules/chinh-sach/xuat/` tự ghép .docx/.xlsx/.pptx (zip+XML bằng zlib), PDF in từ HTML qua Chrome headless; nút "Tạo tài liệu" theo ngày/khoảng ngày; nhật ký mỗi lần xuất.
+  - (b) Tạo từng loại → mở được bằng Word/Excel/PowerPoint/Preview/trình duyệt, tiếng Việt đúng dấu.
+  - (c) Test cấu trúc từng tệp + nội dung đủ.
+  - (d) 3 ngày. (e) chặn: MÁY.
+- [x] **9.6 ✅ (19/12/2026, bấm thử "Quay lại" trên web thử; nút toàn màn hình dùng Fullscreen API — iPhone chỉ phủ kín trang) — Xem trước toàn màn hình + nút "Quay lại"**
+  - (a) Sau khi tạo → "Xem toàn màn hình" (bản HTML dựng từ cùng dữ liệu) → thoát full → nút "Quay lại".
+  - (b) Bấm thử trên máy tính + điện thoại.
+  - (c) Test đường dẫn + đo tràn ngang.
+  - (d) 1 ngày. (e) chặn: MÁY.
+
+## GIAI ĐOẠN 10 — Công việc thành trung tâm điều hành (CEO yêu cầu 19/12/2026)
+
+**DEMO kết thúc GĐ:** vào Công việc → 5 tab (Tổng quan · Bảng · Lịch · Gantt · Báo cáo); lọc theo tháng trước/này/sau; giao việc có ngày bắt đầu + phối hợp; tab Báo cáo tạo tuần/tháng ở 5 định dạng (HTML · Word · Excel · PowerPoint · PDF), "Xem toàn màn hình" + "Thoát toàn màn hình" + "Tải xuống".
+
+- [ ] **10.1 — Dữ liệu & API: ngày bắt đầu, lọc khoảng thời gian, sửa/giao lại, tổng quan** (dở — dừng ở: code + test xong 19/12; cột `ngay_bat_dau` tự thêm khi KHỞI ĐỘNG LẠI máy chủ thật → cần anh duyệt khởi động lại)
+  - (a) `modules/cong-viec/index.mjs` (`ngay_bat_dau`, `tu/den`, `POST /api/nhiem-vu/:id/sua`), `api-bao-cao.mjs` (`/api/cong-viec/tong-quan`).
+  - (b) chờ anh: khởi động lại máy chủ → Công việc → giao việc có ngày bắt đầu → sửa/giao lại.
+  - (c) `tests/cong-viec-bao-cao.test.mjs` xanh (7 test); `npm run check` xanh 93/93.
+  - (d) 1 ngày.
+  - (e) chặn: NGƯỜI — duyệt khởi động lại máy chủ thật.
+- [ ] **10.2 — Báo cáo tuần (thứ 5→thứ 4 + kế hoạch tuần tới) & tháng (mốc ngày 19 + kế hoạch tháng sau)** (dở — dừng ở: hàm thuần + test mốc biên (qua năm, tháng 2, năm nhuận) xanh; cấu hình ở `config/nghiep-vu.json → baoCaoKy`)
+  - (a) `modules/cong-viec/bao-cao-ky.mjs`.
+  - (b) chờ anh: so báo cáo tuần/tháng với sổ việc thật.
+  - (c) test xanh.
+  - (d) 1 ngày.
+  - (e) chặn: NGƯỜI — anh đối chiếu số liệu thật.
+- [ ] **10.3 — Xuất 5 định dạng + xem toàn màn hình/thoát/tải xuống** (dở — dừng ở: docx/xlsx/pptx/pdf/html tạo được, XML hợp lệ (xmllint), docx mở bằng textutil, xlsx/pptx dựng được ảnh Quick Look, PDF qua Chrome; trình xem toàn màn hình đã bấm thật trên bản thử; CHƯA mở bằng Word/Excel/PowerPoint thật)
+  - (a) `modules/cong-viec/xuat/*`, `app/web/ui.mjs → xemToanManHinh`, `trang-cv-bc.mjs`.
+  - (b) chờ anh: tạo từng định dạng, mở tệp tải về bằng Word/Excel/PowerPoint.
+  - (c) test xanh + đo 360/390 px: không tràn ngang ở cả 5 tab.
+  - (d) 2 ngày.
+  - (e) chặn: NGƯỜI — mở thử bằng Office thật.
+- [ ] **10.0 — Giao diện 5 tab (Tổng quan, Bảng, Lịch kéo-thả đổi hạn, Gantt) + biểu tượng nổi kiểu 3D bằng CSS** (dở — dừng ở: đã chạy trên bản thử; icon 3D vẽ bằng ChatGPT/GPM CHƯA làm, hiện dùng khối CSS nổi + emoji)
+  - (a) `app/web/trang-cv.mjs`, `cong-viec.css`.
+  - (b) chờ anh góp ý giao diện.
+  - (c) đã đo iframe 360/390 px.
+  - (d) 2 ngày.
+  - (e) chặn: NGƯỜI — CEO duyệt giao diện; icon GPM: MÁY (làm được ngay nếu anh muốn).
+- [ ] **10.4 — Nhắc việc 07:00 hằng ngày + tự tạo báo cáo thứ 5 / ngày 19 (launchd + Telegram)**
+  - (a) dùng `nhacViec` sẵn; script chạy tay + 2 tác vụ launchd mới.
+  - (e) chặn: NGƯỜI — duyệt đăng ký launchd (ngoài thư mục dự án) và gửi Telegram thật.
+- [x] **9.7 ✅ (19/12/2026) — Tìm kiếm trang Chính sách CHỈ tìm tin chính sách (không đụng bộ não); kết quả hiện ngay dưới ô tìm, mở từng tin xem tóm tắt/điểm chính/nguồn tại chỗ**
+  - (a) `GET /api/chinh-sach/tim`, ô tìm trên thanh trên ở trang Chính sách chuyển sang tìm tin chính sách; ô riêng trong trang.
+  - (b) Gõ "thuế" → thấy tin khớp bên dưới, bấm mở xem ngay. (c) test trong `tests/phan-anh.test.mjs`.
+- [x] **9.8 ✅ (19/12/2026) — Lưu báo cáo tiêu cực vào bộ não (nút "Lưu vào bộ não" + tự lưu sau mỗi lần quét), độ mật "chỉ Chủ tịch"**
+  - (a) `phan-anh.luuBoNaoTuDong` gọi dịch vụ `bo-nao.nap` (loại báo cáo); bộ não tự khử trùng. (c) test có (dùng bản thay thế, KHÔNG ghi bộ não thật).
+  - (e) chặn: NGƯỜI — duyệt khởi động lại máy chủ thật + chạy quét thật lần đầu.
+- [ ] **9.9 — Quét MẠNG XÃ HỘI cho mục tiêu cực (nghiên cứu xong 19/12, chờ CEO chọn phương án — `docs/decisions/ADR-005-quet-mang-xa-hoi-phan-anh.md`)**
+  - (a) Đã đo: công cụ tìm web không thấy Facebook/TikTok; cổng góp ý Đà Nẵng chặn tự động; API chính thức của Meta/TikTok chỉ cho nhà nghiên cứu. Đề xuất A (hộp thư 1022 + trang chính thức của Phường + hệ thống Thành phố) → C (Google Alerts RSS, YouTube) → B (mua dịch vụ lắng nghe).
+  - (a2) ĐÃ LÀM (19/12, miễn phí, KHÔNG đăng nhập mạng xã hội): `ung-vien-tin.mjs` (Google News RSS + Telegram công khai; đo thật: 81 ứng viên/90 ngày cho Hương Trà) + ô "＋ Thêm phản ánh từ Facebook/Zalo/TikTok" (người Văn phòng dán link/nội dung; test xanh). Còn: Google Alerts RSS, YouTube (cần khóa), chuyển tiếp qua bot Telegram, tên kênh Telegram địa phương.
+  - (b) CEO chọn phương án/ngân sách, Văn phòng tạo Google Alerts. (d) 2–4 ngày tùy phương án.
+  - (e) chặn: NGƯỜI — 4 câu quyết ở cuối ADR-005.
+
+## GIAI ĐOẠN 11 — Dashboard theo kỳ + Nhân sự + Cá nhân đầu mối + Báo tiến độ (CEO yêu cầu 19/12/2026)
+
+**DEMO kết thúc GĐ:** Công việc → Tổng quan: chọn Tuần/Tháng/Quý/Năm (mặc định tháng đang xem), ‹ › đổi kỳ, xem đã giao/hoàn thành/tiến độ/tồn đọng; Cài đặt → Nhân sự: tải file mẫu, nhập file, xem trước, ghi đè/bỏ qua dòng trùng; Giao nhiệm vụ có ô "Cá nhân đầu mối"; chi tiết việc có thanh trượt % + ghi chú tự xuống dòng.
+
+- [ ] **11.1 — Dashboard theo kỳ (tuần T2→CN · tháng · quý · năm), tồn đọng đến nay, theo phòng, theo đầu mối** (dở — dừng ở: code + 3 test xanh, đã bấm trên bản thử; chờ khởi động lại máy chủ thật)
+  - (a) `modules/cong-viec/dashboard.mjs`, `GET /api/cong-viec/dashboard`, `app/web/trang-cv-db.mjs`.
+  - (b) chờ anh: đối chiếu số liệu với sổ việc thật.
+  - (c) `tests/dashboard.test.mjs` xanh; đo 360/390 px không tràn.
+  - (d) 1 ngày.
+  - (e) chặn: NGƯỜI — duyệt khởi động lại máy chủ thật.
+- [ ] **11.2 — Báo tiến độ (thanh trượt %, ghi chú tự giãn dòng, lịch sử cuộn riêng) + đánh giá khi xác nhận hoàn thành** (dở — dừng ở: UI chi tiết xong và đã bấm trên bản thử; chưa thử trên điện thoại thật)
+  - (a) `app/web/trang-a.mjs → chiTiet`, cột `danh_gia/nhan_xet`.
+  - (b) chờ anh: thử nhập tiến độ trên điện thoại.
+  - (c) test API xác nhận + đánh giá (chưa có test riêng cho đánh giá — cần thêm).
+  - (d) 1 ngày.
+  - (e) chặn: NGƯỜI — anh thử trên điện thoại.
+- [x] **11.3 — Nhân sự: mã HT.NV.001, thêm/sửa/ngừng, file mẫu .xlsx, import xem trước + ghi đè khi trùng (Họ tên + Ngày sinh), cập nhật bộ não** ✅ MÁY XONG 19/12/2026 (nhan-su.test 11 test + toàn bộ 133 test xanh; thêm SĐT/email, xóa chọn/toàn bộ, file mẫu = OUTPUT/<mã>/mau-nhap-nhan-su.xlsx, sinh nhật hôm nay + 3 tin Zalo)
+  - (a) `modules/nhan-su/`, `modules/core/doc-bang.mjs` + `zip.mjs` (chuyển lên core), `bo-nao.ghiDe`, `app/web/trang-ns.mjs`.
+  - (b) chờ anh: tải file mẫu → nhập 10 người → tìm/sửa/xóa; nhập 1 người sinh hôm nay → bấm nút đỏ ở Công việc → sao chép tin.
+  - (c) `tests/nhan-su.test.mjs`.
+  - (d) 2 ngày.
+- [ ] **11.4 — Cá nhân đầu mối chịu trách nhiệm khi giao việc (bắt buộc khi đơn vị đã có nhân sự), hiển thị ở Bảng/Gantt/báo cáo** (dở — dừng ở: xong và có test; Lịch (tooltip) và nhắc việc chưa kèm tên đầu mối)
+  - (a) `cv_nhiem_vu.nhan_su_id`, form giao việc.
+  - (b) chờ anh: giao thử một việc.
+  - (c) trong `tests/nhan-su.test.mjs`.
+  - (d) 1 ngày.
+  - (e) chặn: NGƯỜI — như 11.3.
+
+## GIAI ĐOẠN 12 — Giao việc THEO FILE: AI đọc, đề xuất, Chủ tịch duyệt (CEO yêu cầu 19/12/2026)
+
+**DEMO kết thúc GĐ:** Công việc → "+ Giao nhiệm vụ mới" → khối "Theo file": thả Word/PDF/Excel/CSV/PowerPoint/ảnh → hệ thống đọc, đề xuất phòng chủ trì/phối hợp/đầu mối/hạn → tab "Chờ duyệt" (chấm số đỏ) → Chủ tịch/Phó sửa và duyệt giao; Văn phòng nhập được nhưng không duyệt.
+
+- [ ] **12.1 — Bộ đọc nhiều định dạng + luật cho bảng Excel/CSV** (dở — dừng ở: code + test xanh; chưa thử tệp Word/PDF/ảnh THẬT của Phường)
+  - (a) `modules/core/doc-tep.mjs` (chuyển từ bo-nao; thêm xlsx/csv/pptx/ảnh/PDF quét), `modules/van-ban/bang-de-xuat.mjs`.
+  - (b) chờ anh: thả vài tệp thật không mật.
+  - (c) `tests/giao-file.test.mjs` (9 test).
+  - (d) 1 ngày. (e) chặn: NGƯỜI — anh thử tệp thật.
+- [ ] **12.2 — AI đọc nền (Claude Code trên Mac mini) + kiểm lược đồ + hàng đợi** (dở — dừng ở: đã test bằng claude GIẢ (tốt/lỗi/rỗng/bịa); CHƯA gọi Claude thật lần nào)
+  - (a) `modules/van-ban/ai-doc.mjs`, `config/nghiep-vu.json → giaoFile.ai`.
+  - (b) chờ anh: duyệt một lần thử AI thật với văn bản giả không mật (tốn hạn mức ≤ 1 USD/lần).
+  - (c) test cô lập: chỉ Read trong thư mục tạm, chạy ngoài dự án, không gửi họ tên nhân sự, mức hạn chế không gọi AI.
+  - (d) 1,5 ngày. (e) chặn: NGƯỜI — duyệt thử AI thật + khởi động lại máy chủ thật (cột/bảng mới).
+- [ ] **12.3 — Tab "Chờ duyệt": sửa tại chỗ, duyệt/bỏ từng mục hoặc nhiều mục, cảnh báo thiếu/trùng, chỉ Chủ tịch/Phó duyệt** (dở — dừng ở: đã bấm trên bản thử, không tràn ngang 360 px; menu Công việc chưa có chấm số đỏ)
+  - (a) `modules/van-ban/index.mjs` (duyệt, duyệt nhiều, đếm), `coThe.duyetGiao`, `app/web/trang-gf.mjs`.
+  - (b) chờ anh: duyệt thử vài đề xuất.
+  - (c) `tests/giao-file.test.mjs`, `tests/tich-hop.test.mjs` (Văn phòng bị 403).
+  - (d) 1,5 ngày. (e) chặn: NGƯỜI — anh bấm thử.
+- [ ] **12.4 — Ô tìm kiếm trong Tổng quan (từ khóa · phòng · đầu mối · tình trạng · khung Hôm nay/Tuần/Tháng/Quý/Năm/“từ ngày–đến ngày”), kết quả ẩn/hiện, thống kê dashboard theo cùng bộ lọc, xuất 5 định dạng theo MẪU ĐÃ DUYỆT** (dở — dừng ở: đã chạy máy chủ thật 19/12; chờ anh bấm thử)
+  - (a) `modules/cong-viec/dashboard.mjs (locViec, ketQuaTimKiem)`, `xuat/mo-hinh-tim-kiem.mjs`, `app/web/trang-cv-db.mjs`; mẫu xem ở `UI/mau-xuat/`.
+  - (b) chờ anh: tìm thử, xuất từng định dạng, mở Word/Excel/PowerPoint thật.
+  - (c) `tests/tim-kiem.test.mjs`. (d) 1,5 ngày. (e) chặn: NGƯỜI — anh nghiệm thu.
+- [ ] **12.5 — Lịch nền trong máy chủ: nhắc việc 07:00 hằng ngày, báo cáo tuần thứ 5, báo cáo tháng ngày 19 (tạo 5 định dạng + báo Telegram nếu có token)** (dở — dừng ở: đã chạy thật lần đầu 19/12 (tạo báo cáo tháng; chưa gửi Telegram vì env của máy chủ không có token của người nhận))
+  - (a) `app/lich-nen.mjs`, trạng thái `data/lich-nen.json`; tắt bằng `TAT_LICH_NEN=1`.
+  - (b) chờ anh: sáng thứ 5 xem báo cáo tuần có tự xuất hiện không.
+  - (c) `tests/lich-nen.test.mjs`. (d) 1 ngày. (e) chặn: NGƯỜI — token Telegram người nhận (nếu muốn nhận tin).
+- **Đã thử THẬT 19/12/2026:** Claude nền đọc văn bản mẫu 10 giây, 2 đề xuất đúng phòng/hạn, câu "tấn công" trong tài liệu bị bỏ qua.

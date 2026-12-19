@@ -71,16 +71,17 @@ test("cổng độ mật khi nạp văn bản qua API: mật nhà nước bị 4
   assert.ok(!app.db.prepare("SELECT 1 FROM vb_van_ban WHERE noi_dung LIKE '%TUYỆT MẬT%'").get()); // không lưu
   assert.equal((await tpKT.post("/api/van-ban", { trich_yeu: "x", do_mat: "noi-bo", noi_dung: "y" })).status, 403);
 });
-test("luồng: nạp văn bản → đề xuất → Văn phòng duyệt → nhiệm vụ có nguồn + đoạn gốc", async () => {
+test("luồng: Văn phòng nạp văn bản → đề xuất → CHỈ Chủ tịch duyệt (Văn phòng bị chặn) → nhiệm vụ có nguồn + đoạn gốc", async () => {
   const nap = (await vp.post("/api/van-ban", { so_hieu: "(mẫu) 99/UBND", trich_yeu: "Chỉ đạo thử", do_mat: "noi-bo", ngay: "2026-12-17",
     noi_dung: "1. Giao Phòng Kinh tế chủ trì, phối hợp Văn phòng rà soát môi trường, hoàn thành trước ngày 30/12/2026." })).body;
   assert.equal(nap.so_de_xuat, 1);
   const dx = (await vp.get("/api/de-xuat-nv")).body.find((d) => d.tieu_de.includes("rà soát môi trường"));
   assert.ok(dx.doan_goc.includes("Giao Phòng Kinh tế") && dx.chu_tri_ten.includes("Kinh tế") && dx.han === "2026-12-30");
-  const d = (await vp.post(`/api/de-xuat-nv/${dx.id}/duyet`, {})).body;
-  const nv = (await vp.get(`/api/nhiem-vu/${d.nhiem_vu_id}`)).body;
+  assert.equal((await vp.post(`/api/de-xuat-nv/${dx.id}/duyet`, {})).status, 403); // Văn phòng không duyệt giao
+  const d = (await ct.post(`/api/de-xuat-nv/${dx.id}/duyet`, {})).body;
+  const nv = (await ct.get(`/api/nhiem-vu/${d.nhiem_vu_id}`)).body;
   assert.equal(nv.nguon_loai, "van-ban"); assert.ok(nv.doan_goc.includes("Giao Phòng Kinh tế")); assert.equal(nv.han, "2026-12-30");
-  assert.equal((await vp.post(`/api/de-xuat-nv/${dx.id}/duyet`, {})).status, 409); // không duyệt lần 2
+  assert.equal((await ct.post(`/api/de-xuat-nv/${dx.id}/duyet`, {})).status, 409); // không duyệt lần 2
 });
 test("vòng đời nhiệm vụ: trưởng phòng báo xong → Chủ tịch xác nhận/trả lại; phòng không tự đóng", async () => {
   const id = (await tpCA.get("/api/nhiem-vu")).body.find((x) => x.tieu_de.includes("phòng cháy")).id;

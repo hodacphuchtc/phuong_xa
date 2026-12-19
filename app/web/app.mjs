@@ -5,20 +5,22 @@ import "/trang-qt.mjs";
 import "/trang-cs.mjs";
 import { theQuenMatKhau, theDoiMatKhau, nhoMatKhauVuaGo, oMatKhau } from "/trang-xt.mjs";
 import { napTuChat } from "/trang-bn.mjs"; // sau trang-b: ghi đè trang Bộ não
+import "/trang-cv.mjs"; // sau trang-a: ghi đè trang Công việc (tổng quan · bảng · lịch · Gantt · báo cáo)
 
 // Thứ tự = mức độ dùng hằng ngày: 5 mục đầu là việc hay làm nhất (hiện sẵn trên thanh dưới điện thoại), phần còn lại gom vào "Thêm".
-const MENU_LD = [["chinh-sach", "📰", "Chính sách"], ["bo-nao", "🧠", "Bộ não"], ["hom-nay", "🏠", "Hôm nay"], ["cong-viec", "✅", "Công việc"], ["tro-ly", "💬", "Trợ lý"],
+const MENU_LD = [["chinh-sach", "📰", "Thông tin"], ["bo-nao", "🧠", "Bộ não"], ["hom-nay", "🏠", "Hôm nay"], ["cong-viec", "✅", "Công việc"], ["tro-ly", "💬", "Trợ lý"],
   ["lich", "📅", "Lịch công tác"], ["van-ban", "📄", "Văn bản"], ["chi-tieu", "📈", "Chỉ tiêu"], ["bao-cao", "📊", "Báo cáo"], ["cai-dat", "⚙️", "Cài đặt"]];
 // Tạm ẩn khỏi MENU (trang vẫn còn, ô tìm đầu trang vẫn dùng #/tro-ly). Bật lại = xóa khóa khỏi danh sách.
-const TAM_AN = ["tro-ly", "lich", "van-ban", "chi-tieu", "bao-cao"];
+const TAM_AN = ["hom-nay", "tro-ly", "lich", "van-ban", "chi-tieu", "bao-cao"];
 const SO_MUC_CHINH = 5;
 const MENU_QT = [["qt-don-vi", "🏛", "Đơn vị"], ["qt-chinh-sach", "📰", "Tin chính sách"], ["qt-nhat-ky", "🧾", "Nhật ký truy cập"], ["qt-co-lap", "🛡", "Kiểm tra cô lập"], ["qt-cai-dat", "⚙️", "Cài đặt"]];
 let toi = null;
 const goc = () => document.getElementById("goc");
+let demChoDuyet = 0; // số đề xuất giao việc chờ duyệt → chấm đỏ ở mục Công việc
 
 function menuItems(trang, qt) {
   const ds = (qt ? MENU_QT : MENU_LD).filter(([k]) => qt || !TAM_AN.includes(k)).filter(([k]) => !(toi.vai_tro === "truong_phong" && ["lich", "bo-nao", "bao-cao"].includes(k)));
-  const mui = ([k, ic, ten], khac) => h("a", { class: (trang === k ? "on " : "") + (khac ? "khac" : ""), href: `#/${k}` }, h("i", {}, ic), h("span", {}, ten));
+  const mui = ([k, ic, ten], khac) => h("a", { class: (trang === k ? "on " : "") + (khac ? "khac" : ""), href: `#/${k}` }, h("i", {}, ic), h("span", {}, ten), k === "cong-viec" && demChoDuyet > 0 ? h("b", { class: "menu-dem", "aria-label": `${demChoDuyet} đề xuất chờ duyệt` }, demChoDuyet > 99 ? "99+" : String(demChoDuyet)) : null);
   if (qt) return ds.map((m) => mui(m, false));
   const chinh = ds.slice(0, SO_MUC_CHINH), them = ds.slice(SO_MUC_CHINH);
   const dangTrongThem = them.some(([k]) => k === trang);
@@ -36,13 +38,14 @@ function moTo(them, trang) {
 }
 
 async function dungVo(trang) {
+  demChoDuyet = toi?.quyen?.duyetTrichXuat ? (await get("/api/de-xuat-nv/dem").catch(() => ({ cho_duyet: 0 }))).cho_duyet : 0;
   const qt = toi.vai_tro === "quan_tri";
   const menu = h("nav", { class: "menu" },
     h("div", { class: "logo" }, h("img", { src: "/ui/nhan-dien/logo/bieu-tuong.svg", alt: "" }), h("div", {}, h("b", {}, "Trợ lý Điều hành"), h("small", {}, "LÃNH ĐẠO PHƯỜNG · XÃ"))),
     qt ? h("span", { class: "nhan-vt" }, "QUẢN TRỊ") : null,
     ...menuItems(trang, qt));
   const chip = qt ? "Quản trị hệ thống" : `${toi.nhan_vai_tro} · ${toi.don_vi}`;
-  const timKiem = h("input", { name: "tim-kiem-bo-nao", type: "search", autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", placeholder: qt ? "Quản trị chỉ cấu hình, không xem nội dung" : `Hỏi/tìm trong bộ não ${toi.don_vi}…`, disabled: qt, on: { keydown: (e) => { if (e.key === "Enter" && e.target.value.trim()) { sessionStorage.setItem("cau-hoi", e.target.value.trim()); location.hash = "#/tro-ly"; } } } });
+  const timKiem = h("input", { name: "tim-kiem-bo-nao", type: "search", autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", placeholder: qt ? "Quản trị chỉ cấu hình, không xem nội dung" : trang === "chinh-sach" ? "Tìm trong tin chính sách…" : `Hỏi/tìm trong bộ não ${toi.don_vi}…`, disabled: qt, on: { keydown: (e) => { if (e.key === "Enter" && e.target.value.trim()) { if (trang === "chinh-sach") { location.hash = "#/chinh-sach?tim=" + encodeURIComponent(e.target.value.trim()); return; } sessionStorage.setItem("cau-hoi", e.target.value.trim()); location.hash = "#/tro-ly"; } } } });
   const top = h("div", { class: "top" }, timKiem, h("span", { class: "chip m" }, chip), h("div", { class: "av", title: toi.ten }, toi.ten.slice(0, 2).toUpperCase()), h("button", { class: "btn ph nho", on: { click: async () => { await post("/api/dang-xuat"); toi = null; location.hash = "#/dang-nhap"; } } }, "Đăng xuất"));
   const noiDung = h("main", {}, top, h("div", { id: "trang" }));
   const lop = h("div", { class: `app${qt ? " admin" : ""}` }, menu, noiDung);
