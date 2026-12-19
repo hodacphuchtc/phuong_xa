@@ -46,7 +46,7 @@ async function dungVo(trang) {
     ...menuItems(trang, qt));
   const chip = qt ? "Quản trị hệ thống" : `${toi.nhan_vai_tro} · ${toi.don_vi}`;
   const timKiem = h("input", { name: "tim-kiem-bo-nao", type: "search", autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", placeholder: qt ? "Quản trị chỉ cấu hình, không xem nội dung" : trang === "chinh-sach" ? "Tìm trong tin chính sách…" : `Hỏi/tìm trong bộ não ${toi.don_vi}…`, disabled: qt, on: { keydown: (e) => { if (e.key === "Enter" && e.target.value.trim()) { if (trang === "chinh-sach") { location.hash = "#/chinh-sach?tim=" + encodeURIComponent(e.target.value.trim()); return; } sessionStorage.setItem("cau-hoi", e.target.value.trim()); location.hash = "#/tro-ly"; } } } });
-  const top = h("div", { class: "top" }, timKiem, h("span", { class: "chip m" }, chip), h("div", { class: "av", title: toi.ten }, toi.ten.slice(0, 2).toUpperCase()), h("button", { class: "btn ph nho", on: { click: async () => { await post("/api/dang-xuat"); toi = null; location.hash = "#/dang-nhap"; } } }, "Đăng xuất"));
+  const top = h("div", { class: "top" }, ["bo-nao", "cong-viec", "cai-dat"].includes(trang) && !qt ? h("span", { class: "tk-trong", "aria-hidden": "true" }) : timKiem, h("span", { class: "chip m" }, chip), h("div", { class: "av", title: toi.ten }, toi.ten.slice(0, 2).toUpperCase()), h("button", { class: "btn ph nho", on: { click: async () => { await post("/api/dang-xuat"); toi = null; location.hash = "#/dang-nhap"; } } }, "Đăng xuất"));
   const noiDung = h("main", {}, top, h("div", { id: "trang" }));
   const lop = h("div", { class: `app${qt ? " admin" : ""}` }, menu, noiDung);
   goc().replaceChildren(lop);
