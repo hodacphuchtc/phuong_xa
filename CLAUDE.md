@@ -58,6 +58,8 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 5. **Cạm bẫy:** `npm run seed:lam-lai` xóa DB thật · `replaceChildren(null)` in "null" → lọc null (`...[a,b].filter(Boolean)`) · test dùng `khoiDongThu` đọc thật `OUTPUT/huong-tra` (không ghi) · ID Drive chỉ ở `config/bo-nao.local.json` · nhiều phiên cùng repo: stage theo đường dẫn.
 6. **Vận hành:** web thật launchd `vn.satarobo.lanh-dao-server` (cổng 3940) → https://chutich.agentceo.vn; khởi động lại: `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server`. **Lệnh:** `node --test tests/` · `npm run check`.
 
+7. **Phiên GĐ 9 — tin tiêu cực (19/12, 135 test xanh):** module `modules/phan-anh/` (bảng `pa_tin`, CHỈ Chủ tịch xem; Văn phòng/Phó chỉ THÊM) + xuất HTML/Word/Excel/PowerPoint/PDF (`xuat/`, Node thuần, PDF qua Chrome ẩn) + lưu bộ não (`bo-nao.nap`, độ mật hạn chế) + tìm CHỈ trong tin chính sách (`/api/chinh-sach/tim`) + bấm thẻ Toàn quốc/Tỉnh/Phường mặc định "Hôm nay" (trống thì hiện tin gần nhất). Quét 4:00 hằng ngày (đổi từ 5:30; plist `vn.satarobo.lanh-dao-quet-tin`): `/quet_tin` rồi `/quet_tin_tieu_cuc`. **Làm tiếp:** xem nhật ký 4:00 sáng 20/12 (`data/tin-ngay/nhat-ky.log`) → nghiệm thu 9.2; chờ CEO chọn phương án mạng xã hội (9.9, `docs/decisions/ADR-005`).
+   **Đã đo:** Google News RSS không đăng nhập cho ~50 bài/90 ngày; DuckDuckGo/Bing/FB plugin/cổng góp ý Đà Nẵng (tường lửa) KHÔNG dùng được; API Meta/TikTok chỉ cho nhà nghiên cứu. **Cạm bẫy:** "phường Hương Trà" còn là phường của HUẾ (loại bài huengaynay/Huế); KHÔNG đăng nhập Facebook/GPM để cào (CEO: tránh khóa nick); vietnam.vn chặn máy đọc — đừng vượt chặn; `khoang` "quy" (3 tháng) chỉ có ở tiêu cực, tin chung phải reset về "ngay".
 
 ## TRẠNG THÁI (cập nhật 18/12/2026)
 

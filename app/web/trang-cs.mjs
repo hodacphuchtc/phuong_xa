@@ -46,7 +46,7 @@ dangKyTrang("chinh-sach", async (toi, phan) => {
   if (phan) return chiTiet(Number(phan));
   const q = hash().q;
   let che = q.get("muc") === "tieu-cuc" ? "tieu-cuc" : "chung", pa; // pa: null = không có quyền xem mục tiêu cực (chỉ Chủ tịch)
-  let khoi = TAB.some(([k]) => k === q.get("khoi")) ? q.get("khoi") : "ca-nuoc", khoang = MOC.some(([k]) => k === q.get("khoang")) ? q.get("khoang") : null;
+  let khoi = TAB.some(([k]) => k === q.get("khoi")) ? q.get("khoi") : "ca-nuoc", khoang = MOC.some(([k]) => k === q.get("khoang")) ? q.get("khoang") : "ngay"; // mặc định: tin mới nhất HÔM NAY (CEO 19/12/2026)
   const vung = h("div", { class: "cs-trang-moi" }), noi = h("div", { class: "cs-ds" }), kqTim = h("div", { class: "cs-tim-kq" });
   const oTim = h("input", { type: "search", name: "tim-chinh-sach", autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", placeholder: "Tìm trong tin chính sách (ví dụ: thuế, đất đai, sáp nhập)…", value: q.get("tim") ?? "" });
   async function tim() {
@@ -65,30 +65,33 @@ dangKyTrang("chinh-sach", async (toi, phan) => {
     if (pa === undefined) pa = await demTieuCuc();
     if (!pa) { che = "chung"; hangCheDo.hidden = true; return; }
     hangCheDo.hidden = false;
-    hangCheDo.replaceChildren(h("button", { type: "button", role: "tab", "aria-selected": String(che === "chung"), class: che === "chung" ? "on" : "", on: { click: () => { che = "chung"; ve(); } } }, "📰 Tin chung"),
-      h("button", { type: "button", role: "tab", "aria-selected": String(che === "tieu-cuc"), class: "pa-nut-tc" + (che === "tieu-cuc" ? " on" : ""), on: { click: () => { che = "tieu-cuc"; ve(); } } }, pa.xem === false ? "⚠ Thêm phản ánh tiêu cực" : "⚠ Thông tin tiêu cực cần xem xét", pa.tuan ? h("small", {}, String(pa.tuan)) : null));
+    hangCheDo.replaceChildren(h("button", { type: "button", role: "tab", "aria-selected": String(che === "chung"), class: che === "chung" ? "on" : "", on: { click: () => { che = "chung"; khoang = "ngay"; ve(); } } }, "📰 Tin chung"),
+      h("button", { type: "button", role: "tab", "aria-selected": String(che === "tieu-cuc"), class: "pa-nut-tc" + (che === "tieu-cuc" ? " on" : ""), on: { click: () => { che = "tieu-cuc"; khoang = "ngay"; ve(); } } }, pa.xem === false ? "⚠ Thêm phản ánh tiêu cực" : "⚠ Thông tin tiêu cực cần xem xét", pa.tuan ? h("small", {}, String(pa.tuan)) : null));
   }
   async function ve(tuChon = false) {
     await capNhatCheDo();
-    if (che === "tieu-cuc") { hangMoc.hidden = true; const kh = khoang ?? "tuan"; await veTieuCuc(noi, { khoang: kh, chiThem: pa.xem === false, doiKhoang: (k) => { khoang = k; ve(); } }); dongBoNut(); history.replaceState(null, "", "#/chinh-sach?khoi=phuong&muc=tieu-cuc&khoang=" + kh); return; }
+    if (che === "tieu-cuc") { hangMoc.hidden = true; const kh = khoang ?? "ngay"; await veTieuCuc(noi, { khoang: kh, chiThem: pa.xem === false, doiKhoang: (k) => { khoang = k; ve(); } }); dongBoNut(); history.replaceState(null, "", "#/chinh-sach?khoi=phuong&muc=tieu-cuc&khoang=" + kh); return; }
     hangMoc.hidden = false;
+    if (!MOC.some(([k]) => k === khoang)) khoang = "ngay"; // mốc "3 tháng" chỉ của mục tiêu cực — tin chung không có
     noi.replaceChildren(h("div", { class: "rong" }, "Đang tải…"));
-    let d;
+    let d, gan = null;
     try { d = await get("/api/chinh-sach/tin?khoi=" + khoi + "&khoang=" + (khoang ?? "ngay")); } catch (e) { noi.replaceChildren(h("div", { class: "loi" }, e.message)); return; }
-    // Lần mở đầu: nếu hôm nay chưa có tin thì tự nhảy sang mốc rộng hơn có tin (tuần → tháng)
-    if (khoang === null) { khoang = ["ngay", "tuan", "thang"].find((k) => d.dem[k] > 0) ?? "ngay"; if (khoang !== "ngay") { dongBoNut(); return ve(); } khoang = "ngay"; }
+    if (khoang === "ngay" && !d.tin.length) { // hôm nay chưa có tin: lấy tin mới nhất gần đây để lãnh đạo vẫn có gì để đọc
+      for (const k of ["tuan", "thang"]) { try { const r = await get("/api/chinh-sach/tin?khoi=" + khoi + "&khoang=" + k); if (r.tin.length) { gan = r; break; } } catch { /* bỏ qua */ } }
+    }
     dongBoNut();
     for (const [k, n] of Object.entries(nutMoc)) n.querySelector("small").textContent = d.dem[k] ? String(d.dem[k]) : "";
     const ten = { ngay: "hôm nay", tuan: "1 tuần gần nhất", thang: "1 tháng gần nhất" }[khoang];
     rc(noi,
       h("p", { class: "cs-tieude" }, h("b", {}, d.tin.length ? "🔥 " + d.tin.length + " tin nóng nhất " + ten : "Chưa có tin " + ten), d.ten_khoi ? h("span", { class: "nho" }, " · " + d.ten_khoi) : null),
       d.tin.length ? h("div", { class: "cs-luoi" }, d.tin.map(the))
+        : gan ? h("div", {}, h("p", { class: "nho cs-ganday" }, "Hôm nay chưa có tin mới — dưới đây là tin mới nhất gần đây:"), h("div", { class: "cs-luoi" }, gan.tin.map(the)))
         : h("div", { class: "card rong" }, khoang === "ngay" ? "Hôm nay chưa có tin mới." : "Chưa có tin trong khoảng này.", h("br"), khoang !== "thang" ? h("button", { class: "btn ph nho cach", on: { click: () => { khoang = khoang === "ngay" ? "tuan" : "thang"; ve(); } } }, "Xem " + (khoang === "ngay" ? "1 tuần" : "1 tháng") + " gần nhất →") : null),
       d.cap_nhat_luc ? h("p", { class: "nho cs-capnhat" + (capNhatHomNay(d) ? "" : " cu") }, (capNhatHomNay(d) ? "Cập nhật lúc " : "Lần cập nhật gần nhất: ") + dinhDangLuc(d.cap_nhat_luc)) : null);
     history.replaceState(null, "", "#/chinh-sach?khoi=" + khoi + "&khoang=" + khoang);
   }
   vung.append(hopTim, kqTim,
-    h("div", { class: "cs-3d", role: "tablist", "aria-label": "Phạm vi tin" }, TAB.map(([k, ic, t]) => (nutTab[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoi = k; ve(); } } }, h("i", { class: "cs-ic" }, ic), h("span", {}, t))))),
+    h("div", { class: "cs-3d", role: "tablist", "aria-label": "Phạm vi tin" }, TAB.map(([k, ic, t]) => (nutTab[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoi = k; khoang = "ngay"; ve(); } } }, h("i", { class: "cs-ic" }, ic), h("span", {}, t))))),
     hangCheDo, (MOC.forEach(([k, ic, t]) => hangMoc.append(nutMoc[k] = h("button", { type: "button", role: "tab", on: { click: () => { khoang = k; ve(); } } }, h("span", {}, ic + " " + t), h("small", {})))), hangMoc),
     noi);
   await ve();

@@ -259,7 +259,7 @@
   - (b) Đăng nhập Chủ tịch → thấy mục; đăng nhập vai khác/đơn vị khác → không thấy, API trả rỗng.
   - (c) Test quyền + tin cũ mặc định `thuong` không đổi.
   - (d) 1 ngày. (e) chặn: MÁY.
-- [ ] **9.2 (dở — code + lệnh xong, lịch quét đổi sang 4:00 hằng ngày 19/12; quét thử 19/12: 0 tin đủ chuẩn trong 7 ngày — bài tìm được đều cũ; chờ lần quét 4:00 ngày 20/12 để nghiệm thu; 19/12 đã NỚI cửa sổ quét 7→90 ngày, giữ tin 30→90 ngày, thêm tab "3 tháng") — Lệnh `/quet_tin_tieu_cuc` + nạp (nạp tự hiện, ghi nhật ký, tự xóa > 30 ngày)**
+- [ ] **9.2 (dở — MÁY XONG: lệnh `/quet_tin_tieu_cuc` + `ung-vien-tin.mjs` (Google News RSS + Telegram công khai, lọc bài Huế trùng tên "Hương Trà") + nạp `nap-tin-tieu-cuc.mjs`, cửa sổ quét 90 ngày, test xanh; CHƯA có bằng chứng lần chạy tự động 4:00 qua `claude -p` — chờ nhật ký `data/tin-ngay/nhat-ky.log` sáng 20/12)** — Lệnh `/quet_tin_tieu_cuc` + nạp (tự hiện, ghi nhật ký, tự xóa > 90 ngày)
   - (a) `.claude/commands/quet_tin_tieu_cuc.md`, `scripts/chinh-sach/nap-tin-tieu-cuc.mjs`, lịch launchd sau 5:30; mỗi tin: tóm tắt, vì sao ảnh hưởng điều hành, gợi ý hướng xử lý (tham khảo), kênh+link nguồn, ngày đăng, mức độ; khử trùng sự kiện.
   - (b) Chạy thử 1 lần → có tối đa 10 tin kèm link mở được.
   - (c) Test nạp: loại tin từ cổng Phường, loại tin thiếu link, chỉ dẫn lạ trong bài không bị làm theo.
