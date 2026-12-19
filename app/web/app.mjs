@@ -9,18 +9,21 @@ import { napTuChat } from "/trang-bn.mjs"; // sau trang-b: ghi đè trang Bộ n
 // Thứ tự = mức độ dùng hằng ngày: 5 mục đầu là việc hay làm nhất (hiện sẵn trên thanh dưới điện thoại), phần còn lại gom vào "Thêm".
 const MENU_LD = [["chinh-sach", "📰", "Chính sách"], ["bo-nao", "🧠", "Bộ não"], ["hom-nay", "🏠", "Hôm nay"], ["cong-viec", "✅", "Công việc"], ["tro-ly", "💬", "Trợ lý"],
   ["lich", "📅", "Lịch công tác"], ["van-ban", "📄", "Văn bản"], ["chi-tieu", "📈", "Chỉ tiêu"], ["bao-cao", "📊", "Báo cáo"], ["cai-dat", "⚙️", "Cài đặt"]];
+// Tạm ẩn khỏi MENU (trang vẫn còn, ô tìm đầu trang vẫn dùng #/tro-ly). Bật lại = xóa khóa khỏi danh sách.
+const TAM_AN = ["tro-ly", "lich", "van-ban", "chi-tieu", "bao-cao"];
 const SO_MUC_CHINH = 5;
 const MENU_QT = [["qt-don-vi", "🏛", "Đơn vị"], ["qt-chinh-sach", "📰", "Tin chính sách"], ["qt-nhat-ky", "🧾", "Nhật ký truy cập"], ["qt-co-lap", "🛡", "Kiểm tra cô lập"], ["qt-cai-dat", "⚙️", "Cài đặt"]];
 let toi = null;
 const goc = () => document.getElementById("goc");
 
 function menuItems(trang, qt) {
-  const ds = (qt ? MENU_QT : MENU_LD).filter(([k]) => !(toi.vai_tro === "truong_phong" && ["lich", "bo-nao", "bao-cao"].includes(k)));
+  const ds = (qt ? MENU_QT : MENU_LD).filter(([k]) => qt || !TAM_AN.includes(k)).filter(([k]) => !(toi.vai_tro === "truong_phong" && ["lich", "bo-nao", "bao-cao"].includes(k)));
   const mui = ([k, ic, ten], khac) => h("a", { class: (trang === k ? "on " : "") + (khac ? "khac" : ""), href: `#/${k}` }, h("i", {}, ic), h("span", {}, ten));
   if (qt) return ds.map((m) => mui(m, false));
   const chinh = ds.slice(0, SO_MUC_CHINH), them = ds.slice(SO_MUC_CHINH);
   const dangTrongThem = them.some(([k]) => k === trang);
   const nutThem = h("button", { class: "menu-them" + (dangTrongThem ? " on" : ""), type: "button", "aria-haspopup": "true", on: { click: () => moTo(them, trang) } }, h("i", {}, "⋯"), h("span", {}, "Thêm"));
+  if (!them.length) return chinh.map((m) => mui(m, false)); // không còn mục phụ: bỏ luôn nhóm "Khác" và nút "Thêm"
   return [...chinh.map((m) => mui(m, false)), h("div", { class: "menu-nhom" }, "Khác"), ...them.map((m) => mui(m, true)), nutThem];
 }
 // Tờ trượt "Thêm" (chỉ dùng trên điện thoại): các mục ít dùng hơn, nút to dễ chạm
@@ -72,7 +75,8 @@ export async function route() {
   if (k === "doi-mat-khau" && !toi.phai_doi_mk) { location.hash = "#/chinh-sach"; return; }
   if (k === "doi-mat-khau") { goc().replaceChildren(h("div", { class: "dn" }, h("div", { class: "logo" }, h("img", { src: "/ui/nhan-dien/logo/bieu-tuong.svg", alt: "", style: "width:56px;height:56px" }), h("h1", { style: "margin:0" }, "Đặt mật khẩu mới")), h("div", { class: "card" }, h("p", { class: "nho" }, "Bạn đang dùng mật khẩu tạm. Hãy đặt mật khẩu mới để tiếp tục."), theDoiMatKhau({ batBuoc: true, xong: () => { toi = null; location.hash = "#/chinh-sach"; route(); } })))); return; }
   const qt = toi.vai_tro === "quan_tri";
-  const dich = TRANG[k] && (qt === k.startsWith("qt-")) ? k : qt ? "qt-don-vi" : "chinh-sach"; // Chính sách là trang mặc định (CEO 18/12/2026)
+  const an = !qt && k !== "tro-ly" && TAM_AN.includes(k); // trang tạm ẩn: gõ tay đường dẫn cũng không vào được
+  const dich = !an && TRANG[k] && (qt === k.startsWith("qt-")) ? k : qt ? "qt-don-vi" : "chinh-sach"; // Chính sách là trang mặc định (CEO 18/12/2026)
   document.querySelectorAll(".hop-thoai, .to-them").forEach((e) => e.remove()); // đóng hộp thoại đang mở khi chuyển trang
   const vung = await dungVo(dich);
   vung.replaceChildren(h("div", { class: "rong" }, "Đang tải…"));
