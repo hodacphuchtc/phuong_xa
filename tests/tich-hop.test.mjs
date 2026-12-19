@@ -171,7 +171,7 @@ test("quản trị: tạo đơn vị/người dùng, nhật ký không chứa n�
   assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "Phường Mới (mẫu)", cap: "phuong-xa", ma_cha: "da-nang" })).status, 200);
   assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "phuong-moi", ten: "x", ma_cha: "da-nang" })).status, 409);
   assert.equal((await qt.post("/api/quan-tri/don-vi", { ma: "CHUNG", ten: "x", ma_cha: "da-nang" })).status, 400);
-  assert.equal((await qt.post("/api/quan-tri/nguoi-dung", { ma_don_vi: "phuong-moi", ten: "CT mới", vai_tro: "chu_tich" })).status, 200);
+  assert.equal((await qt.post("/api/quan-tri/nguoi-dung", { ma_don_vi: "phuong-moi", ten: "CT mới", vai_tro: "chu_tich", email: "ct.moi@thu-nghiem.invalid" })).status, 200);
   assert.equal((await qt.post("/api/quan-tri/nguoi-dung", { ma_don_vi: "phuong-moi", ten: "x", vai_tro: "quan_tri" })).status, 400);
   const nk = (await qt.get("/api/quan-tri/nhat-ky?ma_don_vi=huong-tra")).body;
   assert.ok(nk.length > 0 && nk.every((x) => Object.keys(x).sort().join() === "doi_tuong,loai,nguoi_id,ts"));

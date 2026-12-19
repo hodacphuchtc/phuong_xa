@@ -10,7 +10,7 @@ import { xemNoiDung } from "../modules/core/quyen.mjs";
 import { xuLyLenh, batDauBotThat } from "./kenh/bot.mjs";
 
 const GOC = join(fileURLToPath(new URL(".", import.meta.url)), "..");
-const KIEU = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+const KIEU = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webmanifest": "application/manifest+json; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json; charset=utf-8" };
 const THU_MUC_TINH = [["/ui/", join(GOC, "UI")], ["/", join(GOC, "app", "web")]];
 const GIOI_HAN_BODY = 30 << 20; // 30 MB (tệp base64)
@@ -43,6 +43,7 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
 
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
+    if (/apple-touch|\/icon-|manifest|favicon/.test(url.pathname)) console.log(`[icon] ${new Date().toISOString()} ${req.method} ${url.pathname} cf-ip=${req.headers["cf-connecting-ip"] ? "co" : "khong"} ua=${String(req.headers["user-agent"] ?? "").slice(0, 120)}`); // chẩn đoán biểu tượng màn hình chính
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'");
@@ -56,6 +57,8 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
         let nguoi = null;
         const uid = docCookie(khoa, cookieDoc(req).phien);
         if (uid) nguoi = db.prepare("SELECT * FROM nd_nguoi_dung WHERE id = ? AND hoat_dong = 1").get(uid) ?? null;
+        // Đăng nhập bằng mật khẩu TẠM → chỉ được đổi mật khẩu / xem hồ sơ / đăng xuất cho tới khi đặt mật khẩu mới.
+        if (nguoi?.phai_doi_mk && !["/api/doi-mat-khau", "/api/toi", "/api/dang-xuat"].includes(url.pathname)) return json(res, 403, { loi: "Cần đặt mật khẩu mới trước khi dùng.", phai_doi_mk: true });
         if (url.pathname === "/api/hom-nay" && req.method === "GET") { if (!nguoi) return json(res, 401, { loi: "Chưa đăng nhập." }); return json(res, 200, homNayData(nguoi)); }
         if (url.pathname === "/api/bot-mo-phong" && req.method === "POST") {
           if (!nguoi) return json(res, 401, { loi: "Chưa đăng nhập." });
@@ -98,8 +101,12 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
         if (rel.endsWith("/")) rel += "index.html";
         const p = normalize(join(thuMuc, rel));
         if (!p.startsWith(thuMuc + sep) || !existsSync(p) || !statSync(p).isFile()) continue;
-        res.writeHead(200, { "Content-Type": KIEU[extname(p)] ?? "application/octet-stream", "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" }); // giao diện luôn lấy bản mới (điện thoại/CDN hay giữ bản cũ)
-        return res.end(giaoDienCoPhienBan(p, thuMuc));
+        const noi = giaoDienCoPhienBan(p, thuMuc);
+        // Ảnh/manifest: iPhone KHÔNG lưu biểu tượng màn hình chính nếu bị Cache-Control: no-store (chỉ hiện chữ cái đầu) → cho phép đệm 1 giờ. Mã/CSS vẫn no-store.
+        const laTaiNguyenTinh = [".png", ".jpg", ".jpeg", ".svg", ".ico", ".webmanifest"].includes(extname(p));
+        const dem = laTaiNguyenTinh ? { "Cache-Control": "public, max-age=3600" } : { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" };
+        res.writeHead(200, { "Content-Type": KIEU[extname(p)] ?? "application/octet-stream", "Content-Length": noi.length, ...dem }); // giao diện luôn lấy bản mới (điện thoại/CDN hay giữ bản cũ)
+        return res.end(noi);
       }
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Không tìm thấy.");
     } catch (e) {

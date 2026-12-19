@@ -6,6 +6,7 @@ import { khoiTaoCore } from "./db.mjs";
 import { GOC_DU_AN } from "./cau-hinh.mjs";
 import { kiem as kiemMatKhau } from "./mat-khau.mjs";
 import { chuoiPhamVi, kiemCap } from "./pham-vi.mjs";
+import { khoiTaoXacThuc, emailHopLe } from "./xac-thuc.mjs";
 
 const loi = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -15,7 +16,7 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
   const ngayLuu = db.prepare("SELECT gia_tri FROM cfg_cai_dat WHERE khoa = 'ngay_gia_lap'").get();
   if (ngayLuu?.gia_tri) datNgayGiaLap(ngayLuu.gia_tri);
 
-  const nguoiPublic = (u) => ({ id: u.id, ten: u.ten, vai_tro: u.vai_tro, nhan_vai_tro: NHAN_VAI_TRO[u.vai_tro], ma_don_vi: u.ma_don_vi, phong_id: u.phong_id });
+  const nguoiPublic = (u) => ({ id: u.id, ten: u.ten, vai_tro: u.vai_tro, nhan_vai_tro: NHAN_VAI_TRO[u.vai_tro], ma_don_vi: u.ma_don_vi, phong_id: u.phong_id, phai_doi_mk: !!u.phai_doi_mk });
 
   // Đăng nhập demo CHỈ bật khi chạy local (demo=true, server chỉ lắng nghe 127.0.0.1). Bản thật: thay bằng xác thực thật (ADR-003).
   route("GET", "/api/nguoi-dung-demo", () => {
@@ -31,11 +32,15 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
       const s = sai.get(ten);
       if (s && s.n >= 5 && Date.now() < s.den) throw loi("Sai quá nhiều lần. Vui lòng thử lại sau 1 phút.", 429);
       const u = db.prepare("SELECT * FROM nd_nguoi_dung WHERE ten_dang_nhap = ? AND hoat_dong = 1").get(ten);
-      if (!u || !kiemMatKhau(body.mat_khau, u.mat_khau_bam)) {
+      const dungChinh = !!u && kiemMatKhau(body.mat_khau, u.mat_khau_bam);
+      // mật khẩu TẠM (quên mật khẩu/kích hoạt) còn hạn cũng đăng nhập được, nhưng bắt buộc đổi mật khẩu ngay
+      const dungTam = !dungChinh && !!u?.mk_tam_bam && u.mk_tam_het_han > new Date().toISOString() && kiemMatKhau(body.mat_khau, u.mk_tam_bam);
+      if (!dungChinh && !dungTam) {
         sai.set(ten, { n: (s && Date.now() < s.den ? s.n : 0) + 1, den: Date.now() + 60000 });
         throw loi("Tên đăng nhập hoặc mật khẩu không đúng.", 401);
       }
       sai.delete(ten);
+      if (dungTam) { db.prepare("UPDATE nd_nguoi_dung SET phai_doi_mk = 1 WHERE id = ?").run(u.id); u.phai_doi_mk = 1; }
       nhatKy.ghi(db, { maDonVi: u.ma_don_vi, nguoiId: u.id, loai: "dang-nhap" });
       return { _cookie: taoPhien(u.id), ...nguoiPublic(u) };
     }
@@ -45,11 +50,12 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
     nhatKy.ghi(db, { maDonVi: u.ma_don_vi, nguoiId: u.id, loai: "dang-nhap" });
     return { _cookie: taoPhien(u.id), ...nguoiPublic(u) };
   }, { congKhai: true });
+  khoiTaoXacThuc({ db, route, loi });
   route("POST", "/api/dang-xuat", () => ({ _cookie: "" }), { congKhai: true });
   route("GET", "/api/toi", ({ nguoi }) => {
     const d = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(nguoi.ma_don_vi);
     const p = nguoi.phong_id ? db.prepare("SELECT ten FROM dv_phong WHERE id = ?").get(nguoi.phong_id) : null;
-    return { ...nguoiPublic(nguoi), chuoi_pham_vi: chuoiPhamVi(db, nguoi.ma_don_vi), don_vi: d?.ten, phong: p?.ten ?? null, hom_nay: homNay(),
+    return { ...nguoiPublic(nguoi), email: nguoi.email ?? null, chuoi_pham_vi: chuoiPhamVi(db, nguoi.ma_don_vi), don_vi: d?.ten, phong: p?.ten ?? null, hom_nay: homNay(),
       quyen: Object.fromEntries(Object.entries(coThe).map(([k, f]) => [k, f(nguoi)])) };
   });
   // Chủ tịch xem ai (quản trị) đã mở nội dung riêng của đơn vị mình (ADR-004). Đơn vị lấy từ phiên.
@@ -96,8 +102,10 @@ export function khoiTao({ db, route, demo = false, taoVault = false }) {
     if (!db.prepare("SELECT 1 FROM dv_don_vi WHERE ma = ?").get(body.ma_don_vi)) throw loi("Đơn vị không tồn tại.", 404);
     if (body.phong_id && !db.prepare("SELECT 1 FROM dv_phong WHERE id = ? AND ma_don_vi = ?").get(+body.phong_id, body.ma_don_vi)) throw loi("Phòng không thuộc đơn vị.");
     if (body.vai_tro === "truong_phong" && !body.phong_id) throw loi("Trưởng phòng phải gắn với một phòng.");
-    const r = db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, telegram_id, uy_quyen_den) VALUES (?,?,?,?,?,?)")
-      .run(body.ma_don_vi, body.ten, body.vai_tro, body.phong_id ?? null, body.telegram_id ?? null, body.uy_quyen_den ?? null);
+    if (!emailHopLe(body.email)) throw loi("Người dùng mới phải có email hợp lệ (dùng để kích hoạt và lấy lại mật khẩu).", 422);
+    if (db.prepare("SELECT 1 FROM nd_nguoi_dung WHERE lower(email) = ?").get(String(body.email).trim().toLowerCase())) throw loi("Email này đã thuộc một tài khoản khác.", 409);
+    const r = db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, telegram_id, uy_quyen_den, email) VALUES (?,?,?,?,?,?,?)")
+      .run(body.ma_don_vi, body.ten, body.vai_tro, body.phong_id ?? null, body.telegram_id ?? null, body.uy_quyen_den ?? null, String(body.email).trim());
     nhatKy.ghi(db, { maDonVi: body.ma_don_vi, nguoiId: nguoi.id, loai: "nguoi-dung.tao", doiTuong: r.lastInsertRowid });
     return { id: Number(r.lastInsertRowid) };
   });

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS bn_ghi_chu (id INTEGER PRIMARY KEY AUTOINCREMENT, ma_
   tieu_de TEXT NOT NULL, loai TEXT NOT NULL, chu_de TEXT NOT NULL DEFAULT '[]', so_hieu TEXT NOT NULL DEFAULT '[]', do_mat TEXT NOT NULL,
   nguon TEXT NOT NULL, nguon_ref TEXT, hash TEXT NOT NULL, ngay_nap TEXT NOT NULL, nap_luc TEXT NOT NULL, nguoi_id INTEGER, UNIQUE (ma_don_vi, hash));
 CREATE INDEX IF NOT EXISTS bn_idx_gc ON bn_ghi_chu(ma_don_vi, nap_luc);
+CREATE TABLE IF NOT EXISTS bn_drive_lien_ket (ma_don_vi TEXT PRIMARY KEY, id_thu_muc TEXT NOT NULL, cap_nhat TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bn_da_nap (hash TEXT PRIMARY KEY, ten_tep TEXT, ma_don_vi TEXT, ngay TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bn_drive_id (file_id TEXT PRIMARY KEY, ten TEXT, hash TEXT, ngay TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS bn_dong_bo (id INTEGER PRIMARY KEY AUTOINCREMENT, bat_dau TEXT NOT NULL, ket_thuc TEXT, nguon TEXT NOT NULL, so_tep INTEGER NOT NULL DEFAULT 0,

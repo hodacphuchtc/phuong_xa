@@ -1,0 +1,15 @@
+{
+  "_ghiChu": "Gửi thư mật khẩu tạm / kích hoạt qua hộp thư công ty. Thông số công khai ở đây (admin sửa được trong Cài đặt → Cấu hình email, lưu ở CSDL). Mật khẩu hộp thư KHÔNG nằm trong repo: lấy theo thứ tự (1) biến môi trường LDPX_SMTP_MAT_KHAU, (2) Keychain dùng chung với Agent CEO (service sata-agent-ceo, account mail:<địa chỉ>), (3) Keychain riêng (service lanh-dao-phuong-xa, account smtp).",
+  "mayChu": "mail.satarobo.vn",
+  "cong": 465,
+  "baoMat": "ssl",
+  "tenHienThi": "Sếp — Trợ lý Điều hành",
+  "duongDanWeb": "https://chutich.agentceo.vn",
+  "hanMatKhauTamPhut": 30,
+  "hanKichHoatPhut": 4320,
+  "toiDaYeuCauQuenMoiGio": 3,
+  "toiDaYeuCauQuenTatCaMoiGio": 30,
+  "taiKhoan": "info@satarobo.vn",
+  "imapCong": 993,
+  "luuDaGui": true
+}

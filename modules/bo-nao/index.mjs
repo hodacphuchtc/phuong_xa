@@ -6,7 +6,7 @@ import cfgNao from "./cau-hinh.mjs";
 import { SCHEMA, ghiVaoBoNao, DO_MAT_HOP_LE } from "./ghi-nho.mjs";
 import { docChuTuTep, duoiTep } from "./doc-tep.mjs";
 import { docLink } from "./doc-link.mjs";
-import { dongBoDrive, lietKeTepCho, thuMucDrive, idCongKhai, KHOA_LIEN_KET } from "./drive.mjs";
+import { dongBoDrive, lietKeTepCho, thuMucDrive, idCongKhai } from "./drive.mjs";
 import { lietKe, idHopLe } from "./drive-cong-khai.mjs";
 import { existsSync } from "node:fs";
 
@@ -69,7 +69,7 @@ export function khoiTao({ db, route, goc }) {
       congKhai = { ok: boNho.ok, cho: boNho.so }; cho += boNho.ok ? boNho.so : 0;
     }
     const lan = db.prepare("SELECT bat_dau, ket_thuc, nguon, so_tep, da_nap, trung, loi, ghi_chu FROM bn_dong_bo ORDER BY id DESC LIMIT 1").get() ?? null;
-    const lk = db.prepare("SELECT gia_tri FROM cfg_cai_dat WHERE khoa = ?").get(KHOA_LIEN_KET + nguoi.ma_don_vi)?.gia_tri ?? null;
+    const lk = db.prepare("SELECT id_thu_muc FROM bn_drive_lien_ket WHERE ma_don_vi = ?").get(nguoi.ma_don_vi)?.id_thu_muc ?? null;
     return { drive: { da_cau_hinh: !!dir || !!id || !!lk, tren_may: co, cong_khai: congKhai, cho, lien_ket: lk ? { id: lk, url: `https://drive.google.com/drive/folders/${lk}` } : null }, lan_cuoi: lan };
   }
   route("GET", "/api/bo-nao/trang-thai", async ({ nguoi }) => { yeuCau(coThe.nhapLieu(nguoi) || coThe.quanTri(nguoi), "Không có quyền."); return await trangThai(nguoi); });
@@ -77,11 +77,11 @@ export function khoiTao({ db, route, goc }) {
   route("POST", "/api/bo-nao/drive-lien-ket", async ({ nguoi, body }) => {
     yeuCau(coThe.nhapLieu(nguoi), "Không có quyền.");
     const t = String(body?.url ?? "").trim();
-    if (!t) { db.prepare("DELETE FROM cfg_cai_dat WHERE khoa = ?").run(KHOA_LIEN_KET + nguoi.ma_don_vi); boNho.luc = 0; return { lien_ket: null }; }
+    if (!t) { db.prepare("DELETE FROM bn_drive_lien_ket WHERE ma_don_vi = ?").run(nguoi.ma_don_vi); boNho.luc = 0; return { lien_ket: null }; }
     const id = /\/folders\/([A-Za-z0-9_-]+)/.exec(t)?.[1] ?? /[?&]id=([A-Za-z0-9_-]+)/.exec(t)?.[1] ?? (idHopLe(t) ? t : null);
     if (!id || !idHopLe(id)) throw loi("Không nhận ra liên kết thư mục Google Drive (dạng drive.google.com/drive/folders/…).", 422);
     try { await lietKe(id); } catch (e) { throw loi("Không đọc được thư mục: " + e.message + ". Hãy chia sẻ thư mục ở chế độ Bất kỳ ai có liên kết.", 422); }
-    db.prepare("INSERT INTO cfg_cai_dat (khoa, gia_tri) VALUES (?, ?) ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri").run(KHOA_LIEN_KET + nguoi.ma_don_vi, id);
+    db.prepare("INSERT INTO bn_drive_lien_ket (ma_don_vi, id_thu_muc, cap_nhat) VALUES (?, ?, ?) ON CONFLICT(ma_don_vi) DO UPDATE SET id_thu_muc = excluded.id_thu_muc, cap_nhat = excluded.cap_nhat").run(nguoi.ma_don_vi, id, new Date().toISOString());
     nhatKy.ghi(db, { maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, loai: "bo-nao.drive-lien-ket" });
     boNho.luc = 0;
     return { lien_ket: { id, url: `https://drive.google.com/drive/folders/${id}` } };

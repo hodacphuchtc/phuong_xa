@@ -1,4 +1,5 @@
 import { napTuChat } from "/trang-bn.mjs";
+import { theDoiMatKhau, theTaiKhoan, hopTab } from "/trang-xt.mjs";
 import { h, get, post, nhan, thongBao, loiHien, hopThoai, dangKyTrang, moc, dinhDang, traLoi, NHAN_MUC } from "/ui.mjs";
 
 // ---------------- Trợ lý (toàn trang) ----------------
@@ -99,16 +100,8 @@ dangKyTrang("bao-cao", async (toi) => {
 
 // ---------------- Bộ não (tra cứu) ----------------
 // ---------------- Cài đặt (demo) ----------------
-dangKyTrang("cai-dat", async (toi) => {
-  const ngay = h("input", { type: "date", value: toi.hom_nay });
-  const log = h("div", { class: "chat", style: "max-height:260px" }, h("div", { class: "bong b" }, "Mô phỏng bot Telegram của CHÍNH tài khoản này. Gõ /start để xem lệnh."));
-  const o = h("input", { placeholder: "/viec · /capnhat 4 60 đã họp · /xong 4 · /hoi quá hạn", style: "flex:1;border:1px solid var(--vien);border-radius:99px;padding:11px 16px", on: { keydown: (e) => e.key === "Enter" && gui() } });
-  async function gui() { const t = o.value.trim(); if (!t) return; o.value = ""; log.append(h("div", { class: "bong u" }, t)); try { const r = await post("/api/bot-mo-phong", { text: t }); log.append(h("div", { class: "bong b" }, r.tra_loi ?? "(bot im lặng — tài khoản chưa gắn Telegram)")); } catch (e) { log.append(h("div", { class: "loi" }, e.message)); } log.scrollTop = log.scrollHeight; }
-  const nhac = h("div", {});
-  return h("div", {}, h("h1", {}, "Cài đặt & thử nghiệm"),
-    h("div", { class: "card" }, h("h2", {}, "Ngày hệ thống (chỉ để thử trên máy này)"), h("p", { class: "nho" }, "Đổi ngày để xem cảnh báo sắp hạn/quá hạn/tồn đọng thay đổi. Bỏ trống = dùng ngày thật."),
-      toi.quyen.xemToanDonVi ? h("div", { class: "ngan" }, ngay, h("button", { class: "btn nho", on: { click: async () => { try { await post("/api/ngay-he-thong", { ngay: ngay.value }); await moc.lamMoi(); thongBao("Đã đổi ngày hệ thống."); } catch (e) { loiHien(e); } } } }, "Áp dụng"), h("button", { class: "btn ph nho", on: { click: async () => { await post("/api/ngay-he-thong", { ngay: "" }); await moc.lamMoi(); } } }, "Dùng ngày thật")) : h("p", { class: "nho" }, "Chỉ lãnh đạo/Văn phòng đổi được.")),
-    h("div", { class: "card cach" }, h("h2", {}, "Bot Telegram (mô phỏng)"), log, h("div", { class: "nhap cach" }, o, h("button", { class: "btn", on: { click: gui } }, "Gửi"))),
-    h("div", { class: "card cach" }, h("h2", {}, "Nhắc việc của tôi (tin bot sẽ gửi)"), h("button", { class: "btn ph nho", on: { click: async () => { const r = await post("/api/bot-nhac"); nhac.replaceChildren(r.length ? r.map((x) => h("div", { class: "goc" }, x.noi_dung)) : h("p", { class: "nho" }, "Không có gì cần nhắc.")); } } }, "Xem tin nhắc việc"), nhac),
-    h("div", { class: "card cach" }, h("h2", {}, "Tài khoản"), h("p", {}, `${toi.ten} — ${toi.nhan_vai_tro}${toi.phong ? ` · ${toi.phong}` : ""} · ${toi.don_vi}`)));
-});
+// Cài đặt của người dùng: đổi mật khẩu · tài khoản/email. (Các công cụ thử nghiệm — đổi ngày hệ thống, mô phỏng bot — đã gỡ khỏi giao diện để khỏi rối.)
+dangKyTrang("cai-dat", async (toi) => hopTab("⚙️ Cài đặt", [
+  ["mk", "🔑 Đổi mật khẩu", [h("div", { class: "card" }, h("h2", {}, "🔑 Đổi mật khẩu"), theDoiMatKhau())]],
+  ["tk", "👤 Tài khoản", [theTaiKhoan(toi, () => moc.lamMoi?.())]],
+]));

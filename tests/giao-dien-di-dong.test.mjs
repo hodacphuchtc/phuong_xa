@@ -1,0 +1,30 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// Canh chốt chặn "không tràn ngang trên điện thoại" (rule giao-dien.md điều 11).
+const css = readFileSync(new URL("../app/web/app.css", import.meta.url), "utf8");
+const cuoi = css.slice(css.lastIndexOf("CHỐNG TRÀN NGANG"));
+
+test("app.css có khối chống tràn ngang ở cuối file", () => {
+  assert.ok(css.includes("CHỐNG TRÀN NGANG"), "thiếu khối chống tràn ngang");
+  assert.match(cuoi, /overflow-x:clip/);
+  assert.match(cuoi, /min-width:0/);
+  assert.match(cuoi, /overflow-wrap:anywhere/);
+  assert.match(cuoi, /@media\(max-width:700px\)\{\.app,\.app\.admin\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
+
+test("viewport có width=device-width và server gắn phiên bản vào đường dẫn giao diện", () => {
+  assert.match(readFileSync(new URL("../app/web/index.html", import.meta.url), "utf8"), /width=device-width,initial-scale=1/);
+  assert.match(readFileSync(new URL("../app/server.mjs", import.meta.url), "utf8"), /giaoDienCoPhienBan/);
+});
+
+test("tên + biểu tượng ứng dụng trên màn hình chính: Sếp, apple-touch-icon, manifest", () => {
+  const html = readFileSync(new URL("../app/web/index.html", import.meta.url), "utf8");
+  assert.match(html, /apple-mobile-web-app-title" content="Sếp"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*sep-180\.png/);
+  assert.match(html, /rel="manifest"/);
+  const mf = JSON.parse(readFileSync(new URL("../app/web/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(mf.name, "Sếp"); assert.equal(mf.short_name, "Sếp");
+  for (const i of mf.icons) readFileSync(new URL("../app/web" + i.src, import.meta.url)); // tệp biểu tượng phải tồn tại
+});

@@ -9,6 +9,7 @@
 | Biến | Mô tả | Bắt buộc | Nhạy cảm |
 | ---- | ----- | -------- | -------- |
 | `TELEGRAM_BOT_TOKEN__<MA_DON_VI>__<ID_NGUOI_DUNG>` (vd `TELEGRAM_BOT_TOKEN__HUONG_TRA__2`) | Token bot Telegram của ĐÚNG một lãnh đạo (BotFather); `MA_DON_VI` viết hoa, gạch ngang → gạch dưới; `ID_NGUOI_DUNG` = id trong bảng người dùng. Một token / một lãnh đạo | Khi chạy bot thật | CÓ |
+| `LDPX_SMTP_TAI_KHOAN` · `LDPX_SMTP_MAT_KHAU` | Hộp thư gửi thư mật khẩu tạm/kích hoạt (máy chủ, cổng, tên hiển thị ở `config/email.json`). Mật khẩu hộp thư có thể thay bằng Keychain: service `lanh-dao-phuong-xa`, account `smtp`. Đặt trong biến môi trường của tác vụ launchd, KHÔNG ghi vào repo. |
 | (không còn dùng) `TELEGRAM_ALLOWED_USER_IDS__…` | Thay bằng cột `telegram_id` của người dùng trong CSDL — chỉ đúng người đó được bot trả lời | — | — |
 | `CONG` | Cổng máy chủ chạy thử (mặc định 3939, chỉ lắng nghe 127.0.0.1) | Không | Không |
 | `NAO_ROOT` | Đường dẫn vault của MỘT đơn vị (phường/xã) mà tiến trình được phép đọc (mỗi tiến trình một giá trị) | Khi làm bot/web | Không |

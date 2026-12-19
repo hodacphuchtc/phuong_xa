@@ -31,11 +31,27 @@
     "ngoc": "#2DD4BF",
     "nhan": "#FBBF24"
   },
-  "font": { "chinh": "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif", "coChuNen": 16, "coChuToiDa": 17 },
-  "bo-goc": { "nho": 8, "vua": 12, "lon": 16 },
-  "vaiTro": {
-    "lanhDao": { "thanhBen": "#FFFFFF", "nhanVaiTro": null },
-    "quanTri": { "thanhBen": "#172B66", "nhanVaiTro": "QUẢN TRỊ", "mauNhan": "#F59E0B" }
+  "font": {
+    "chinh": "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif",
+    "coChuNen": 16,
+    "coChuToiDa": 17
   },
-  "luuY": "Màu đỏ/vàng và hình sao KHÔNG dùng làm màu thương hiệu (tránh gợi cờ/quốc huy). Hổ phách chỉ làm điểm nhấn/cảnh báo nhẹ."
+  "bo-goc": {
+    "nho": 8,
+    "vua": 12,
+    "lon": 16
+  },
+  "vaiTro": {
+    "lanhDao": {
+      "thanhBen": "#FFFFFF",
+      "nhanVaiTro": null
+    },
+    "quanTri": {
+      "thanhBen": "#172B66",
+      "nhanVaiTro": "QUẢN TRỊ",
+      "mauNhan": "#F59E0B"
+    }
+  },
+  "luuY": "Màu đỏ/vàng và hình sao KHÔNG dùng làm màu thương hiệu (tránh gợi cờ/quốc huy). Hổ phách chỉ làm điểm nhấn/cảnh báo nhẹ.",
+  "tenManHinhChinh": "Sếp"
 }

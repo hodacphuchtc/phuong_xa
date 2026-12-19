@@ -39,3 +39,9 @@
 - [ ] CONFIG — môi trường dev/production tách riêng; không hardcode key.
 - [ ] APPROVAL — deploy production / gửi thông báo hàng loạt: có người duyệt.
 - [ ] MONITOR — biết xem log, metric, error và cách tắt khi sự cố.
+
+## Tài khoản người dùng — EMAIL BẮT BUỘC (CEO chốt 18/12/2026)
+
+- Mọi người dùng được tạo (script `tao-tai-khoan.mjs --email ten=dia-chi`, API `/api/quan-tri/nguoi-dung`) PHẢI có email hợp lệ, duy nhất; thiếu email → từ chối.
+- Quên mật khẩu / kích hoạt: gửi MẬT KHẨU TẠM vào email (`modules/core/xac-thuc.mjs`) — lưu riêng, có hạn (30 phút; kích hoạt 72 giờ), không ghi đè mật khẩu chính, vào bằng mật khẩu tạm thì BẮT BUỘC đổi ngay (server chặn mọi API khác). Trả lời "quên" luôn giống nhau, giới hạn 3 lần/giờ/người.
+- Email của người dùng thật chỉ nằm trong CSDL (gitignore), KHÔNG ghi vào code, seed, test, tài liệu, prompt. Test dùng địa chỉ `.invalid`.

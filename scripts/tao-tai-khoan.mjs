@@ -11,7 +11,11 @@ import { bam, taoMatKhau } from "../modules/core/mat-khau.mjs";
 import { NHAN_VAI_TRO } from "../modules/core/quyen.mjs";
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ma = process.argv[2] ?? "huong-tra";
+// Cách dùng: node scripts/tao-tai-khoan.mjs [ma-don-vi] [--email ten-dang-nhap=dia-chi@email ...]
+// MỌI tài khoản MỚI bắt buộc có email (kích hoạt + lấy lại mật khẩu). Tài khoản đã có email thì giữ nguyên.
+const args = process.argv.slice(2);
+const emails = Object.fromEntries(args.flatMap((a, i) => (args[i - 1] === "--email" ? [a.split(/=(.+)/).slice(0, 2)] : [])));
+const ma = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--email") ?? "huong-tra";
 const db = moDb(join(GOC, "data", "app.db"));
 khoiTaoCore(db);
 
@@ -33,10 +37,12 @@ const dong = [];
 for (const t of DANH_SACH) {
   if (t.vai === "truong_phong" && !t.phong) { console.error(`⚠️ Bỏ qua ${t.tdn}: không tìm thấy phòng.`); continue; }
   const mk = taoMatKhau();
-  const co = db.prepare("SELECT id FROM nd_nguoi_dung WHERE ten_dang_nhap = ?").get(t.tdn);
-  if (co) db.prepare("UPDATE nd_nguoi_dung SET mat_khau_bam = ?, hoat_dong = 1 WHERE id = ?").run(bam(mk), co.id);
-  else db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, ten_dang_nhap, mat_khau_bam) VALUES (?,?,?,?,?,?)")
-    .run(t.donVi, t.ten, t.vai, t.phong, t.tdn, bam(mk));
+  const co = db.prepare("SELECT id, email FROM nd_nguoi_dung WHERE ten_dang_nhap = ?").get(t.tdn);
+  const email = (emails[t.tdn] ?? co?.email ?? "").trim();
+  if (!co && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) { console.error(`⚠️ Bỏ qua ${t.tdn}: tài khoản mới phải có email (--email ${t.tdn}=dia-chi@email).`); continue; }
+  if (co) db.prepare("UPDATE nd_nguoi_dung SET mat_khau_bam = ?, hoat_dong = 1, email = COALESCE(?, email) WHERE id = ?").run(bam(mk), emails[t.tdn] ?? null, co.id);
+  else db.prepare("INSERT INTO nd_nguoi_dung (ma_don_vi, ten, vai_tro, phong_id, ten_dang_nhap, mat_khau_bam, email) VALUES (?,?,?,?,?,?,?)")
+    .run(t.donVi, t.ten, t.vai, t.phong, t.tdn, bam(mk), email);
   dong.push({ ...t, mk });
 }
 

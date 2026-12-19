@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sếp — 3 phương án màn hình đăng nhập (dữ liệu mẫu)</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,"Be Vietnam Pro",sans-serif;background:#0f1b3d;color:#fff;padding:20px;line-height:1.5}
+h1{font-size:24px}p.sub{color:#a9b8e6;margin:4px 0 22px}.pa{background:#16275a;border-radius:20px;padding:18px;margin:0 0 26px;max-width:1200px}
+.pa h2{font-size:20px;margin-bottom:4px}.pa p{color:#c8d3f5;margin-bottom:14px}.khung{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.web{flex:1 1 560px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1.25fr 1fr;background:#eef3fc;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.web .anh{background-size:cover;background-position:center}.web .dn{display:grid;place-items:center;padding:16px}
+.the{background:#fff;color:#111;border-radius:16px;padding:16px;width:100%;max-width:300px;font-size:13px;display:grid;gap:8px}.the b{font-size:16px}.o{border:1px solid #d6dcec;border-radius:10px;padding:9px;color:#888}.nut{background:#1E3A8A;color:#fff;border-radius:99px;text-align:center;padding:10px;font-weight:700}.lk{color:#1E3A8A;text-align:center;font-size:12px;font-weight:600}
+.mb{flex:0 0 230px;height:470px;border-radius:30px;border:6px solid #000;overflow:hidden;position:relative;background-size:cover;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mb .the{position:absolute;left:10px;right:10px;bottom:12px;width:auto;max-width:none}.mb::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(10,20,60,.55));pointer-events:none}.mb .the{z-index:2}
+small{display:block;color:#8fa2dc;margin-top:6px}
+</style></head><body>
+<h1>Sếp — 3 phương án hình ảnh cho màn hình đăng nhập</h1><p class="sub">Dữ liệu mẫu · ảnh do AI vẽ, nhân vật hư cấu · xem cả khung máy tính và khung điện thoại</p>
+<script>
+const PA=[["Phương án 1 — Bộ não số","pa1","dang-nhap-pa1-bo-nao-so.png","Lãnh đạo làm chủ công nghệ trước bộ não thứ hai bằng mạng thần kinh phát sáng, các thẻ tri thức bay quanh. Hợp khung ngang trên máy tính; trên điện thoại cắt giữ lại người và bộ não.","50% 50%"],
+["Phương án 2 — Trợ lý pháp lý & cập nhật tin","pa2","dang-nhap-pa2-tro-ly-phap-ly.png","Lãnh đạo chạm màn hình trong suốt; cán cân pháp lý, khiên bảo mật, thẻ văn bản, trợ lý AI dạng quả cầu sáng và la bàn thương hiệu trên bàn. Khổ DỌC — đẹp nhất trên điện thoại.","50% 30%"],
+["Phương án 3 — Phường số lúc bình minh","pa3","dang-nhap-pa3-phuong-so-binh-minh.png","Lãnh đạo nhìn mô hình phường thông minh dạng 3D với la bàn lớn ở trung tâm, ánh bình minh tạo cảm hứng tiên phong chuyển đổi số.","45% 50%"]];
+for(const[t,id,f,m,pos]of PA){document.body.insertAdjacentHTML("beforeend",`<section class="pa"><h2>${t}</h2><p>${m}</p><div class="khung"><div class="web"><div class="anh" style="background-image:url(/ui/nhan-dien/anh/${f});background-position:${pos}"></div><div class="dn"><div class="the"><b>Đăng nhập</b><div class="o">Tên đăng nhập</div><div class="o">Mật khẩu</div><div class="nut">Đăng nhập</div><div class="lk">Quên mật khẩu?</div></div></div></div><div class="mb" style="background-image:url(/ui/nhan-dien/anh/${f});background-position:${pos}"><div class="the"><b>Đăng nhập</b><div class="o">Tên đăng nhập</div><div class="o">Mật khẩu</div><div class="nut">Đăng nhập</div><div class="lk">Quên mật khẩu?</div></div></div></div></section>`)}
+</script></body></html>

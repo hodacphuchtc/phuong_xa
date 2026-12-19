@@ -55,13 +55,12 @@ function napMotTep({ db, goc, rel, ten, buf, maDonViCuaThuMuc, donVi, macDinh = 
 }
 
 // ---- Nguồn 1: thư mục Drive công khai ----
-// Các nguồn: thư mục trong cấu hình + liên kết Drive từng đơn vị tự dán (cfg_cai_dat khóa bo_nao_drive.<mã đơn vị>).
-export const KHOA_LIEN_KET = "bo_nao_drive.";
+// Các nguồn: thư mục trong cấu hình + liên kết Drive từng đơn vị tự dán (bảng bn_drive_lien_ket).
 export function cacNguonCongKhai(db) {
   const ds = [], thay = new Set();
   const them = (id, macDinh, khoaDonVi) => { if (id && !thay.has(id)) { thay.add(id); ds.push({ id, macDinh, khoaDonVi }); } };
   them(idCongKhai(), cfgNao.drive.macDinhDonVi, false);
-  for (const r of db.prepare("SELECT khoa, gia_tri FROM cfg_cai_dat WHERE khoa LIKE ?").all(KHOA_LIEN_KET + "%")) them(r.gia_tri, r.khoa.slice(KHOA_LIEN_KET.length), true);
+  for (const r of db.prepare("SELECT ma_don_vi, id_thu_muc FROM bn_drive_lien_ket").all()) them(r.id_thu_muc, r.ma_don_vi, true);
   return ds;
 }
 async function dongBoCongKhai({ db, goc, kq, fetchFn }) {

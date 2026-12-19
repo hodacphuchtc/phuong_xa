@@ -13,3 +13,11 @@ Mẫu xem được: `UI/mockup/hom-nay.html` (lãnh đạo), `UI/mockup/admin-kh
 8. **Tiếng Việt 100%,** ngày `dd/mm/yyyy`, giờ 24h; thuật ngữ theo `ngon-ngu-ui.md`. Mọi trang mẫu ghi rõ "Dữ liệu mẫu".
 9. **Trạng thái trống/lỗi/đang tải có thiết kế** (chữ hướng dẫn việc tiếp theo), không để trang trắng.
 10. **Mỗi trang = 1 file `.mjs` + 1 `.css` (khi có code),** hash routing, token từ `UI/tokens.css`; có smoke test mở từng trang.
+11. **KHÔNG BAO GIỜ tràn ngang trên điện thoại (lỗi đã gặp 18/12/2026: trang bị kéo lệch trái/phải).** Bắt buộc:
+    - Lưới/khung chính dùng `minmax(0,1fr)`, KHÔNG dùng `1fr` trần; phần tử con của lưới/flex đặt `min-width:0` (nếu không, ô nhập, bảng, chữ dài sẽ nới rộng cả trang).
+    - Không đặt chiều rộng cố định bằng px lớn hơn 320 cho khối nằm trong luồng; dùng `max-width:100%`; bảng rộng → bọc cuộn ngang RIÊNG của bảng, không cuộn cả trang.
+    - Khối "chống tràn ngang" ở CUỐI `app/web/app.css` (`overflow-x:clip`, `min-width:0`, `overflow-wrap:anywhere`) là chốt chặn — không xóa, thêm CSS mới phía TRÊN nó.
+    - Mỗi trang/tính năng giao diện mới: đo ở 360 và 390 px (đặt trang trong iframe rộng 360/390, so `scrollWidth` với `clientWidth`; chênh = lỗi) trước khi báo xong. `tests/giao-dien-di-dong.test.mjs` canh các chốt chặn trên.
+    - Điện thoại hay giữ CSS/JS cũ: mọi đường dẫn giao diện được server gắn `?v=<mốc sửa>` (`giaoDienCoPhienBan` trong `app/server.mjs`) — không bỏ cơ chế này, không tự gõ `?v=` vào file.
+    - Nhập giọng nói trên điện thoại: dùng micro TRÊN BÀN PHÍM của máy (chạy mọi trình duyệt); không dựa vào Web Speech API (iPhone không chạy được).
+12. **Biểu tượng màn hình chính iPhone (lỗi đã gặp 18/12/2026: ra chữ "T"/"S" thay vì la bàn).** iPhone chỉ lưu biểu tượng nếu tệp ảnh được phép đệm: ảnh/manifest PHẢI trả `Cache-Control: public, max-age=…`, KHÔNG được `no-store` (server đã tách riêng ảnh khỏi mã/CSS — đừng gộp lại). Ảnh `apple-touch-icon.png` 180×180, không kênh trong suốt, nền tràn viền. Sau khi sửa biểu tượng, người dùng phải XÓA lối tắt cũ, mở lại trang bằng Safari (đợi vài giây cho trang tải xong) rồi mới "Thêm vào MH chính".
