@@ -49,6 +49,8 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 
 ## BÀN GIAO PHIÊN GẦN NHẤT (19/12/2026 chiều — ghi đè mỗi phiên)
 
+0. **Phiên giao diện (19/12 chiều):** Bộ não: khối "Nạp vào bộ não — 3 bước" làm cân đối (CSS `.bn-chon.doc`, `.bn-3b .bn-tom` ở `app/web/app.css`; cột 3 = "Xác nhận & nạp"). Ô tìm trên thanh đầu trang BỎ ở `#/bo-nao`, `#/cong-viec`, `#/cai-dat` (danh sách trong `dungVo`, `app/web/app.mjs`, thay bằng `.tk-trong`); còn ở Thông tin. Chưa đo 360/390 px, chưa xem trực quan sau sửa.
+
 1. **Vừa xong (11.3 nhân sự, 133 test xanh):** thêm SĐT + email (chuẩn hóa giữ số 0, +84, Excel rụng 0) · tìm không dấu/theo SĐT · xóa theo chọn/một người/toàn bộ (cần xác nhận khi là đầu mối việc mở) · MỘT nút "Tải file mẫu" = phục vụ `OUTPUT/<mã-đơn-vị>/mau-nhap-nhan-su.xlsx` (có thì dùng, không thì sinh 10 người giả) · xem trước import đủ cột · **sinh nhật hôm nay**: nút đỏ ở Công việc + 3 tin Zalo/người (`config/loi-chuc.json`, bảng `ns_loi_chuc`, `app/web/trang-sn.mjs`) · ẩn khối "Tính năng đang phát triển" ở Tổng quan. Commit gộp cả cụm GĐ 10–11 + 9 vì không tách được (test chạy trên cả cây).
 2. **Đang dở:** 8.6 · 8.7 · GĐ 9 (9.9 chờ CEO chọn phương án, ADR-005) · 10.0–10.4, 11.1, 11.2, 11.4 (code+test xong, CHƯA tick: chờ CEO bấm thử) · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1.
 3. **Chặn NGƯỜI:** CEO nhập thử 10 nhân sự (file mẫu), thử sinh nhật (nhập 1 người sinh hôm nay), sửa 2 dòng trùng SĐT/email trong file mẫu · CEO chốt 9.4/9.9 · nghiệm thu 7.6/7.7 · token/ID Telegram · dữ liệu thật của Phường.
