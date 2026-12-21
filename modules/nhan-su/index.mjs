@@ -111,16 +111,27 @@ export function khoiTao({ db, route, goc }) {
   }
 
   // Sinh nhật HÔM NAY của nhân sự đang công tác + 3 tin chúc Zalo mỗi người (bản đã chỉnh sửa trong năm nay ghi đè bản mặc định).
-  function sinhNhat(n) {
-    quyen(n); const hom = homNay(), nam = +hom.slice(0, 4), ph = tenPhong(n.ma_don_vi);
-    const donVi = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(n.ma_don_vi)?.ten ?? "đơn vị";
-    const nguoi = db.prepare("SELECT * FROM ns_nhan_su WHERE ma_don_vi = ? AND hoat_dong = 1 ORDER BY ho_ten").all(n.ma_don_vi).filter((r) => laSinhNhat(r.ngay_sinh, hom)).map((r) => {
+  function sinhNhat(n) { quyen(n); return tinhSinhNhat(n.ma_don_vi); }
+  // Lõi tính toán theo MÃ ĐƠN VỊ (không kiểm quyền): dùng cho API và cho lịch 4:00 sáng (dịch vụ nhan-su.sinhNhatNgay).
+  function tinhSinhNhat(maDonVi) {
+    const hom = homNay(), nam = +hom.slice(0, 4), ph = tenPhong(maDonVi);
+    const donVi = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(maDonVi)?.ten ?? "đơn vị";
+    const tatCa = db.prepare("SELECT * FROM ns_nhan_su WHERE ma_don_vi = ? AND hoat_dong = 1 ORDER BY ho_ten").all(maDonVi);
+    const nguoi = tatCa.filter((r) => laSinhNhat(r.ngay_sinh, hom)).map((r) => {
       const sua = new Map(db.prepare("SELECT so, noi_dung FROM ns_loi_chuc WHERE nhan_su_id = ? AND nam = ?").all(r.id, nam).map((x) => [x.so, x.noi_dung]));
       const tin = taoLoiChuc({ id: r.id, ho_ten: r.ho_ten, gioi_tinh: r.gioi_tinh, phong: ph[r.phong_id] }, donVi, nam).map((t) => ({ ...t, mac_dinh: t.noi_dung, noi_dung: sua.get(t.so) ?? t.noi_dung, da_sua: sua.has(t.so) }));
       return { id: r.id, ma_nv: r.ma_nv, ho_ten: r.ho_ten, gioi_tinh: r.gioi_tinh, phong: ph[r.phong_id] ?? "—", so_dien_thoai: r.so_dien_thoai ?? "", tin };
     });
-    return { ngay: hom, nguoi };
+    // Sắp tới: 7 ngày kế tiếp (để Tổng quan luôn có mục Sinh nhật, kể cả hôm nay không ai).
+    const sapToi = [];
+    for (let k = 1; k <= 7; k++) {
+      const d = new Date(Date.parse(hom + "T12:00:00Z") + k * 86400000).toISOString().slice(0, 10);
+      for (const r of tatCa) if (laSinhNhat(r.ngay_sinh, d)) sapToi.push({ id: r.id, ho_ten: r.ho_ten, phong: ph[r.phong_id] ?? "—", ngay_vn: d.slice(8) + "/" + d.slice(5, 7), con_lai: k });
+    }
+    return { ngay: hom, nguoi, sap_toi: sapToi, thong_ke: { tong: tatCa.length, sinh_nhat_thang: tatCa.filter((r) => r.ngay_sinh.slice(5, 7) === hom.slice(5, 7)).length } };
   }
+  dangKy("nhan-su.sinhNhatNgay", (maDonVi) => tinhSinhNhat(maDonVi));
+  dangKy("nhan-su.donViCoNhanSu", () => db.prepare("SELECT DISTINCT ma_don_vi FROM ns_nhan_su WHERE hoat_dong = 1").all().map((r) => r.ma_don_vi));
   // Lưu bản chỉnh sửa của một tin (năm nay). noi_dung rỗng hoặc trùng bản mặc định = khôi phục mẫu.
   function luuLoiChuc(n, id, b) {
     quyen(n); const so = Number(b.so); if (!Number.isInteger(so) || so < 1 || so > LOI_CHUC.kieu.length) throw loi("Tin số mấy?");

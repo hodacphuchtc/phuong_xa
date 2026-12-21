@@ -163,7 +163,7 @@ test("sinh nhật hôm nay: quét ngày sinh, 3 tin/người cá nhân hóa, s�
   assert.ok(laSinhNhat("1992-02-29", "2027-02-28")); assert.ok(!laSinhNhat("1992-02-29", "2028-02-28")); assert.ok(laSinhNhat("1992-02-29", "2028-02-29"));
   const pid = (await ct.get("/api/phong")).body[1].id;
   for (const [ten, gt, ns] of [["Sinh Nhật Một", "Nam", "1985-12-17"], ["Sinh Nhật Hai", "Nữ", "1991-12-17"], ["Không Sinh Nhật", "Nam", "1990-06-01"]]) assert.equal((await ct.post("/api/nhan-su", { ho_ten: ten, gioi_tinh: gt, ngay_sinh: ns, phong_id: pid })).status, 200);
-  const sn = (await ct.get("/api/nhan-su/sinh-nhat")).body; assert.equal(sn.nguoi.length, 2); assert.deepEqual(sn.nguoi.map((n) => n.tin.length), [3, 3]);
+  const sn = (await ct.get("/api/nhan-su/sinh-nhat")).body; assert.equal(sn.nguoi.length, 2); assert.deepEqual(sn.nguoi.map((n) => n.tin.length), [3, 3]); assert.ok(Array.isArray(sn.sap_toi)); assert.ok(sn.thong_ke.tong >= 2 && sn.thong_ke.sinh_nhat_thang >= 2);
   const [a, b] = sn.nguoi; assert.match(a.tin[0].noi_dung, /Anh Một|Chị Hai/); assert.ok(sn.nguoi.some((n) => /Chị Hai/.test(n.tin[1].noi_dung)));
   assert.equal(new Set([...a.tin, ...b.tin].map((t) => t.noi_dung)).size, 6); // 6 tin khác nhau
   for (const t of a.tin) { assert.ok(t.noi_dung.length <= 700); assert.ok(!/[{}]/.test(t.noi_dung)); assert.match(t.noi_dung, /Hương Trà/); }

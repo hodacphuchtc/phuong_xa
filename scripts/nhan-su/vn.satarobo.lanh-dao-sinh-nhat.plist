@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>vn.satarobo.lanh-dao-sinh-nhat</string>
+  <key>ProgramArguments</key>
+  <array><string>/opt/homebrew/bin/node</string><string>/Users/hodacphuc/VIBE CODE/LANH_DAO_PHUONG_XA/scripts/nhan-su/chuan-bi-sinh-nhat.mjs</string></array>
+  <key>WorkingDirectory</key><string>/Users/hodacphuc/VIBE CODE/LANH_DAO_PHUONG_XA</string>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>10</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/hodacphuc/VIBE CODE/LANH_DAO_PHUONG_XA/data/sinh-nhat.log</string>
+  <key>StandardErrorPath</key><string>/Users/hodacphuc/VIBE CODE/LANH_DAO_PHUONG_XA/data/sinh-nhat.log</string>
+  <key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/hodacphuc</string></dict>
+</dict>
+</plist>

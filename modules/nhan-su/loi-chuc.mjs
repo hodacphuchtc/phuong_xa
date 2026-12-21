@@ -21,7 +21,8 @@ export function taoLoiChuc({ id, ho_ten, gioi_tinh, phong }, donVi, nam) {
   const goi = `${xungHo(gioi_tinh)} ${tenGoi(ho_ten)}`, wishes = CAU_HINH.loiChuc[gioi_tinh] ?? CAU_HINH.loiChuc.Khác;
   return CAU_HINH.kieu.map((k, i) => {
     const h = bam(`${id}|${nam}|${i}`), mau = k.mau[h % k.mau.length];
-    const nd = mau.replaceAll("{goi}", goi).replaceAll("{phong}", phong || "cơ quan").replaceAll("{don_vi}", donVi).replaceAll("{loi_chuc}", wishes[(h >>> 3) % wishes.length]);
+    const dong = wishes[(h >>> 3) % wishes.length].split(",").map((x) => x.trim()).filter(Boolean).map((x, j) => `${k.bieuTuong[(h + j) % k.bieuTuong.length]} ${x[0].toUpperCase()}${x.slice(1)}`).join("\n");
+    const nd = mau.replaceAll("{chuc_dong}", dong).replaceAll("{goi}", goi).replaceAll("{phong}", phong || "cơ quan").replaceAll("{don_vi}", donVi).replaceAll("{loi_chuc}", wishes[(h >>> 3) % wishes.length]);
     return { so: i + 1, ma: k.ma, ten: k.ten, noi_dung: nd };
   });
 }

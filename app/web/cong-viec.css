@@ -190,3 +190,9 @@ body.dang-xem-fs{overflow:hidden}body.dang-xem-fs .menu,body.dang-xem-fs .tab-du
 @media(max-width:700px){.cv-ngay .them{display:block;font-size:10.5px;line-height:1.2}}
 .btn.do-vien{background:#fff;color:var(--loi);border:2px solid var(--loi);margin-left:8px}.btn.do-vien:hover{background:var(--loi);color:#fff}.cv-xoa p{margin:6px 0;overflow-wrap:anywhere}
 .cv-ct-hanh{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cv-ct-hanh .do-vien{margin-left:0}
+
+/* Sinh nhật ở Tổng quan: nháy đỏ trong ngày có sinh nhật */
+.cv-sn-nhay{animation:cv-sn-nhay 1.2s ease-in-out infinite}
+@keyframes cv-sn-nhay{0%,100%{box-shadow:0 3px 0 #7f1414,0 0 0 0 rgba(239,83,80,.75);filter:brightness(1)}50%{box-shadow:0 3px 0 #7f1414,0 0 0 10px rgba(239,83,80,0);filter:brightness(1.18)}}
+.cv-sn-ds{margin:6px 0;padding-left:20px}.cv-sn-ds li{margin:4px 0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.cv-sn-nhay{animation:none;outline:3px solid #fecaca}}

@@ -1,26 +1,68 @@
 {
-  "_ghiChu": "Mẫu lời chúc sinh nhật gửi Zalo (chữ thuần, ngắn, không định dạng). Biến: {goi} = Anh/Chị + tên · {phong} · {don_vi} · {loi_chuc} (theo giới tính). Mỗi người ra 3 tin = 3 kiểu; biến thể trong từng kiểu chọn theo mã người + năm nên mỗi người một câu khác nhau.",
+  "_ghiChu": "Mẫu lời chúc sinh nhật gửi Zalo: chữ thuần + emoji, ngắt dòng ngắn (Zalo không hiển thị định dạng đậm/nghiêng). Cấu trúc: dòng tiêu đề emoji · lời chào · lời cảm ơn · lời chúc · lời kết ký tên Ban lãnh đạo. Biến: {goi} = Anh/Chị + tên · {phong} · {don_vi} · {loi_chuc} (theo giới tính). Mỗi người ra 3 tin = 3 kiểu; biến thể trong từng kiểu chọn theo mã người + năm. {chuc_dong} = lời chúc tách thành từng dòng, mỗi dòng một emoji (bộ emoji của từng kiểu: bieuTuong).",
   "toiDaKyTu": 700,
   "kieu": [
-    { "ma": "trang-trong", "ten": "Trang trọng", "mau": [
-      "Kính chúc mừng sinh nhật {goi}! Thay mặt Ban lãnh đạo {don_vi}, xin gửi lời cảm ơn những đóng góp của {goi} tại {phong}. Chúc {goi} {loi_chuc}. 🎂",
-      "Nhân ngày sinh nhật, Ban lãnh đạo {don_vi} trân trọng gửi đến {goi} lời chúc mừng tốt đẹp nhất. Chúc {goi} {loi_chuc} và tiếp tục đồng hành cùng {phong}.",
-      "Ban lãnh đạo {don_vi} xin chúc mừng sinh nhật {goi}. Cảm ơn {goi} đã tận tâm với công việc tại {phong}. Kính chúc {goi} {loi_chuc}. 🌸"
-    ] },
-    { "ma": "am-ap", "ten": "Thân tình, ấm áp", "mau": [
-      "Ban lãnh đạo {don_vi} chúc mừng sinh nhật {goi} nhé! 🎉 Cả cơ quan luôn trân trọng sự nhiệt tình của {goi} ở {phong}. Chúc {goi} {loi_chuc}.",
-      "Hôm nay là sinh nhật {goi} đó! 🎂 Ban lãnh đạo {don_vi} gửi lời chúc {goi} {loi_chuc}, luôn vui khỏe cùng gia đình và đồng nghiệp {phong}.",
-      "Sinh nhật vui vẻ {goi}! 💐 Cảm ơn {goi} đã luôn đồng hành cùng {phong} và {don_vi}. Chúc {goi} {loi_chuc}."
-    ] },
-    { "ma": "vui-ve", "ten": "Vui vẻ, khích lệ", "mau": [
-      "🎈 Happy Birthday {goi}! Ban lãnh đạo {don_vi} chúc {goi} một ngày thật vui, {loi_chuc}. Cùng {phong} chinh phục thêm nhiều thành tích mới nhé!",
-      "🎁 Sinh nhật vui vẻ {goi}! Chúc {goi} tràn đầy năng lượng, {loi_chuc}. {phong} may mắn có {goi} đồng hành! — Ban lãnh đạo {don_vi}",
-      "🥳 Chúc mừng sinh nhật {goi}! Năm mới của {goi} thêm nhiều niềm vui và thành công, {loi_chuc}. Ban lãnh đạo {don_vi} luôn tự hào về {goi}."
-    ] }
+    {
+      "ma": "trang-trong",
+      "ten": "Trang trọng",
+      "mau": [
+        "🎂🌸 KÍNH CHÚC MỪNG SINH NHẬT 🌸🎂\n\nKính gửi {goi},\n\nNhân ngày sinh nhật,\nBan lãnh đạo {don_vi} xin gửi lời chúc mừng\nvà cảm ơn những đóng góp của {goi} tại {phong}.\n\nKính chúc {goi}:\n{chuc_dong}\n\nTrân trọng! 💐\n— Ban lãnh đạo {don_vi}",
+        "🌹 THƯ CHÚC MỪNG SINH NHẬT 🌹\n\n{goi} thân mến,\n\nBan lãnh đạo {don_vi} gửi đến {goi}\nlời chúc mừng tốt đẹp nhất.\nCảm ơn {goi} đã tận tâm cùng {phong}.\n\nChúc {goi}:\n{chuc_dong}\n\nKính chúc! 🎁\n— Ban lãnh đạo {don_vi}",
+        "🎂✨ CHÚC MỪNG SINH NHẬT ✨🎂\n\nKính thưa {goi},\n\nThay mặt Ban lãnh đạo {don_vi},\nxin chúc mừng sinh nhật {goi}\nvà trân trọng sự cống hiến của {goi} tại {phong}.\n\nKính chúc {goi}:\n{chuc_dong}\n\nTrân trọng! 💐"
+      ],
+      "bieuTuong": [
+        "🌟",
+        "🌸",
+        "💐",
+        "🏵️"
+      ]
+    },
+    {
+      "ma": "am-ap",
+      "ten": "Thân tình, ấm áp",
+      "mau": [
+        "🎉🎂 SINH NHẬT VUI VẺ NHÉ! 🎂🎉\n\n{goi} ơi,\nHôm nay là ngày của {goi} đó! 🥰\nCả {phong} luôn quý mến sự nhiệt tình của {goi}.\n\nBan lãnh đạo {don_vi} chúc {goi}:\n{chuc_dong}\n\nSinh nhật thật ấm áp nhé! 🎈",
+        "💐 Happy Birthday {goi} 💐\n\nBan lãnh đạo {don_vi}\ngửi {goi} một cái ôm thật ấm áp! 🤗\nCảm ơn {goi} đã luôn đồng hành cùng {phong}.\n\nChúc {goi}:\n{chuc_dong}\n\nYêu thương! ❤️",
+        "🌻🎂 CHÚC MỪNG SINH NHẬT 🎂🌻\n\n{goi} thân mến,\n\nCảm ơn {goi} đã luôn là một phần\nđáng quý của {phong} và {don_vi}. 🙏\n\nChúc {goi}:\n{chuc_dong}\n\nSinh nhật thật ngọt ngào nhé! 🍰"
+      ],
+      "bieuTuong": [
+        "💖",
+        "🌷",
+        "☀️",
+        "🍀"
+      ]
+    },
+    {
+      "ma": "vui-ve",
+      "ten": "Vui vẻ, khích lệ",
+      "mau": [
+        "🥳🎈 Happy Birthday {goi}! 🎈🥳\n\nBan lãnh đạo {don_vi}\nchúc {goi} một ngày thật rộn ràng! 🎊\n\nTuổi mới của {goi}:\n{chuc_dong}\n\nCùng {phong} chinh phục thêm\nnhiều thành tích mới nhé! 💪\n\n🎁🎂🎁",
+        "🎁🎉 Quà sinh nhật dành tặng {goi}! 🎉🎁\n\n💐 Một bó hoa\n🍰 Một chiếc bánh thật to\n🥂 Và những lời chúc này:\n{chuc_dong}\n\n{phong} may mắn có {goi} đồng hành! 🌈\n— Ban lãnh đạo {don_vi}",
+        "🎊 Chúc mừng sinh nhật {goi} 🎊\n\nTuổi mới thêm niềm vui,\nthêm thật nhiều thành công! 🌈\n\nChúc {goi}:\n{chuc_dong}\n\nBan lãnh đạo {don_vi} luôn tự hào về {goi}! 🏆"
+      ],
+      "bieuTuong": [
+        "🚀",
+        "🔥",
+        "🎯",
+        "🏆"
+      ]
+    }
   ],
   "loiChuc": {
-    "Nam": ["mạnh khỏe, bình an, công việc hanh thông", "sức khỏe dồi dào, gia đình hạnh phúc, sự nghiệp thăng tiến", "luôn vững vàng, thành công và nhiều niềm vui"],
-    "Nữ": ["luôn xinh đẹp, mạnh khỏe, hạnh phúc", "sức khỏe dồi dào, gia đình ấm êm, công việc thuận lợi", "luôn rạng rỡ, bình an và nhiều niềm vui"],
-    "Khác": ["mạnh khỏe, bình an, hạnh phúc", "sức khỏe dồi dào, công việc thuận lợi", "luôn vui vẻ và thành công"]
+    "Nam": [
+      "mạnh khỏe, bình an, công việc hanh thông",
+      "sức khỏe dồi dào, gia đình hạnh phúc, sự nghiệp thăng tiến",
+      "luôn vững vàng, thành công và nhiều niềm vui"
+    ],
+    "Nữ": [
+      "luôn xinh đẹp, mạnh khỏe, hạnh phúc",
+      "sức khỏe dồi dào, gia đình ấm êm, công việc thuận lợi",
+      "luôn rạng rỡ, bình an và nhiều niềm vui"
+    ],
+    "Khác": [
+      "mạnh khỏe, bình an, hạnh phúc",
+      "sức khỏe dồi dào, công việc thuận lợi",
+      "luôn vui vẻ và thành công"
+    ]
   }
 }

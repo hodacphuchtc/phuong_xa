@@ -40,7 +40,7 @@ dangKyTrang("cong-viec", async (toi) => {
 
   async function ve() {
     if (toi.quyen.duyetTrichXuat) st.dem = (await get("/api/de-xuat-nv/dem").catch(() => ({ cho_duyet: 0 }))).cho_duyet;
-    const sn = toi.quyen.giaoViec ? await nutSinhNhat() : null; // cảnh báo đỏ: hôm nay có nhân sự sinh nhật
+    const sn = toi.quyen.giaoViec && st.tab !== "tong-quan" ? await nutSinhNhat() : null; // cảnh báo đỏ: hôm nay có nhân sự sinh nhật
     thanhCong.replaceChildren(...[sn, thanhTren()].filter(Boolean));
     vung.replaceChildren(dangTai());
     try { vung.replaceChildren(...[await ({ "tong-quan": tabTongQuan, bang: tabBang, lich: tabLich, gantt: tabGantt, "bao-cao": () => tabBaoCao(toi), "cho-duyet": async () => tabChoDuyet({ toi, phongs, nhanSu: await layNhanSu(), lamMoi: ve }) })[st.tab]()]); } catch (e) { vung.replaceChildren(h("div", { class: "loi" }, e.message ?? "Không tải được.")); }

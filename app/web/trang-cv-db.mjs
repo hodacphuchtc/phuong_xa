@@ -1,6 +1,7 @@
 // Dashboard công việc theo kỳ (tuần/tháng/quý/năm) — tab "Tổng quan". Dựng DOM bằng h(); biểu đồ SVG/CSS thuần.
 import { h, get, post, nhan, thongBao, loiHien } from "/ui.mjs";
 import { thanhXuat } from "/trang-cv-bc.mjs";
+import { khoiSinhNhat } from "/trang-sn.mjs";
 
 const KY = [["ngay", "Hôm nay"], ["tuan", "Tuần"], ["thang", "Tháng"], ["quy", "Quý"], ["nam", "Năm"], ["tuy", "Từ ngày – đến ngày"]];
 const TT = [["", "Tất cả tình trạng"], ["dang-mo", "Đang mở"], ["ton-dong", "Tồn đọng / quá hạn"], ["sap-han", "Sắp đến hạn"], ["cho-xac-nhan", "Chờ xác nhận"], ["hoan-thanh", "Đã hoàn thành"]];
@@ -66,7 +67,8 @@ export async function tabDashboard({ toi, st, chiTiet, nutGiao, moBang, lamMoi, 
   const bangNhom = (ten, ds) => h("div", { class: "card cach" }, h("h2", {}, ten), ds.length ? h("div", { class: "cuon-ngang" }, h("table", { class: "bang cv-bang-nho" }, h("tr", {}, ["", "Thuộc kỳ", "Xong", "Tồn đọng", "Tiến độ"].map((t) => h("th", {}, t))),
     ds.map((g) => h("tr", {}, h("td", {}, g.ten), h("td", {}, g.tong), h("td", {}, g.xong), h("td", { class: g.ton_dong ? "do-chu" : "" }, g.ton_dong), h("td", { style: "min-width:90px" }, thanh(g.tien_do_tb)))))) : h("div", { class: "rong" }, "Chưa có dữ liệu."));
   const trong = !s.thuoc_ky;
-  return h("div", {}, nutKy, khungTim, ketQua,
+  const sn = toi.quyen.giaoViec ? await khoiSinhNhat() : null;
+  return h("div", {}, nutKy, sn, khungTim, ketQua,
     h("div", { class: "stats cv-stats6" }, o("📨", s.da_giao, "Đã giao trong kỳ", "", bang(""), "Việc có ngày giao nằm trong kỳ"), o("🏁", s.hoan_thanh, "Hoàn thành trong kỳ", "g", bang("hoan-thanh-dung-han"), "Việc có ngày hoàn thành nằm trong kỳ"),
       o("🚀", s.dang_lam, "Đang thực hiện", "", bang(""), "Việc thuộc kỳ, chưa xong, chưa tồn đọng"), o("🔥", s.ton_dong, "Tồn đọng đến nay", "w", bang("ton-dong"), "Hạn ≤ cuối kỳ nhưng tới hôm nay vẫn chưa hoàn thành"),
       o("🎯", s.ty_le_dung_han == null ? "—" : `${s.ty_le_dung_han}%`, "Hoàn thành đúng hạn", "g", bang("hoan-thanh-dung-han"), "Trong số việc hoàn thành trong kỳ"), o("📈", `${s.tien_do_tb}%`, "Tiến độ trung bình", "", bang(""), "Trung bình % tiến độ các việc thuộc kỳ (việc xong = 100%)")),

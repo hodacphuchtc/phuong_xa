@@ -16,13 +16,27 @@ export async function nutSinhNhat() {
     h("span", { class: "cv-sn-ic", "aria-hidden": "true" }, "🎂"), h("span", {}, h("b", {}, `Hôm nay sinh nhật ${kq.nguoi.length} nhân sự`), h("small", {}, ten)));
 }
 
+/** Khối "Sinh nhật" ở Tổng quan: nháy đỏ khi HÔM NAY có người sinh nhật; không thì hiện 7 ngày tới. Null nếu không đủ quyền. */
+export async function khoiSinhNhat() {
+  const kq = await get("/api/nhan-su/sinh-nhat").catch(() => null);
+  if (!kq) return null;
+  const co = kq.nguoi.length > 0, tk = kq.thong_ke ?? { tong: 0, sinh_nhat_thang: 0 };
+  const chuThich = h("small", { class: "nho" }, `${tk.tong} nhân sự · ${tk.sinh_nhat_thang} người sinh nhật trong tháng`);
+  if (co) return h("button", { class: "cv-sn cv-sn-nhay cach", type: "button", title: "Bấm để xem 3 mẫu tin chúc mừng Zalo", on: { click: () => moHop(kq) } },
+    h("span", { class: "cv-sn-ic", "aria-hidden": "true" }, "🎂"),
+    h("span", {}, h("b", {}, `Hôm nay sinh nhật ${kq.nguoi.length} nhân sự — bấm để xem 3 tin chúc mừng`), h("small", {}, kq.nguoi.map((n) => `${n.ho_ten} (${n.phong})`).join(", "))));
+  return h("div", { class: "card cach cv-sn-yen" }, h("h2", {}, "🎂 Sinh nhật nhân sự"),
+    kq.sap_toi.length ? h("ul", { class: "cv-sn-ds" }, kq.sap_toi.map((n) => h("li", {}, h("b", {}, n.ho_ten), ` · ${n.phong} · ${n.ngay_vn} (${n.con_lai === 1 ? "ngày mai" : `còn ${n.con_lai} ngày`})`)))
+      : h("p", { class: "nho" }, "Hôm nay và 7 ngày tới không có ai sinh nhật."), chuThich);
+}
+
 function moHop(kq) {
   const goc = h("div", {});
   goc.append(h("p", { class: "nho" }, "Mỗi người có 3 mẫu tin Zalo từ Ban lãnh đạo. Bấm “Sao chép” rồi dán vào Zalo, hoặc sửa lại cho hợp rồi “Lưu” (bản đã lưu được giữ lại trong năm nay)."));
   for (const n of kq.nguoi) {
     const the = h("div", { class: "card cach cv-sn-nguoi" }, h("h3", {}, `🎂 ${n.ho_ten}`), h("div", { class: "nho" }, `${n.ma_nv} · ${n.phong}${n.so_dien_thoai ? ` · Zalo/ĐT: ${n.so_dien_thoai}` : ""}`));
     for (const t of n.tin) {
-      const o = h("textarea", { class: "cv-sn-tin", rows: "4", maxlength: "700", "aria-label": `Tin ${t.so} cho ${n.ho_ten}` }, t.noi_dung);
+      const o = h("textarea", { class: "cv-sn-tin", rows: "9", maxlength: "700", "aria-label": `Tin ${t.so} cho ${n.ho_ten}` }, t.noi_dung);
       const dem = h("span", { class: "nho" }, `${t.noi_dung.length} ký tự`), nhanDa = h("span", { class: "nhan" }, t.da_sua ? "Đã chỉnh sửa" : "");
       o.addEventListener("input", () => (dem.textContent = `${o.value.length} ký tự`));
       the.append(h("div", { class: "cv-sn-mau" }, h("div", { class: "ngan" }, h("b", {}, `Tin ${t.so} — ${t.ten}`), nhanDa), o,

@@ -345,6 +345,12 @@
   - (c) trong `tests/nhan-su.test.mjs`.
   - (d) 1 ngày.
 
+- [x] **11.5 — Sinh nhật ở Tổng quan (nháy đỏ trong ngày) + quét 4:10 hằng ngày + 3 tin Zalo trình bày từng dòng, emoji** ✅ MÁY XONG 21/12/2026 (136 test xanh; quét thật: 2 người hôm nay, đủ 6 tin; máy chủ đã kickstart, lịch launchd nạp)
+  - (a) `modules/nhan-su/index.mjs` (tinhSinhNhat, sap_toi, thong_ke), `modules/nhan-su/loi-chuc.mjs` ({chuc_dong}), `config/loi-chuc.json` (9 mẫu), `app/web/trang-sn.mjs` + `trang-cv-db.mjs` + `cong-viec.css`, `scripts/nhan-su/` (chuan-bi-sinh-nhat.mjs + plist 4:10).
+  - (b) chờ anh: mở Công việc → Tổng quan (Cmd+Shift+R) xem khối đỏ nháy, bấm xem 3 tin, dán thử vào Zalo xem xuống dòng đúng chưa; tin từng lưu chỉnh sửa → bấm "Khôi phục mẫu".
+  - (c) `tests/nhan-su.test.mjs` (sap_toi + thong_ke).
+  - (d) 1 ngày.
+
 ## GIAI ĐOẠN 12 — Giao việc THEO FILE: AI đọc, đề xuất, Chủ tịch duyệt (CEO yêu cầu 19/12/2026)
 
 **DEMO kết thúc GĐ:** Công việc → "+ Giao nhiệm vụ mới" → khối "Theo file": thả Word/PDF/Excel/CSV/PowerPoint/ảnh → hệ thống đọc, đề xuất phòng chủ trì/phối hợp/đầu mối/hạn → tab "Chờ duyệt" (chấm số đỏ) → Chủ tịch/Phó sửa và duyệt giao; Văn phòng nhập được nhưng không duyệt.
