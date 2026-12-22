@@ -39,6 +39,25 @@ dangKyTrang("cong-viec", async (toi) => {
   return vung;
 });
 
+// Khung ở đáy hộp chi tiết: MỘT khung gọn, 2 nút CÙNG MỘT HÀNG — "Lưu tiến độ" | "Báo hoàn thành" (chỉ hiện nút 2 khi chưa chờ xác nhận)
+function khungTienDo(r, { pct, so, nd, hanhDong }) {
+  const coHT = r.trang_thai !== "cho-xac-nhan";
+  const luu = h("button", { class: "btn", type: "button", on: { click: (e) => quayNut(e.currentTarget, "Đang lưu…", () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/tien-do`, { pct: pct.value, noi_dung: nd.value }), "Đã cập nhật tiến độ.")) } }, "💾 Lưu tiến độ");
+  const xong = coHT ? h("button", { class: "btn ngoc", type: "button", on: { click: (e) => quayNut(e.currentTarget, "Đang gửi…", () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/bao-hoan-thanh`, { bang_chung: nd.value }), "Đã báo hoàn thành — chờ xác nhận.")) } }, "✅ Báo hoàn thành") : null;
+  return h("div", { class: "cv-ct-nhap" },
+    h("div", { class: "cv-pct-dau" }, h("span", { class: "i3d lon", "aria-hidden": "true" }, "📊"), h("div", {}, h("b", {}, "Cập nhật tiến độ"), h("div", { class: "nho" }, "Kéo thanh trượt (bước 5%) rồi ghi chú")), so),
+    pct, nd,
+    h("div", { class: "cv-2nut" }, luu, xong));
+}
+
+// Khung xác nhận của Chủ tịch/Phó: cùng kiểu — 2 nút một hàng "Xác nhận" | "Trả lại"; ô "Nhận xét / lý do trả lại" dùng chung (trả lại thì bắt buộc nhập)
+function khungXacNhan(r, { dg, nx, hanhDong }) {
+  nx.placeholder = "Nhận xét (tùy chọn) — nếu TRẢ LẠI thì ghi lý do";
+  const dongY = h("button", { class: "btn ngoc", type: "button", on: { click: (e) => quayNut(e.currentTarget, "Đang xác nhận…", () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: true, danh_gia: dg.value || undefined, nhan_xet: nx.value || undefined }), "Đã xác nhận hoàn thành.")) } }, "✅ Xác nhận");
+  const traLai = h("button", { class: "btn do", type: "button", on: { click: (e) => { if (!nx.value.trim()) { nx.focus(); return thongBao("Hãy ghi lý do trả lại vào ô nhận xét."); } quayNut(e.currentTarget, "Đang trả lại…", () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: false, ly_do: nx.value.trim() }), "Đã trả lại để làm tiếp.")); } } }, "↩️ Trả lại");
+  return h("div", { class: "cv-ct-nhap" }, h("b", {}, "Xác nhận hoàn thành"), dg, nx, h("div", { class: "cv-2nut" }, dongY, traLai));
+}
+
 function bieuMauMoi(phongs, lamMoi) {
   const ten = h("input", { placeholder: "Nội dung nhiệm vụ", style: "grid-column:1/-1" });
   const ct = h("select", {}, h("option", { value: "" }, "— Phòng chủ trì —"), phongs.map((p) => h("option", { value: p.id }, p.ten)));
@@ -74,14 +93,8 @@ export async function chiTiet(id, toi, lamMoi) {
       r.bang_chung ? h("p", {}, h("b", {}, "Bằng chứng hoàn thành: "), r.bang_chung) : null, r.nhan_xet ? h("p", {}, h("b", {}, "Nhận xét: "), r.nhan_xet) : null),
     h("h3", { class: "cv-ct-tieude" }, "Lịch sử cập nhật"),
     h("div", { class: "cv-ct-su" }, r.lich_su.length ? [...r.lich_su].reverse().map((l) => h("div", { class: "cv-ls" }, h("span", { class: "cv-ls-pct" }, `${l.pct ?? "—"}%`), h("div", { class: "t" }, h("div", { class: "cv-ls-nd" }, l.noi_dung ?? "—"), h("small", {}, l.ngay.split("-").reverse().join("/"))))) : h("p", { class: "nho" }, "Chưa có cập nhật.")),
-    !khoa && toi.quyen.capNhatTienDo ? h("div", { class: "cv-ct-nhap" },
-      h("div", { class: "cv-pct-dau" }, h("span", { class: "i3d lon", "aria-hidden": "true" }, "📊"), h("div", {}, h("b", {}, "Cập nhật tiến độ"), h("div", { class: "nho" }, "Kéo thanh trượt (bước 5%) rồi ghi chú")), so),
-      pct, nd,
-      h("div", { class: "ngan" }, h("button", { class: "btn", type: "button", on: { click: (e) => quayNut(e.currentTarget, "Đang lưu…", () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/tien-do`, { pct: pct.value, noi_dung: nd.value }), "Đã cập nhật tiến độ.")) } }, "💾 Lưu tiến độ"),
-        r.trang_thai !== "cho-xac-nhan" ? h("button", { class: "btn ngoc", type: "button", on: { click: () => { const bc = window.prompt("Bằng chứng hoàn thành (biên bản, văn bản số…):", ""); if (bc !== null) hanhDong(() => post(`/api/nhiem-vu/${r.id}/bao-hoan-thanh`, { bang_chung: bc }), "Đã báo hoàn thành — chờ xác nhận."); } } }, "✅ Báo hoàn thành") : null)) : null,
-    r.trang_thai === "cho-xac-nhan" && toi.quyen.xacNhanHoanThanh ? h("div", { class: "cv-ct-nhap" }, h("b", {}, "Xác nhận hoàn thành"), dg, nx,
-      h("div", { class: "ngan" }, h("button", { class: "btn ngoc", type: "button", on: { click: () => hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: true, danh_gia: dg.value || undefined, nhan_xet: nx.value || undefined }), "Đã xác nhận hoàn thành.") } }, "Xác nhận hoàn thành"),
-        h("button", { class: "btn do", type: "button", on: { click: () => { const ly = window.prompt("Lý do trả lại:", ""); if (ly !== null) hanhDong(() => post(`/api/nhiem-vu/${r.id}/xac-nhan`, { dong_y: false, ly_do: ly }), "Đã trả lại để làm tiếp."); } } }, "Trả lại"))) : null));
+    !khoa && toi.quyen.capNhatTienDo ? khungTienDo(r, { pct, so, nd, hanhDong }) : null,
+    r.trang_thai === "cho-xac-nhan" && toi.quyen.xacNhanHoanThanh ? khungXacNhan(r, { dg, nx, hanhDong }) : null));
   setTimeout(giaDong, 0);
 }
 

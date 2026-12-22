@@ -90,7 +90,9 @@ dangKyTrang("cong-viec", async (toi) => {
       const han = ds.filter((r) => r.han === ng).sort(theoNang), bd = ds.filter((r) => (r.ngay_bat_dau ?? "") === ng && r.han !== ng).sort(theoNang);
       const chay = ds.filter((r) => r.dang_mo && (r.ngay_bat_dau ?? r.ngay_tao) < ng && (!r.han || r.han > ng)).sort(theoNang);
       const dem = (l) => l.filter((r) => ["r", "w"].includes(DG(r))).length;
-      const the = (r) => h("div", { class: "cv-vc bam", role: "button", tabindex: "0", on: { click: () => chiTiet(r.id, toi, ve), keydown: (e) => e.key === "Enter" && chiTiet(r.id, toi, ve) } },
+      // Sau khi cập nhật/báo hoàn thành/xác nhận ở hộp chi tiết: đóng hộp ngày cũ, tải lại lịch rồi MỞ LẠI đúng ngày này với số liệu mới (không bắt thoát ra vào lại)
+      const lamMoiNgay = async () => { hop.remove(); st.moNgay = ng; await ve(); };
+      const the = (r) => h("div", { class: "cv-vc bam", role: "button", tabindex: "0", on: { click: () => chiTiet(r.id, toi, lamMoiNgay), keydown: (e) => e.key === "Enter" && chiTiet(r.id, toi, lamMoiNgay) } },
         h("span", { class: `dot ${DG(r) === "r" ? "r" : DG(r) === "w" ? "w" : ""}` }), h("div", { class: "cv-vc-nd" }, h("b", {}, r.tieu_de), h("small", {}, [r.nhan_su_ten ? `Đầu mối: ${r.nhan_su_ten}` : "Chưa chỉ định đầu mối", r.chu_tri_ten ? `Phòng: ${r.chu_tri_ten}` : null].filter(Boolean).join(" · ")), h("div", { class: "cv-vc-tien" }, thanh(r.tien_do), h("b", {}, `${r.tien_do}%`))), nhan(r.nhan, r.nhan_chu + (r.so_ngay_tre ? ` ${r.so_ngay_tre} ngày` : "")));
       const khoi = (tieu, ic, l, mo = true) => (l.length ? h("details", { class: "cv-ngay-khoi", ...(mo ? { open: "" } : {}) }, h("summary", {}, `${ic} ${tieu} (${l.length})${dem(l) ? ` · ${dem(l)} cần chú ý` : ""}`), h("div", { class: "cv-vc-ds" }, l.map(the))) : null);
       const tong = han.length + bd.length;
@@ -109,6 +111,7 @@ dangKyTrang("cong-viec", async (toi) => {
         vs.slice(0, 2).map(chip), vs.length ? h("small", { class: `them ${xau}`, title: "Bấm ô để xem đủ" }, `Tổng ${vs.length} việc ▸`) : null, // MỌI ngày có việc đều ghi tổng số
         vs.length ? h("div", { class: "cv-cham" }, vs.slice(0, 8).map(({ r }) => h("i", { class: DG(r) }))) : null));
     }
+    if (st.moNgay) { const n = st.moNgay; st.moNgay = null; setTimeout(() => moNgay(n), 0); } // mở lại hộp ngày sau khi làm mới
     const doi = (n) => { const d = new Date(y, m - 1 + n, 1); st.thang = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; ve(); };
     return h("div", { class: "card cach" }, h("div", { class: "cv-lich-dau" }, h("button", { class: "btn nho", type: "button", on: { click: () => doi(-1) } }, "‹ Tháng trước"), h("h2", {}, `Tháng ${p2(m)}/${y}`), h("button", { class: "btn nho", type: "button", on: { click: () => doi(1) } }, "Tháng sau ›")),
       h("div", { class: "cuon-ngang" }, h("div", { class: "cv-lich" }, ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((t) => h("div", { class: "cv-thu" }, t)), o)),

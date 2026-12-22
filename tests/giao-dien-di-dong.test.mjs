@@ -38,3 +38,11 @@ test("rule điều 13: chỉ báo 'đang xử lý' còn đủ (hàm, CSS) và c�
   assert.match(ui, /async function api\(method, duong, body\) \{\s*dangChay\+\+/); // mọi lệnh gọi máy chủ đi qua bộ đếm
   for (const f of ["trang-gf.mjs", "trang-ns.mjs", "trang-cv-bc.mjs"]) assert.match(doc(f), /quayNut|dangXuLy/, f);
 });
+
+// Lỗi 21/12/2026: thanh tab dưới (z-index 30) đè lên hộp thoại (z-index 20) → nút "Lưu tiến độ" bị che, không bấm được.
+test("hộp thoại luôn nằm TRÊN thanh menu dưới điện thoại", () => {
+  const z = (re) => Math.max(...[...css.matchAll(re)].map((m) => +m[1]));
+  const menu = z(/\.menu\{[^}]*z-index:(\d+)/g);
+  const hop = z(/\.hop-thoai\{[^}]*z-index:(\d+)/g);
+  assert.ok(hop > menu, `hop-thoai z=${hop} phải lớn hơn menu z=${menu}`);
+});

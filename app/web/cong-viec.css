@@ -99,7 +99,19 @@ body.dang-xem-fs{overflow:hidden}body.dang-xem-fs .menu,body.dang-xem-fs .tab-du
 .cv-truot{width:100%;height:34px;accent-color:var(--ngoc);cursor:pointer}
 .cv-ghichu{width:100%;box-sizing:border-box;border:1px solid var(--vien);border-radius:12px;padding:10px 12px;font:inherit;line-height:1.45;resize:none;overflow-y:auto;min-height:54px;max-height:180px;background:#fff;color:var(--chu);white-space:pre-wrap;overflow-wrap:anywhere}
 .cv-ct-nhap select{border:1px solid var(--vien);border-radius:12px;padding:10px;font:inherit;background:#fff;min-width:0;max-width:100%}
+.cv-2nut{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}.cv-2nut .btn{width:100%;min-height:48px;padding-left:8px;padding-right:8px;white-space:nowrap;justify-content:center}
 @media(max-width:700px){.cv-ct-tren{max-height:30vh}.cv-ct-nhap{margin:12px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.cv-pct-so{font-size:28px;min-width:70px}}
+/* Điện thoại (lỗi 21/12): hộp chi tiết việc CUỘN ĐƯỢC cả khối, khung nhập dính đáy và gọn — nút Lưu luôn thấy/bấm được */
+@media(max-width:700px){
+.hop-thoai>div:has(.cv-ct){display:block;max-height:88vh;max-height:88dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:0}
+.hop-thoai>div:has(.cv-ct) .cv-ct{display:block;min-height:0}
+.cv-ct-tren{max-height:none;overflow:visible}
+.cv-ct-su{max-height:none;overflow:visible;min-height:48px}
+.cv-ct-nhap{position:sticky;bottom:0;z-index:3;gap:6px;margin:10px -16px 0;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.cv-ct-nhap .cv-pct-dau{gap:8px}.cv-ct-nhap .cv-pct-dau .i3d{display:none}.cv-2nut{gap:8px}.cv-2nut .btn{font-size:15px}.cv-ct-nhap .cv-pct-dau .nho{display:none}
+.cv-truot{height:28px}
+.cv-ghichu{min-height:44px;max-height:84px;padding:8px 10px}
+}
 .cv-ct-tren>.btn{justify-self:start}
 .cv-td-pct{min-width:96px}.cv-td-pct b{display:block;font-size:14px;color:var(--chinh)}
 /* Nhân sự */
