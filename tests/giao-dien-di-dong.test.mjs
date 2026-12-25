@@ -46,3 +46,11 @@ test("hộp thoại luôn nằm TRÊN thanh menu dưới điện thoại", () =>
   const hop = z(/\.hop-thoai\{[^}]*z-index:(\d+)/g);
   assert.ok(hop > menu, `hop-thoai z=${hop} phải lớn hơn menu z=${menu}`);
 });
+
+test("cửa sổ chat bộ não chỉ có MỘT nút đính kèm, hai việc (nạp / điền mẫu) chọn rõ trong bảng", () => {
+  const js = readFileSync(new URL("../app/web/trang-bn-chat.mjs", import.meta.url), "utf8");
+  assert.equal(js.match(/bnc-kep/g).length, 1);
+  assert.match(js, /Nạp tài liệu vào bộ não/);
+  assert.match(js, /Điền theo biểu mẫu/);
+  assert.match(js, /if \(!duocNap\) return chonMauTep\(\)/);
+});

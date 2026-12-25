@@ -32,10 +32,10 @@ export async function tabBaoCao() {
 }
 
 // Thanh "Xuất tài liệu" nhỏ gọn: 5 nút định dạng; bấm → tạo → hiện Xem toàn màn hình + Tải xuống. taoFn(dinh_dang) trả {ten,kich_thuoc,xem_url,tai_url,tieu_de}.
-export function thanhXuat(taoFn, chiDinhDang) {
+export function thanhXuat(taoFn, chiDinhDang, veKq) {
   const kq = h("div", { class: "cv-kq" }), goc = h("div", { class: "cv-xuat" });
   const nut = DD.filter(([k]) => !chiDinhDang || chiDinhDang.includes(k)).map(([k, ic, t]) => h("button", { class: "btn nho ph", type: "button", title: `Xuất ${t}`, on: { click: (e) => quayNut(e.currentTarget, "Đang tạo…", async () => {
-    try { const r = await taoFn(k); kq.replaceChildren(h("p", {}, h("b", {}, r.ten), ` · ${kb(r.kich_thuoc)}`), h("div", { class: "ngan" }, h("button", { class: "btn ngoc nho", type: "button", on: { click: () => xemToanManHinh(r.xem_url, r.tieu_de, r.tai_url) } }, "🖥 Xem toàn màn hình"), h("a", { class: "btn ph nho", href: r.tai_url, download: "" }, "⬇ Tải xuống"))); thongBao(`Đã tạo ${t}.`); } catch (er) { loiHien(er); } }) } }, `${ic} ${t}`));
+    try { const r = await taoFn(k); if (veKq) veKq(r); else kq.replaceChildren(h("p", {}, h("b", {}, r.ten), ` · ${kb(r.kich_thuoc)}`), h("div", { class: "ngan" }, h("button", { class: "btn ngoc nho", type: "button", on: { click: () => xemToanManHinh(r.xem_url, r.tieu_de, r.tai_url) } }, "🖥 Xem toàn màn hình"), h("a", { class: "btn ph nho", href: r.tai_url, download: "" }, "⬇ Tải xuống"))); thongBao(`Đã tạo ${t}.`); } catch (er) { loiHien(er); } }) } }, `${ic} ${t}`));
   goc.append(h("div", { class: "ngan" }, h("b", {}, "Xuất tài liệu:"), ...nut), kq);
   return goc;
 }
