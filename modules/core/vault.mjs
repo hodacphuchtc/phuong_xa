@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, sep } from "node:path";
+import { xepHang } from "./xep-hang.mjs";
 
 // Đọc vault Obsidian bị KHÓA vào đúng một gốc (ADR-002 mục 5): realpath + startsWith, cấm symlink.
 export function goc(root) {
@@ -54,13 +55,11 @@ export function doanKhop(noiDung, kws, toiDa = 3, daiToiDa = 360) {
   return chon.map((x) => ({ noi: x.c.length <= daiToiDa ? x.c : x.c.slice(0, daiToiDa).replace(/\s+\S*$/, "") + "…", diem: x.d }));
 }
 
-// Tìm theo từ khóa trong một vault; trả về các ghi chú kèm đoạn trích. Có lọc độ mật theo quyền người hỏi.
-// Frontmatter: `chi_cho: chu_tich, quan_tri` = chỉ các vai trò liệt kê mới thấy (vaiTro = vai THẬT của người hỏi);
+// Đọc mọi ghi chú được phép xem trong một vault. Có lọc độ mật theo quyền người hỏi.
+// Frontmatter: `chi_cho: chu_tich, quan_tri` = chỉ các vai trò liệt kê mới thấy (vaiTro = vai THẬT của người hỏi) và KHÔNG BAO GIỜ gửi ra trợ lý AI;
 // `hien_toan_van: co` = trả cả nội dung ghi chú (tối đa 2000 ký tự) thay vì đoạn trích.
-export function timTrongVault(root, tuKhoa, { xemHanChe = false, vaiTro = null, nguon = "Vault", toiDa = 5, loai = null, soDoan = 3 } = {}) {
+export function docVault(root, { xemHanChe = false, vaiTro = null, nguon = "Vault", loai = null } = {}) {
   if (!root || !existsSync(root)) return [];
-  const kws = tuKhoa.normalize("NFC").toLowerCase().split(/\s+/).filter((w) => w.length > 1);
-  if (!kws.length) return [];
   const kq = [];
   for (const p of duyetMd(root, { boQua: ["08_MAU_BIEU", "99_LUU_TRU"] })) {
     const { fm, body } = frontmatter(readFileSync(p, "utf8"));
@@ -68,11 +67,21 @@ export function timTrongVault(root, tuKhoa, { xemHanChe = false, vaiTro = null, 
     if (fm.chi_cho && !fm.chi_cho.split(",").map((x) => x.trim()).includes(vaiTro)) continue;
     if (loai && fm.loai !== loai) continue;
     if (fm.loai === "chi-muc" || fm.loai === "quy-tac" || fm.loai === "trang-chu") continue;
-    const t = body.normalize("NFC").toLowerCase();
-    const diem = kws.reduce((s, w) => s + (t.includes(w) ? 1 : 0), 0);
-    if (diem < Math.max(1, Math.ceil(kws.length / 2))) continue;
-    const i = Math.max(0, t.indexOf(kws.find((w) => t.includes(w))));
-    kq.push({ diem, nguon, tieu_de: fm.tieu_de?.replace(/^"|"$/g, "") || /^# (.+)$/m.exec(body)?.[1] || null, loai_ghi_chu: fm.loai ?? null, ngay: fm.ngay ?? null, do_mat: fm.do_mat ?? null, doan: doanKhop(body.replace(/^> .*$/m, ""), kws, soDoan), tep: p.slice(goc(root).r.length + 1), trich: fm.hien_toan_van === "co" ? body.trim().slice(0, 2000) : body.slice(Math.max(0, i - 40), i + 200).replace(/\s+/g, " ").trim() });
+    kq.push({ nguon, tieu_de: fm.tieu_de?.replace(/^"|"$/g, "") || /^# (.+)$/m.exec(body)?.[1] || null, loai_ghi_chu: fm.loai ?? null, ngay: fm.ngay ?? null, do_mat: fm.do_mat ?? null,
+      chi_cho: !!fm.chi_cho, tep: p.slice(goc(root).r.length + 1), _chu: body.replace(/^> .*$/m, ""), _toanVan: fm.hien_toan_van === "co" });
   }
-  return kq.sort((a, b) => b.diem - a.diem).slice(0, toiDa);
+  return kq;
+}
+
+/** Gắn đoạn trích cho một kết quả đã xếp hạng (bỏ nội dung thô). */
+export function kemDoanTrich({ _chu, _toanVan, ...x }, kws, soDoan = 3) {
+  const t = _chu.normalize("NFC").toLowerCase(), i = Math.max(0, t.indexOf(kws.find((w) => t.includes(w))));
+  return { ...x, doan: doanKhop(_chu, kws, soDoan), trich: _toanVan ? _chu.trim().slice(0, 2000) : _chu.slice(Math.max(0, i - 40), i + 200).replace(/\s+/g, " ").trim() };
+}
+
+export const tachTuTim = (cau) => String(cau ?? "").normalize("NFC").toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+
+export function timTrongVault(root, tuKhoa, { toiDa = 5, soDoan = 3, ...quyen } = {}) {
+  const kws = tachTuTim(tuKhoa);
+  return xepHang(docVault(root, quyen), kws).slice(0, toiDa).map((x) => kemDoanTrich(x, kws, soDoan));
 }

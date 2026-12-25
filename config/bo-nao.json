@@ -119,6 +119,12 @@
     "_ghiChu2": "thuMucCongKhaiId: thư mục Drive chia sẻ 'bất kỳ ai có liên kết' (chỉ xem). Máy chủ đọc danh sách + tải tệp, nạp bộ não, ghi sổ id đã nạp (KHÔNG xóa được tệp trên Drive vì chỉ có quyền đọc). duongDan: thư mục đã đồng bộ về máy (nếu cài Google Drive cho máy tính) — tệp đã nạp được XÓA.",
     "_ghiChu3": "ID thư mục Drive đặt ở config/bo-nao.local.json (gitignore) hoặc biến BO_NAO_DRIVE_ID — KHÔNG ghi vào tệp này vì repo công khai và thư mục chia sẻ 'ai có link cũng đọc được'."
   },
+  "phien": {
+    "_ghiChu": "Lưu phiên chat (ADR-007): giữ phiên không ghim N tháng từ lần dùng cuối; tệp tra cứu đã xuất giữ N ngày rồi dọn, bấm vào sẽ tạo lại.",
+    "giuPhienThang": 3,
+    "giuTepNgay": 90,
+    "soMoiTrang": 20
+  },
   "hoiDap": {
     "_ghiChu": "Hỏi–đáp trong tab Bộ não (PLAN 13). tuBo = từ đệm bỏ khỏi từ khóa; cumBo = cụm đệm bỏ trước khi tách từ. moiNhat = nhận câu hỏi kiểu “mới nạp”. ai = trợ lý Claude ghép câu trả lời (ADR-006); ai.bat=false để tắt, chỉ trích nguyên văn.",
     "soYChinh": 6,
@@ -161,6 +167,7 @@
       "tệp"
     ],
     "cumBo": [
+      "tổng hợp",
       "như thế nào",
       "thế nào",
       "cần làm gì",

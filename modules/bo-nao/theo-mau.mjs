@@ -29,7 +29,7 @@ const NHOM = ["theo_phong", "theo_nhan_su"];
 const TU_KY = new Set(["tháng", "quý", "năm", "ngày", "kỳ", "tuần"]); // chữ được phép thay bằng {ky}, {thang}…
 const chuSo = (s) => String(s).match(/\d+/g) ?? [];
 const tuCua = (s) => String(s).normalize("NFC").toLowerCase().match(/\p{L}+/gu) ?? [];
-export function dangKyTheoMau({ db, route, goc }) {
+export function dangKyTheoMau({ db, route, goc, kho }) {
   const T = cfg.theoMau, H = cfg.hoiDap;
 
   async function dien(n, b = {}) {
@@ -124,7 +124,7 @@ export function dangKyTheoMau({ db, route, goc }) {
     // 2) Số liệu phải tra trong văn bản đã nạp (đúng quyền xem; “chỉ Chủ tịch” chỉ gửi khi Chủ tịch hỏi).
     const muc = (ai?.tra_cuu ?? []).slice(0, T.toiDaTraCuu).flatMap((t) => {
       const o = oTheoId(t.id); if (!o || daCham.has(t.id)) return [];
-      const tim = goi("van-ban.tim", n, t.hoi, { soDoan: 6 }).filter((k) => !["mat", "han-che"].includes(k.do_mat) || (n.vai_that ?? n.vai_tro) === "chu_tich").slice(0, 4);
+      const tim = goi("van-ban.tim", n, t.hoi, { soDoan: 6 }).filter((k) => !k.chi_cho && (!["mat", "han-che"].includes(k.do_mat) || (n.vai_that ?? n.vai_tro) === "chu_tich")).slice(0, 4);
       return [{ id: t.id, hoi: t.hoi, o, nguon: tim.map((k, i) => ({ so: i + 1, tieu_de: k.tieu_de || k.tep, trich: (k.doan ?? []).map((d) => d.noi) })).filter((x) => x.trich.length) }];
     });
     if (muc.length) {
@@ -177,6 +177,15 @@ export function dangKyTheoMau({ db, route, goc }) {
       da_dien: daDien.slice(0, 80), de_trong: [...new Set(trong)].slice(0, 30), giu_nguyen: giuNguyen, canh_bao: canhBao };
   }
 
-  route("POST", "/api/bo-nao/theo-mau", ({ nguoi, body }) => dien(nguoi, body));
+  // Từ cửa sổ chat (có `phien`): lưu lượt điền và tệp kết quả vào phiên.
+  async function dienVaLuu(n, b = {}) {
+    const r = await dien(n, b);
+    if (b.phien === undefined) return r;
+    const moi = kho.ghiTin(n, { phien: b.phien, cau: b.hien ?? b.cau, loai: "mau", duLieu: r, hanChe: r.han_che });
+    const the = kho.ghiTep(moi.tin, { loai: "mau", ten: r.ten, dinh_dang: r.dinh_dang, kich_thuoc: r.kich_thuoc });
+    db.prepare("UPDATE bn_tin SET du_lieu = ? WHERE id = ?").run(JSON.stringify({ ...r, tai_url: the.tai_url }), moi.tin);
+    return { ...r, tai_url: the.tai_url, ...moi };
+  }
+  route("POST", "/api/bo-nao/theo-mau", ({ nguoi, body }) => dienVaLuu(nguoi, body));
 }
 

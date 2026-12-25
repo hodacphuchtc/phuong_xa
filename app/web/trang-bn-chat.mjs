@@ -1,5 +1,6 @@
 // Cửa sổ chat của tab Bộ não: hỏi → ý chính có nguồn → xuất HTML/Word/PDF/PowerPoint; đính kèm tệp/link → tự phân loại, nạp bộ não.
-import { h, post, thongBao } from "/ui.mjs";
+import { h, get, post, thongBao, loiHien } from "/ui.mjs";
+import { khungPhien } from "/bn-phien.mjs";
 import { thanhXuat } from "/trang-cv-bc.mjs";
 import { LA_MAU, HOI_THEO_MAU, theMau, theTep } from "/trang-bn-mau.mjs";
 import { dinhDangYeuCau, chiXinTep, chuDe } from "/bn-yeu-cau.mjs";
@@ -38,9 +39,11 @@ export function khungChat(toi, { sauKhiNap } = {}) {
   if (nho.ai === toi.id && nho.khung) { nho.sauKhiNap = sauKhiNap; return nho.khung; }
   nho = { ai: toi.id, khung: null, sauKhiNap };
   const duocNap = toi.quyen.nhapLieu, laChuTich = toi.vai_tro === "chu_tich";
-  const log = h("div", { class: "bnc-log", "aria-live": "polite" }, h("div", { class: "bong b" }, duocNap
+  let phienId = 0, ds = null; // phiên đang mở (0 = phiên mới, máy chủ tạo khi gửi câu đầu)
+  const chao = () => h("div", { class: "bong b" }, duocNap
     ? "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn. Bấm 📎 để chọn việc: nạp tài liệu vào bộ não (kéo thả cũng được), hoặc điền theo biểu mẫu — chọn tệp Word, Excel, PowerPoint mẫu rồi nói yêu cầu (ví dụ “thống kê quý 4 theo mẫu”)."
-    : "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn."));
+    : "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn.");
+  const log = h("div", { class: "bnc-log", "aria-live": "polite" }, chao());
   const tep = [], dsTep = h("div", { class: "bnc-tep" });
   let mau = null; // biểu mẫu đang dùng để điền (không nạp vào bộ não)
   const dsMau = h("div", { class: "bnc-tep" });
@@ -70,16 +73,46 @@ export function khungChat(toi, { sauKhiNap } = {}) {
       r.doc_duoc === false ? h("div", { class: "bnc-canh" }, "⚠ " + r.ly_do + " Chưa tra cứu được theo nội dung tệp này.") : null);
   }
   function theDap(r, yc) {
-    if (!r.y_chinh.length) return bot("Chưa tìm thấy căn cứ trong bộ não. Hãy đổi từ khóa, bỏ lọc loại, hoặc đính kèm thêm tài liệu.");
+    if (!r.y_chinh.length) return bot(h("b", {}, "Không có thông tin trong bộ não về câu hỏi này."), h("br"), h("small", { class: "nho" }, "Hãy đổi cách hỏi, bỏ lọc loại, hoặc nạp thêm tài liệu."));
     const so = (ds) => h("sup", {}, ds.map((s) => `[${s}]`).join(""));
     const than = r.tra_loi?.length
       ? [r.tra_loi.map((d) => h("p", { class: d.gach ? "bnc-dap gach" : "bnc-dap" }, d.cau, " ", so(d.nguon))), h("small", { class: "nho" }, "Trợ lý AI tổng hợp từ các trích dẫn bên dưới — hãy đối chiếu bản gốc trước khi dùng.")]
-      : [h("b", {}, r.moi_nhat ? "Tài liệu mới nạp gần đây" : "Ý chính"), h("ol", { class: "bnc-y" }, r.y_chinh.map((y) => h("li", {}, y.noi, " ", so([y.so]))))];
+      : [h("b", {}, r.moi_nhat ? "Tài liệu mới nạp gần đây" : "Đoạn trích tìm được (chưa chắc trả lời đúng câu hỏi)"), h("ol", { class: "bnc-y" }, r.y_chinh.map((y) => h("li", {}, y.noi, " ", so([y.so]))))];
     const dsTao = h("div", { class: "bnc-files" });
     return bot(than, r.ghi_chu_ai ? h("div", { class: "bnc-canh" }, "⚠ " + r.ghi_chu_ai) : null,
       h("details", {}, h("summary", {}, `Trích dẫn từ ${r.nguon.length} nguồn`), r.nguon.map((x) => h("div", { class: "bnc-nguon" }, h("span", { class: "nguon" }, `[${x.so}] ${x.thuoc}`), x.han_che ? h("span", { class: "nhan cao" }, "🔒 Chỉ Chủ tịch") : null,
         h("b", {}, x.tieu_de), x.doan.map((d) => h("p", {}, "“" + d + "”"))))),
-      thanhXuat((dd) => post("/api/bo-nao/xuat", { ma: r.ma, dinh_dang: dd }), ["html", "docx", "xlsx", "pptx", "pdf"], (x) => dsTao.append(theTep(x))), dsTao);
+      thanhXuat((dd) => post("/api/bo-nao/xuat", nguonXuat(r, dd)), ["html", "docx", "xlsx", "pptx", "pdf"], (x) => dsTao.append(theTep(x))), dsTao);
+  }
+
+  const nguonXuat = (r, dd) => ({ ...(r.tin ? { tin: r.tin } : { ma: r.ma }), dinh_dang: dd });
+  const ghiPhien = (r) => { if (r.phien_id) { phienId = r.phien_id; ds.lamMoi(); } return r; };
+  const xoaTrang = () => {
+    tep.length = 0; mau = null; mauMoi = false; dangHoiTren = []; cauTruoc = ""; dapCuoi = null; o.value = "";
+    veTep(); veMau(); veDang(); log.replaceChildren(chao());
+  };
+  function phienMoi() {
+    if (dangGui) return thongBao("Đang xử lý câu vừa gửi — đợi một chút.", "loi");
+    phienId = 0; xoaTrang(); ds.lamMoi(); o.focus();
+  }
+  async function moPhien(id) {
+    if (dangGui) return thongBao("Đang xử lý câu vừa gửi — đợi một chút.", "loi");
+    dangGui = true; nutGui.disabled = true;
+    try {
+      const p = await get(`/api/bo-nao/phien-chi-tiet?id=${id}`);
+      xoaTrang(); phienId = p.id;
+      for (const t of p.tin) {
+        if (t.an) { day(bot("🔒 Một lượt có nội dung “chỉ Chủ tịch” đã được ẩn.")); dapCuoi = null; continue; }
+        const r = t.du_lieu;
+        day(h("div", { class: "bong u" }, t.cau));
+        if (t.loai === "mau") { day(theMau(r)); dapCuoi = null; continue; }
+        if (t.loai === "nap") { day(theNap(r.ten_hien, r)); dapCuoi = null; continue; }
+        const the = day(theDap({ ...r, tin: t.id }));
+        for (const x of t.tep) (the.querySelector(".bnc-files") ?? the).append(theTep(x));
+        cauTruoc = r.cau; dapCuoi = r.y_chinh.length ? { ...r, tin: t.id } : null;
+      }
+    } catch (e) { loiHien(e); }
+    dangGui = false; nutGui.disabled = false; ds.lamMoi();
   }
 
   let dangGui = false, cauTruoc = "", dapCuoi = null; // câu trả lời gần nhất có nội dung, để “xuất file Word” dùng lại
@@ -95,26 +128,26 @@ export function khungChat(toi, { sauKhiNap } = {}) {
     try {
       const vuaGui = [], lenh = NAP.exec(cau), link = LINK.exec(cau);
       for (const f of files) {
-        try { const r = await post("/api/bo-nao/nap", { do_mat: mat.value, ten_tep: f.name, tep_base64: await docTep(f) }); vuaGui.push({ ten: r.ten, tep: f.name }); log.insertBefore(theNap(f.name, r), cho); }
+        try { const r = await post("/api/bo-nao/nap", { phien: phienId, do_mat: mat.value, ten_tep: f.name, tep_base64: await docTep(f) }); ghiPhien(r); vuaGui.push({ ten: r.ten, tep: f.name }); log.insertBefore(theNap(f.name, r), cho); }
         catch (e) { log.insertBefore(h("div", { class: "loi" }, `${f.name}: ${e.message}`), cho); }
       }
       if (vuaGui.length) { dangHoiTren = vuaGui; veDang(); dapCuoi = null; }
       if (dien) {
-        day(theMau(await post("/api/bo-nao/theo-mau", { cau, ten_tep: mau.name, tep_base64: await docTep(mau) })));
+        day(theMau(ghiPhien(await post("/api/bo-nao/theo-mau", { phien: phienId, cau, ten_tep: mau.name, tep_base64: await docTep(mau) }))));
         mauMoi = false; dapCuoi = null;
       } else if (duocNap && (lenh || link)) {
         const noi = lenh ? lenh[1].trim() : link[1];
-        const r = await post("/api/bo-nao/nap", { do_mat: mat.value, ...(LINK.test(noi) ? { link: noi } : { noi_dung: noi }) });
+        const r = ghiPhien(await post("/api/bo-nao/nap", { phien: phienId, hien: cau.slice(0, 300), do_mat: mat.value, ...(LINK.test(noi) ? { link: noi } : { noi_dung: noi }) }));
         day(theNap(LINK.test(noi) ? "link" : "ghi chú", r)); dapCuoi = null;
       } else if (!files.length && dinhDangYeuCau(cau) && chiXinTep(cau)) {
-        day(dapCuoi ? bot("Đã tạo tệp từ câu trả lời ở trên:", theTep(await post("/api/bo-nao/xuat", { ma: dapCuoi.ma, dinh_dang: dinhDangYeuCau(cau) })))
+        day(dapCuoi ? bot("Đã tạo tệp từ câu trả lời ở trên:", theTep(await post("/api/bo-nao/xuat", nguonXuat(dapCuoi, dinhDangYeuCau(cau)))))
           : bot("Chưa có câu trả lời để xuất. Hãy hỏi nội dung trước, rồi gõ “xuất file Word”."));
       } else if (cau) {
         const yc = { cau: chuDe(cau).slice(0, 300), ghi_chu: dangHoiTren.map((x) => x.ten), moi: vuaGui.length > 0, loai: loai.value, truoc: cauTruoc };
         cauTruoc = yc.cau;
-        const r = await post("/api/bo-nao/hoi", yc), the = day(theDap(r, yc)), dd = dinhDangYeuCau(cau);
+        const r = ghiPhien(await post("/api/bo-nao/hoi", { ...yc, phien: phienId, hien: cau })), the = day(theDap(r, yc)), dd = dinhDangYeuCau(cau);
         dapCuoi = r.y_chinh.length ? r : null;
-        if (dd && r.y_chinh.length) { the.querySelector(".bnc-files").append(theTep(await post("/api/bo-nao/xuat", { ma: r.ma, dinh_dang: dd }))); log.scrollTop = log.scrollHeight; }
+        if (dd && r.y_chinh.length) { the.querySelector(".bnc-files").append(theTep(await post("/api/bo-nao/xuat", nguonXuat(r, dd)))); log.scrollTop = log.scrollHeight; }
       }
       if (files.length || lenh || link) nho.sauKhiNap?.();
     } catch (e) { day(h("div", { class: "loi" }, e.message)); if (!o.value) o.value = cau; }
@@ -122,10 +155,11 @@ export function khungChat(toi, { sauKhiNap } = {}) {
   }
   o.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); gui(); } });
 
+  ds = khungPhien({ moPhien, phienMoi, dangMo: () => phienId });
   const khung = h("section", { class: "card bnc", on: duocNap ? { dragover: (e) => { e.preventDefault(); khung.classList.add("keo"); }, dragleave: (e) => !khung.contains(e.relatedTarget) && khung.classList.remove("keo"),
     drop: (e) => { e.preventDefault(); khung.classList.remove("keo"); them([...e.dataTransfer.files]); } } : {} },
-    h("h2", {}, "💬 Hỏi đáp với bộ não"), log, dsDang, dsMau, dsTep,
+    h("h2", {}, "💬 Hỏi đáp với bộ não"), ds.thanh, h("div", { class: "bnc-than" }, ds.cot, h("div", { class: "bnc-chinh" }, log, dsDang, dsMau, dsTep,
     h("div", { class: "bnc-nhap" }, chon, chonMau, nutKep(duocNap, () => chon.click(), () => chonMau.click()), o, nutGui),
-    h("div", { class: "bnc-loc" }, loai, duocNap ? mat : null));
+    h("div", { class: "bnc-loc" }, loai, duocNap ? mat : null))));
   return (nho.khung = khung);
 }

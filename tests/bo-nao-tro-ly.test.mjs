@@ -1,6 +1,6 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, cpSync, writeFileSync, readFileSync, existsSync, rmSync, chmodSync } from "node:fs";
+import { mkdtempSync, cpSync, writeFileSync, readFileSync, existsSync, rmSync, chmodSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -121,7 +121,7 @@ test("“mới nhất” có chủ đề chỉ nằm ở kho chung vẫn tìm ra
 });
 
 test("xuất đúng câu trả lời đã hiện; mã của người khác không dùng được", async () => {
-  kich([{ cau: "Kế hoạch phòng cháy chợ Zeta có hạn ngày 30/12.", nguon: [1] }]);
+  kich([{ cau: "Kế hoạch phòng cháy chợ Zeta có hạn ngày 30/12.", nguon: [1, 2] }]); // không phụ thuộc thứ tự xếp hạng
   const r = await hoi(ct);
   rmSync(NHAN, { force: true });
   const x = await ct.post("/api/bo-nao/xuat", { ma: r.ma, dinh_dang: "html" });
@@ -129,4 +129,23 @@ test("xuất đúng câu trả lời đã hiện; mã của người khác khôn
   assert.match(await (await ct.get(x.body.tai_url)).text(), /Nội dung trả lời[\s\S]*hạn ngày 30\/12/);
   assert.equal(existsSync(NHAN), false, "xuất không gọi AI lần nữa");
   assert.equal((await vp.post("/api/bo-nao/xuat", { ma: r.ma, dinh_dang: "html" })).status, 410);
+});
+
+test("trợ lý không thấy câu trả lời → báo không có trong bộ não, không bày đoạn trích lạc đề; ý bị máy loại thì vẫn đưa bản trích", async () => {
+  kich([]);
+  const r = await hoi(ct);
+  assert.equal(r.khong_co, true); assert.equal(r.y_chinh.length, 0); assert.equal(r.nguon.length, 0);
+  kich([{ cau: "Kinh phí là 999 tỷ đồng.", nguon: [1] }]);
+  const b = await hoi(ct);
+  assert.ok(!b.khong_co && b.y_chinh.length);
+});
+
+test("ghi chú chi_cho (vd tài khoản đăng nhập): Chủ tịch xem được trên máy nhưng KHÔNG gửi cho trợ lý AI", async () => {
+  mkdirSync(join(d, "BO_NAO", "don-vi", "huong-tra", "01_DON_VI"), { recursive: true });
+  writeFileSync(join(d, "BO_NAO", "don-vi", "huong-tra", "01_DON_VI", "tk.md"), "---\ntieu_de: Tài khoản thử\ndo_mat: rieng\nchi_cho: chu_tich\nhien_toan_van: co\n---\ntài khoản đăng nhập thử, mật mã ZXCVBN giả.\n");
+  kich([]);
+  const r = await hoi(ct, "tài khoản đăng nhập thử");
+  assert.ok(!existsSync(NHAN) || !nhan().vao.includes("ZXCVBN"));
+  assert.match(JSON.stringify(r.nguon), /ZXCVBN/);
+  assert.ok(r.nguon.some((x) => x.han_che));
 });

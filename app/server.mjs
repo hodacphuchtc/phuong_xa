@@ -143,6 +143,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!db.prepare("SELECT 1 FROM dv_don_vi LIMIT 1").get()) console.log("⚠️  CSDL trống — chạy `node app/seed-demo.mjs` để nạp dữ liệu MẪU.");
   const dungBot = batDauBotThat(db); // chỉ chạy khi có biến môi trường TELEGRAM_BOT_TOKEN__…; không có thì bỏ qua
   const dungLich = process.env.TAT_LICH_NEN === "1" ? () => {} : batDauLichNen(db, join(GOC, "data", "lich-nen.json")); // nhắc việc 07:00 · báo cáo tuần (thứ 5) · báo cáo tháng (ngày 19)
+  if (process.env.TAT_LICH_NEN !== "1") { // dọn phiên chat quá hạn (ADR-007): sau khi bật 1 phút, rồi mỗi 6 giờ
+    const don = () => { try { const r = goi("bo-nao.donPhien"); if (r.phien || r.tep) console.log("[don-phien]", JSON.stringify(r)); } catch (e) { console.error("[don-phien]", e.message); } };
+    setTimeout(don, 60000).unref(); setInterval(don, 6 * 3600000).unref();
+  }
   process.on("SIGINT", () => { dungBot(); dungLich(); process.exit(0); });
   server.listen(cong, "127.0.0.1", () => console.log(`✅ Trợ lý Điều hành chạy tại http://127.0.0.1:${cong}  (chỉ máy này truy cập được)`));
 }

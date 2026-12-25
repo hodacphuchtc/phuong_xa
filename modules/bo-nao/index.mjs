@@ -50,11 +50,16 @@ export function khoiTao({ db, route, goc }) {
     return { ...kq, ...docDuoc };
   }
   dangKy("bo-nao.nap", nap);
-  dangKyHoiDap({ db, route, goc });
-  dangKyTheoMau({ db, route, goc });
+  const kho = dangKyHoiDap({ db, route, goc });
+  dangKyTheoMau({ db, route, goc, kho });
   // Dịch vụ cho module khác: ghi đè ghi chú cố định trong vault ĐƠN VỊ của người gọi (đơn vị lấy từ phiên, không từ tham số).
   dangKy("bo-nao.ghiDe", (nguoi, o) => ghiDeGhiChuCoDinh({ db, goc, maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, ...o }));
-  route("POST", "/api/bo-nao/nap", ({ nguoi, body }) => nap(nguoi, body));
+  route("POST", "/api/bo-nao/nap", async ({ nguoi, body }) => {
+    const kq = await nap(nguoi, body);
+    if (body.phien === undefined) return kq; // chỉ cửa sổ chat mới lưu phiên; lưu tên và nơi cất, không chép nội dung
+    const cau = body.hien || (body.ten_tep ? `📎 ${body.ten_tep}` : body.link || `nạp: ${String(body.noi_dung ?? "").slice(0, 200)}`);
+    return { ...kq, ...kho.ghiTin(nguoi, { phien: body.phien, cau, loai: "nap", duLieu: { ...kq, ten_hien: body.ten_tep ?? (body.link ? "link" : "ghi chú") }, hanChe: (body.do_mat ?? cfgNao.doMatMacDinh) === "han-che" }) };
+  });
 
   // Lịch sử nạp: k=10 → 10 lần gần nhất; k=1|2|3 → trong 1/2/3 tháng (tối đa 3 tháng, tối đa 200 dòng). Dữ liệu bộ não vẫn lưu mãi; đây chỉ là cửa sổ xem.
   route("GET", "/api/bo-nao/gan-day", ({ nguoi, query }) => {

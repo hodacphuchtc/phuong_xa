@@ -431,21 +431,19 @@
 
 ## GIAI ĐOẠN 15 — Lưu phiên chat bộ não và tài liệu đã tạo (yêu cầu 25/12/2026; ADR-007)
 
-- [ ] **15.1 — Lưu phiên ở máy chủ, xuất lại tệp từ câu trả lời đã lưu**
+- [x] **15.1 — Lưu phiên ở máy chủ, xuất lại tệp từ câu trả lời đã lưu**
   - (a) Bảng `bn_phien`, `bn_tin`; API liệt kê, mở, đổi tên, ghim, xóa (chỉ người tạo); `/api/bo-nao/xuat` đọc từ CSDL.
   - (b) Khởi động lại máy chủ rồi mở phiên cũ, xuất được tệp; tài khoản khác không mở được.
   - (c) Test quyền, cô lập đơn vị, xuất lại đúng ngày của lượt hỏi.
   - (d) 1 ngày.
-  - (e) chặn: NGƯỜI — duyệt thiết kế ADR-007.
 - [ ] **15.2 — Giao diện phiên chat và mục “Tài liệu đã tạo”**
   - (a) “+ Phiên mới”, danh sách phiên, nút “Lịch sử” trên điện thoại.
   - (b) Thoát ra vào lại vẫn thấy phiên và tải được tệp; không tràn ngang ở 360/390 px.
   - (c) Test giao diện + kiểm tay trên điện thoại.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — duyệt thiết kế ADR-007.
-- [ ] **15.3 — Tự dọn theo hạn**
+  - (e) chặn: NGƯỜI — thử trên web và điện thoại thật.
+- [x] **15.3 — Tự dọn theo hạn**
   - (a) Phiên quá 3 tháng (trừ ghim) và tệp tra cứu quá 90 ngày; số ngày đặt ở `config/bo-nao.json`.
   - (b) Chạy trên bản sao dữ liệu: chỉ xóa đúng mục quá hạn, không đụng tệp ngoài bảng phiên.
   - (c) Test với ngày giả.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — duyệt thiết kế ADR-007.

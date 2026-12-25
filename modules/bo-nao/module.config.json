@@ -12,7 +12,10 @@
   "entities": [
     "bn_ghi_chu",
     "bn_da_nap",
-    "bn_dong_bo"
+    "bn_dong_bo",
+    "bn_phien",
+    "bn_tin",
+    "bn_tep"
   ],
   "dependencies": [
     "core"

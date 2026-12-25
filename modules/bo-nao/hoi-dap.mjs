@@ -14,6 +14,7 @@ import { DINH_DANG } from "../core/xuat/chung.mjs";
 import { xuatTheoMau } from "../core/xuat/phuong/index.mjs";
 import cfgNao from "./cau-hinh.mjs";
 import { slug } from "./ghi-nho.mjs";
+import { dangKyPhien } from "./phien.mjs";
 
 const loi = (m, status = 400) => Object.assign(new Error(m), { status });
 const DD_CHO_PHEP = ["html", "docx", "pdf", "pptx", "xlsx"];
@@ -95,7 +96,7 @@ export function dangKyHoiDap({ db, route, goc }) {
   // Bản trích theo luật (không AI): mỗi nguồn vài câu nguyên văn khớp nhất.
   function banTrich({ c, ds, moiNhat }) {
     const gon = ds.map((k) => ({ ...k, doan: moiNhat ? (k.doan ?? []).slice(0, 2) : [...(k.doan ?? [])].map((d, i) => ({ ...d, i })).sort((a, b) => b.diem - a.diem || a.i - b.i).slice(0, 3).sort((a, b) => a.i - b.i) }));
-    const nguon = gon.map((k, i) => ({ so: i + 1, thuoc: k.nguon, tieu_de: k.tieu_de || k.tep || k.nguon, loai: k.loai_ghi_chu, ngay: k.ngay, han_che: ["mat", "han-che"].includes(k.do_mat),
+    const nguon = gon.map((k, i) => ({ so: i + 1, thuoc: k.nguon, tieu_de: k.tieu_de || k.tep || k.nguon, loai: k.loai_ghi_chu, ngay: k.ngay, han_che: !!k.chi_cho || ["mat", "han-che"].includes(k.do_mat), khong_gui: !!k.chi_cho,
       doan: k.doan.length ? k.doan.map((d) => d.noi) : [ds[i].trich] }));
     const thay = new Set();
     const yChinh = gon.flatMap((k, i) => k.doan.map((d) => ({ noi: d.noi, diem: d.diem, so: i + 1, thu: i })))
@@ -109,7 +110,7 @@ export function dangKyHoiDap({ db, route, goc }) {
   async function traLoi(n, { ds, moiNhat }, r) {
     const cfg = H.ai, lenh = process.env.HOI_DAP_CLAUDE || cfg.lenh;
     if (!cfg.bat || lenh === "tat" || !r.nguon.length) return {};
-    const duocGui = r.nguon.map((x, i) => ({ x, k: ds[i] })).filter(({ x }) => !x.han_che || (n.vai_that ?? n.vai_tro) === "chu_tich");
+    const duocGui = r.nguon.map((x, i) => ({ x, k: ds[i] })).filter(({ x }) => !x.khong_gui && (!x.han_che || (n.vai_that ?? n.vai_tro) === "chu_tich"));
     const bo = r.nguon.length - duocGui.length, ghiChuBo = bo ? `${bo} nguồn “chỉ Chủ tịch” không gửi cho trợ lý AI, xem ở phần trích dẫn.` : "";
     if (!duocGui.length) return { ghi_chu_ai: ghiChuBo };
     const nguon = duocGui.map(({ x, k }) => ({ so: x.so, tieu_de: x.tieu_de, loai: x.loai, ngay_nap: /^\d{4}-\d{2}-\d{2}/.test(x.ngay ?? "") ? dinhDangVN(x.ngay.slice(0, 10)) : undefined,
@@ -117,6 +118,8 @@ export function dangKyHoiDap({ db, route, goc }) {
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "bo-nao.hoi-ai", doiTuong: `${nguon.length} nguồn${duocGui.some(({ x }) => x.han_che) ? ", có nội dung chỉ Chủ tịch" : ""}` }); // ghi TRƯỚC khi gửi, kể cả khi AI lỗi; không ghi nội dung
     try {
       const kq = await tongHop({ cau: r.cau, ghiChu: moiNhat ? "Các nguồn là tài liệu được nạp vào kho gần nhất, xếp từ mới đến cũ; ngay_nap là ngày nạp." : "", nguon, cfg, lenh });
+      // Trợ lý đọc đủ nguồn mà không thấy câu trả lời → nói thẳng là không có, không bày đoạn trích lạc đề.
+      if (!kq.doan.length && !kq.bo && !bo && !moiNhat) return { khong_co: true, y_chinh: [], nguon: [] };
       if (!kq.doan.length) return { ghi_chu_ai: `Trợ lý AI chưa viết được câu trả lời đủ căn cứ — dưới đây là trích nguyên văn. ${ghiChuBo}`.trim() };
       return { tra_loi: kq.doan, ghi_chu_ai: [kq.bo ? `Máy đã bỏ ${kq.bo} ý không đối chiếu được với nguồn.` : "", ghiChuBo].filter(Boolean).join(" ") };
     } catch (e) {
@@ -132,12 +135,13 @@ export function dangKyHoiDap({ db, route, goc }) {
     r.ma = randomUUID();
     nho.set(r.ma, { ai: n.id, vaiTro: n.vai_tro, xem: xemHanChe(n), luc: Date.now(), r });
     while (nho.size > 50) nho.delete(nho.keys().next().value);
-    return r;
+    if (b.phien === undefined) return r; // chỉ cửa sổ chat mới lưu phiên
+    return { ...r, ...kho.ghiTin(n, { phien: b.phien, cau: b.hien ?? b.cau, loai: "dap", duLieu: r, hanChe: r.nguon.some((x) => x.han_che) }) };
   }
 
-  function moHinh(n, r) {
+  function moHinh(n, r, hom = homNay()) {
     const tenDv = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(n.ma_don_vi)?.ten ?? n.ma_don_vi;
-    const hom = homNay(), ngay = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d ?? "") ? dinhDangVN(d.slice(0, 10)) : "—");
+    const ngay = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d ?? "") ? dinhDangVN(d.slice(0, 10)) : "—");
     const rieng = r.nguon.some((x) => x.han_che), ai = !!r.tra_loi?.length;
     const y = ai ? r.tra_loi.map((d) => [d.cau, d.nguon.map((s) => `[${s}]`).join("")]) : r.y_chinh.map((d) => [d.noi, `[${d.so}]`]);
     return { tieu_de: "TỔNG HỢP TRA CỨU BỘ NÃO", don_vi: tenDv, ngay_lap: hom, ten_tep: `tra-cuu-${hom}-${slug(r.cau, 30)}`,
@@ -151,9 +155,24 @@ export function dangKyHoiDap({ db, route, goc }) {
   }
 
   const thuMuc = (ma) => join(goc, "OUTPUT", ma, "bo-nao-tra-cuu");
+  const ghiTepDia = (ma, ten, noi) => { mkdirSync(thuMuc(ma), { recursive: true }); writeFileSync(join(thuMuc(ma), ten), noi); };
+  const dungTep = (n, r, ngay, dd) => xuatTheoMau(goc, n.ma_don_vi, moHinh(n, r, ngay), dd);
+  const kho = dangKyPhien({ db, route, goc, dungTep, ghiTepDia });
+  const tenGoc = (n, mo) => `${mo.ten_tep}-${createHash("sha256").update(JSON.stringify(mo)).digest("hex").slice(0, 8)}-u${n.id}`;
+
+  // Xuất từ lượt đã lưu: dùng đúng ngày của lượt hỏi; bản xem HTML chỉ dựng khi bấm xem.
+  async function xuatTuPhien(n, b) {
+    const t = kho.tinCua(n, b.tin), r = JSON.parse(t.du_lieu), dd = b.dinh_dang;
+    if (t.loai !== "dap" || !r.y_chinh.length) throw loi("Không có nội dung để xuất.", 422);
+    const mo = moHinh(n, r, t.ngay), ten = `${tenGoc(n, mo)}.${dd}`;
+    ghiTepDia(n.ma_don_vi, ten, await dungTep(n, r, t.ngay, dd));
+    nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "bo-nao.xuat", doiTuong: dd });
+    return kho.ghiTep(t.id, { loai: "xuat", ten, dinh_dang: dd, kich_thuoc: statSync(join(thuMuc(n.ma_don_vi), ten)).size, tieu_de: mo.tieu_de });
+  }
   async function xuat(n, b = {}) {
     if (!DD_CHO_PHEP.includes(b.dinh_dang)) throw loi("Định dạng phải là html, docx, pdf, pptx hoặc xlsx.");
     yeuCau(n.vai_tro !== "quan_tri", "Quản trị hệ thống không tra cứu nội dung.");
+    if (b.tin) return xuatTuPhien(n, b);
     let r;
     if (b.ma) { // chỉ chủ lượt hỏi, và quyền xem chưa đổi
       const c = nho.get(String(b.ma));
@@ -161,7 +180,7 @@ export function dangKyHoiDap({ db, route, goc }) {
       r = c.r;
     } else r = banTrich(timNguon(n, b));
     if (!r.y_chinh.length) throw loi("Không có nội dung tìm được để xuất.", 422);
-    const mo = moHinh(n, r), goc_ = `${mo.ten_tep}-${createHash("sha256").update(JSON.stringify(mo)).digest("hex").slice(0, 8)}-u${n.id}`, dir = thuMuc(n.ma_don_vi), dd = b.dinh_dang;
+    const mo = moHinh(n, r), goc_ = tenGoc(n, mo), dir = thuMuc(n.ma_don_vi), dd = b.dinh_dang;
     mkdirSync(dir, { recursive: true });
     const ten = `${goc_}.${dd}`, lap = (d) => xuatTheoMau(goc, n.ma_don_vi, mo, d);
     writeFileSync(join(dir, `${goc_}.html`), await lap("html")); // bản HTML luôn có để xem trên màn hình
@@ -182,4 +201,5 @@ export function dangKyHoiDap({ db, route, goc }) {
   route("POST", "/api/bo-nao/hoi", ({ nguoi, body }) => hoi(nguoi, body));
   route("POST", "/api/bo-nao/xuat", ({ nguoi, body }) => xuat(nguoi, body));
   route("GET", "/api/bo-nao/tep", ({ nguoi, query }) => tep(nguoi, query.ten));
+  return kho;
 }
