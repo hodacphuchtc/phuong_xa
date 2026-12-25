@@ -15,3 +15,10 @@ CEO chọn gửi cả nội dung “Chỉ Chủ tịch” — **chỉ khi chính
 ## Giới hạn đã biết
 Máy không phát hiện được ý diễn đạt sai nghĩa hay đảo ý; giao diện luôn kèm trích nguyên văn và nhắc đối chiếu bản gốc.
 Mật nhà nước đã bị chặn từ cổng nạp.
+
+## Bổ sung 25/12/2026 — điền biểu mẫu thống kê
+
+- Người dùng đính kèm tệp mẫu (Word/Excel/PowerPoint). Gửi cho Claude: chữ trong mẫu (đã che thông tin cá nhân, qua cổng độ mật), câu yêu cầu, tên các phòng, ban. KHÔNG gửi tên nhiệm vụ, tên nhân sự, số liệu sổ công việc.
+- Claude chỉ trả “chỗ nào cần điền gì”; mọi số đếm do máy tính theo quyền người hỏi. Chữ Claude viết lại không được thêm con số hay câu mới.
+- Số liệu ngoài sổ công việc: gửi đoạn trích đã lọc quyền như hỏi–đáp; chỉ nhận chuỗi có nguyên văn trong đoạn được dẫn, đánh dấu “cần đối chiếu”.
+- Tệp mẫu không nạp vào bộ não; tệp kết quả nằm ở `OUTPUT/<đơn-vị>/bo-nao-tra-cuu/`, chỉ người tạo tải được. Nhật ký `bo-nao.mau-ai` ghi trước khi gửi.

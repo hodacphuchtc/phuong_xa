@@ -5,6 +5,7 @@ import * as nhatKy from "../core/nhat-ky.mjs";
 import cfg from "../core/cau-hinh.mjs";
 import { nhanNhiemVu, nhanChu, dangMo, canhBao } from "./trang-thai.mjs";
 import { giaoKhoang } from "./bao-cao-ky.mjs";
+import { ketQuaTimKiem } from "./dashboard.mjs";
 import { dangKyBaoCao } from "./api-bao-cao.mjs";
 
 export const SCHEMA = `
@@ -192,6 +193,8 @@ export function khoiTao({ db, route }) {
   dangKy("cong-viec.boDauMoi", (n, nsId) => db.prepare("UPDATE cv_nhiem_vu SET nhan_su_id = NULL WHERE ma_don_vi = ? AND nhan_su_id = ? AND trang_thai <> 'hoan-thanh'").run(n.ma_don_vi, +nsId));
   dangKy("cong-viec.tao", (n, d) => tao(n, d));
   dangKy("cong-viec.danhSach", danhSach);
+  // Thống kê theo kỳ + bộ lọc, đúng quyền của người hỏi (cùng cách tính với trang Công việc). chu_tri_id: lọc theo phòng CHỦ TRÌ.
+  dangKy("cong-viec.thongKeKy", (n, p = {}) => ({ ...ketQuaTimKiem(danhSach(n, p.chu_tri_id ? { phong_id: p.chu_tri_id } : {}), homNay(), p), phong: Object.entries(phongs(n.ma_don_vi)).map(([id, ten]) => ({ id: +id, ten })) }));
   dangKy("cong-viec.thongKe", thongKe);
   dangKy("cong-viec.thongKePhong", thongKePhong);
   dangKy("cong-viec.vanDe", vanDe);

@@ -42,6 +42,16 @@ export function kiemTraLoi(raw, nguon, { nguongKhop }) {
 
 let hang = Promise.resolve(), dangCho = 0; // một lượt gọi AI một lúc (RAM Mac mini), tách khỏi hàng đợi đọc tệp giao việc
 
+/** Xếp hàng chung cho mọi lượt gọi Claude của bộ não (một lượt một lúc). */
+export async function xepHang(cfg, viecGoi) {
+  if (dangCho >= cfg.toiDaCho) throw new Error("dang-ban");
+  dangCho++;
+  const han = Date.now() + cfg.timeoutGiay * 1000;
+  const viec = () => { const con = han - Date.now(); if (con < 5000) throw new Error("qua-gio"); return viecGoi(con); };
+  const kq = hang.then(viec, viec); hang = kq.catch(() => {});
+  try { return await kq; } finally { dangCho--; }
+}
+
 /** nguon: [{so, tieu_de, loai, ngay_nap, trich[]}] đã lọc quyền. Trả { doan, bo } hoặc ném lỗi (mã ngắn, không chứa nội dung). */
 export async function tongHop({ cau, ghiChu, nguon, cfg, lenh }) {
   const bang = new Map(), gui = [];
@@ -53,17 +63,6 @@ export async function tongHop({ cau, ghiChu, nguon, cfg, lenh }) {
   }
   if (!gui.length) throw new Error("khong-co-nguon");
   const vao = JSON.stringify({ cau_hoi: anDanh(cau, bang), ghi_chu: ghiChu || undefined, nguon: gui });
-  if (dangCho >= cfg.toiDaCho) throw new Error("dang-ban");
-  dangCho++;
-  const han = Date.now() + cfg.timeoutGiay * 1000;
-  const viec = () => {
-    const con = han - Date.now();
-    if (con < 5000) throw new Error("qua-gio");
-    return hoiClaude({ lenh, he: HE, vao, model: cfg.model, nganSachUsd: cfg.nganSachUsd, timeoutMs: con });
-  };
-  const kq = hang.then(viec, viec); hang = kq.catch(() => {});
-  try {
-    const r = kiemTraLoi(await kq, gui, cfg);
-    return { doan: r.doan.map((d) => ({ ...d, cau: moAnDanh(d.cau, bang) })), bo: r.bo };
-  } finally { dangCho--; }
+  const r = kiemTraLoi(await xepHang(cfg, (timeoutMs) => hoiClaude({ lenh, he: HE, vao, model: cfg.model, nganSachUsd: cfg.nganSachUsd, timeoutMs })), gui, cfg);
+  return { doan: r.doan.map((d) => ({ ...d, cau: moAnDanh(d.cau, bang) })), bo: r.bo };
 }

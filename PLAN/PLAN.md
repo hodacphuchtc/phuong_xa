@@ -418,3 +418,10 @@
   - (c) Test xuất từng nơi.
   - (d) 0,5 ngày.
   - (e) chặn: NGƯỜI — xuất thử từ web thật, mở bằng Word/PowerPoint/Excel.
+
+- [ ] **14.3 — Thống kê và điền đúng tệp mẫu đính kèm (Word, Excel, PowerPoint) + nút tải ngay** (dở — code + test xanh, soát tệp bằng LibreOffice với dữ liệu giả; chờ thử bằng mẫu thật của Phường)
+  - (a) `modules/core/mau/` đọc/ghi tệp mẫu tại chỗ; `modules/bo-nao/theo-mau*.mjs`; nút 📋 trong cửa sổ chat.
+  - (b) Đính kèm mẫu thật trên web → tải về → mở bằng Word/Excel/PowerPoint, đối chiếu số với trang Công việc.
+  - (c) `node --test tests/theo-mau.test.mjs`.
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — thử bằng biểu mẫu thật.

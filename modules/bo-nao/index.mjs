@@ -10,6 +10,7 @@ import { dongBoDrive, lietKeTepCho, thuMucDrive, idCongKhai } from "./drive.mjs"
 import { lietKe, idHopLe } from "./drive-cong-khai.mjs";
 import { existsSync } from "node:fs";
 import { dangKyHoiDap } from "./hoi-dap.mjs";
+import { dangKyTheoMau } from "./theo-mau.mjs";
 
 const loi = (m, status = 400) => Object.assign(new Error(m), { status });
 
@@ -50,6 +51,7 @@ export function khoiTao({ db, route, goc }) {
   }
   dangKy("bo-nao.nap", nap);
   dangKyHoiDap({ db, route, goc });
+  dangKyTheoMau({ db, route, goc });
   // Dịch vụ cho module khác: ghi đè ghi chú cố định trong vault ĐƠN VỊ của người gọi (đơn vị lấy từ phiên, không từ tham số).
   dangKy("bo-nao.ghiDe", (nguoi, o) => ghiDeGhiChuCoDinh({ db, goc, maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, ...o }));
   route("POST", "/api/bo-nao/nap", ({ nguoi, body }) => nap(nguoi, body));

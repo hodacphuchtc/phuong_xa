@@ -1,6 +1,7 @@
 // Cửa sổ chat của tab Bộ não: hỏi → ý chính có nguồn → xuất HTML/Word/PDF/PowerPoint; đính kèm tệp/link → tự phân loại, nạp bộ não.
 import { h, post, thongBao } from "/ui.mjs";
 import { thanhXuat } from "/trang-cv-bc.mjs";
+import { LA_MAU, HOI_THEO_MAU, theMau } from "/trang-bn-mau.mjs";
 
 const LOAI = { "van-ban": "Văn bản", "bao-cao": "Báo cáo", lich: "Lịch", "cong-viec": "Công việc", "mau-bieu": "Biểu mẫu", "ghi-chep": "Ghi chép" };
 const TOI_DA_BYTE = 20 * 1048576, TOI_DA_TEP = 10;
@@ -13,9 +14,15 @@ export function khungChat(toi, { sauKhiNap } = {}) {
   nho = { ai: toi.id, khung: null, sauKhiNap };
   const duocNap = toi.quyen.nhapLieu, laChuTich = toi.vai_tro === "chu_tich";
   const log = h("div", { class: "bnc-log", "aria-live": "polite" }, h("div", { class: "bong b" }, duocNap
-    ? "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn. Bấm 📎 (hoặc kéo thả) để đính kèm tệp: hệ thống tự phân loại và đưa vào bộ não."
+    ? "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn. Bấm 📎 (hoặc kéo thả) để đính kèm tệp: hệ thống tự phân loại và đưa vào bộ não. Cần thống kê theo biểu mẫu: bấm 📋 chọn tệp Word, Excel, PowerPoint mẫu rồi nói yêu cầu (ví dụ “thống kê quý 4 theo mẫu”)."
     : "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn."));
   const tep = [], dsTep = h("div", { class: "bnc-tep" });
+  let mau = null; // biểu mẫu đang dùng để điền (không nạp vào bộ não)
+  const dsMau = h("div", { class: "bnc-tep" });
+  const veMau = () => dsMau.replaceChildren(...(mau ? [h("span", { class: "bnc-the" }, "📋 Mẫu đang dùng: " + mau.name, h("button", { type: "button", "aria-label": "Bỏ mẫu này", on: { click: () => { mau = null; veMau(); } } }, "✕"))] : []));
+  const datMau = (f) => { if (!f) return; if (!LA_MAU.test(f.name)) return thongBao("Mẫu phải là tệp Word (.docx), Excel (.xlsx) hoặc PowerPoint (.pptx).", "loi"); if (f.size > 8 * 1048576) return thongBao("Tệp mẫu tối đa 8 MB.", "loi"); mau = f; mauMoi = true; veMau(); };
+  let mauMoi = false; // vừa chọn mẫu, chưa điền lần nào
+  const chonMau = h("input", { type: "file", accept: ".docx,.xlsx,.pptx", hidden: true, on: { change: () => { datMau(chonMau.files[0]); chonMau.value = ""; o.focus(); } } });
   let dangHoiTren = []; // ghi chú vừa đính kèm: các lượt hỏi sau vẫn hỏi trên đó tới khi bấm ✕
   const dsDang = h("div", { class: "bnc-tep" });
   const veDang = () => dsDang.replaceChildren(...(dangHoiTren.length ? [h("span", { class: "bnc-the" }, "Đang hỏi trên: " + dangHoiTren.map((x) => x.tep).join(", "), h("button", { type: "button", "aria-label": "Thôi hỏi trên tệp này", on: { click: () => { dangHoiTren = []; veDang(); } } }, "✕"))] : []));
@@ -52,10 +59,13 @@ export function khungChat(toi, { sauKhiNap } = {}) {
   let dangGui = false, cauTruoc = "";
   async function gui() {
     const cau = o.value.trim(), files = tep.splice(0);
-    if (dangGui || (!cau && !files.length)) { tep.push(...files); return; }
+    if (dangGui || (!cau && !files.length && !mauMoi)) { tep.push(...files); return; }
+    // Nói “theo mẫu” mà tệp đính kèm là Office → tệp đó là MẪU, không nạp vào bộ não.
+    if (HOI_THEO_MAU.test(cau)) { const i = files.findIndex((f) => LA_MAU.test(f.name)); if (i >= 0) datMau(files.splice(i, 1)[0]); }
+    const dien = mau && (mauMoi || HOI_THEO_MAU.test(cau)) && !NAP.test(cau) && !LINK.test(cau);
     dangGui = true; nutGui.disabled = true; o.value = ""; veTep();
-    day(h("div", { class: "bong u" }, cau || "Đính kèm tệp", files.map((f) => h("div", {}, "📎 " + f.name))));
-    const cho = day(bot(h("i", { class: "quay-vong" }), files.length ? " Đang đọc và phân loại tệp…" : " Đang tìm và tổng hợp câu trả lời…"));
+    day(h("div", { class: "bong u" }, cau || (dien ? "Điền theo mẫu" : "Đính kèm tệp"), files.map((f) => h("div", {}, "📎 " + f.name)), dien ? h("div", {}, "📋 " + mau.name) : null));
+    const cho = day(bot(h("i", { class: "quay-vong" }), files.length ? " Đang đọc và phân loại tệp…" : dien ? " Đang đọc mẫu, thống kê và điền số liệu…" : " Đang tìm và tổng hợp câu trả lời…"));
     try {
       const vuaGui = [], lenh = NAP.exec(cau), link = LINK.exec(cau);
       for (const f of files) {
@@ -63,7 +73,10 @@ export function khungChat(toi, { sauKhiNap } = {}) {
         catch (e) { log.insertBefore(h("div", { class: "loi" }, `${f.name}: ${e.message}`), cho); }
       }
       if (vuaGui.length) { dangHoiTren = vuaGui; veDang(); }
-      if (duocNap && (lenh || link)) {
+      if (dien) {
+        day(theMau(await post("/api/bo-nao/theo-mau", { cau, ten_tep: mau.name, tep_base64: await docTep(mau) })));
+        mauMoi = false;
+      } else if (duocNap && (lenh || link)) {
         const noi = lenh ? lenh[1].trim() : link[1];
         const r = await post("/api/bo-nao/nap", { do_mat: mat.value, ...(LINK.test(noi) ? { link: noi } : { noi_dung: noi }) });
         day(theNap(LINK.test(noi) ? "link" : "ghi chú", r));
@@ -80,8 +93,9 @@ export function khungChat(toi, { sauKhiNap } = {}) {
 
   const khung = h("section", { class: "card bnc", on: duocNap ? { dragover: (e) => { e.preventDefault(); khung.classList.add("keo"); }, dragleave: (e) => !khung.contains(e.relatedTarget) && khung.classList.remove("keo"),
     drop: (e) => { e.preventDefault(); khung.classList.remove("keo"); them([...e.dataTransfer.files]); } } : {} },
-    h("h2", {}, "💬 Hỏi đáp với bộ não"), log, dsDang, dsTep,
-    h("div", { class: "bnc-nhap" }, duocNap ? [chon, h("button", { class: "btn ph bnc-kep", type: "button", "aria-label": "Đính kèm tệp", title: "Đính kèm tệp", on: { click: () => chon.click() } }, "📎")] : null, o, nutGui),
+    h("h2", {}, "💬 Hỏi đáp với bộ não"), log, dsDang, dsMau, dsTep,
+    h("div", { class: "bnc-nhap" }, duocNap ? [chon, h("button", { class: "btn ph bnc-kep", type: "button", "aria-label": "Đính kèm tệp", title: "Đính kèm tệp để nạp bộ não", on: { click: () => chon.click() } }, "📎")] : null,
+      chonMau, h("button", { class: "btn ph bnc-kep", type: "button", "aria-label": "Điền theo biểu mẫu", title: "Thống kê và điền theo biểu mẫu", on: { click: () => chonMau.click() } }, "📋"), o, nutGui),
     h("div", { class: "bnc-loc" }, loai, duocNap ? mat : null));
   return (nho.khung = khung);
 }

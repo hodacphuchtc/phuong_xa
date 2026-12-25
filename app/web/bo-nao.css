@@ -14,8 +14,9 @@
 .bnc-nhap{display:flex;gap:8px;align-items:flex-end}
 .bnc-nhap textarea{flex:1;min-width:0;min-height:48px;max-height:160px;resize:vertical;border:2px solid var(--vien);border-radius:18px;padding:11px 14px;font:inherit;font-size:16px;background:var(--be-mat);color:var(--chu)}
 .bnc-nhap .btn{min-height:48px}.bnc-kep{min-width:48px;font-size:20px}
+.bnc-tai{display:flex;justify-content:center;align-items:center;min-height:48px;margin:10px 0 6px;text-decoration:none}
 .bnc-loc{display:flex;gap:8px;flex-wrap:wrap}.bnc-loc select{min-height:44px;min-width:0;max-width:100%;border:1px solid var(--vien);border-radius:12px;padding:0 10px;font:inherit;background:var(--be-mat);color:var(--chu)}
-@media(max-width:700px){.bnc-log{max-height:56vh}.bnc-log .bong{max-width:100%}.bnc-loc select{flex:1 1 140px}}
+@media(max-width:700px){.bnc-log{max-height:56vh}.bnc-nhap{gap:6px}.bnc-nhap .btn{padding-left:12px;padding-right:12px}.bnc-nhap .bnc-kep{min-width:44px;padding:0}.bnc-log .bong{max-width:100%}.bnc-loc select{flex:1 1 140px}}
 .xem-fs.nho{inset:auto 12px 12px auto;width:min(460px,calc(100vw - 24px));height:min(360px,55vh);border:1px solid var(--vien);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(15,23,42,.35)}
 .xem-fs.nho .xem-fs-bar{flex-wrap:wrap}.xem-fs.nho .xem-fs-bar b{display:none}
 @media(max-width:700px){.xem-fs.nho{bottom:calc(var(--thanh-duoi,64px) + 12px)}}

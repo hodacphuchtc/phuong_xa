@@ -234,5 +234,112 @@
       "soDoanMoiNguon": 8,
       "nguongKhop": 0.55
     }
+  },
+  "theoMau": {
+   "toiDaByte": 8388608,
+   "toiDaKyTuMau": 14000,
+   "dongMoiTrang": 10,
+   "toiDaTraCuu": 8,
+   "cot": {
+    "stt": [
+     "stt",
+     "tt",
+     "số tt",
+     "số thứ tự"
+    ],
+    "tieu_de": [
+     "nội dung công việc",
+     "nội dung nhiệm vụ",
+     "tên nhiệm vụ",
+     "tên công việc",
+     "nhiệm vụ",
+     "công việc",
+     "nội dung"
+    ],
+    "chu_tri_ten": [
+     "phòng chủ trì",
+     "đơn vị chủ trì",
+     "cơ quan chủ trì",
+     "phòng, ban",
+     "phòng ban",
+     "phòng",
+     "đơn vị thực hiện",
+     "đơn vị",
+     "bộ phận"
+    ],
+    "phoi_hop_ten": [
+     "phối hợp",
+     "đơn vị phối hợp"
+    ],
+    "nhan_su_ten": [
+     "người phụ trách",
+     "cán bộ phụ trách",
+     "đầu mối",
+     "người thực hiện",
+     "cán bộ",
+     "họ và tên",
+     "chuyên viên"
+    ],
+    "ngay_bat_dau": [
+     "ngày bắt đầu",
+     "bắt đầu",
+     "ngày giao"
+    ],
+    "han": [
+     "hạn hoàn thành",
+     "thời hạn",
+     "hạn xử lý",
+     "hạn"
+    ],
+    "tien_do": [
+     "tiến độ",
+     "% hoàn thành"
+    ],
+    "nhan_chu": [
+     "tình trạng",
+     "trạng thái",
+     "kết quả thực hiện",
+     "kết quả"
+    ],
+    "so_ngay_tre": [
+     "số ngày trễ",
+     "số ngày quá hạn",
+     "trễ hạn (ngày)"
+    ],
+    "tong": [
+     "tổng số",
+     "tổng",
+     "số việc",
+     "số nhiệm vụ",
+     "được giao"
+    ],
+    "xong": [
+     "đã hoàn thành",
+     "hoàn thành",
+     "đã xong"
+    ],
+    "dang_lam": [
+     "đang thực hiện",
+     "đang làm"
+    ],
+    "ton_dong": [
+     "tồn đọng",
+     "quá hạn",
+     "trễ hạn"
+    ],
+    "tien_do_tb": [
+     "tiến độ trung bình",
+     "tiến độ tb"
+    ],
+    "ty_le_hoan_thanh": [
+     "tỷ lệ hoàn thành",
+     "tỉ lệ hoàn thành",
+     "tỷ lệ %",
+     "tỷ lệ"
+    ],
+    "ghi_chu": [
+     "ghi chú"
+    ]
+   }
   }
 }

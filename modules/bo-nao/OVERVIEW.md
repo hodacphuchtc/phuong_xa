@@ -1,5 +1,7 @@
 # OVERVIEW — Module Nạp bộ não (chat · giọng nói · tệp · link · Google Drive)
 
+> 25/12/2026: thêm `POST /api/bo-nao/theo-mau` (thống kê rồi điền tệp mẫu Office) — `theo-mau.mjs` (đếm + điền), `theo-mau-ke-hoach.mjs` (đọc mẫu: luật + AI), đọc/ghi tệp ở `core/mau/`, số liệu qua dịch vụ `cong-viec.thongKeKy`. Xem ADR-006.
+
 ## 1. Mục đích
 
 Đưa thông tin vào bộ não (vault Obsidian) của đơn vị: Chủ tịch nạp NGAY (gõ/nói/đính kèm tệp/dán link) hoặc đẩy tệp lên thư mục Google Drive để máy tự nạp lúc 4:00 sáng; tệp đã nạp bị XÓA khỏi thư mục Drive để không nạp lại.
