@@ -447,3 +447,12 @@
   - (b) Chạy trên bản sao dữ liệu: chỉ xóa đúng mục quá hạn, không đụng tệp ngoài bảng phiên.
   - (c) Test với ngày giả.
   - (d) 0,5 ngày.
+
+## GIAI ĐOẠN 16 — Nguồn ngoài trong hỏi–đáp bộ não (yêu cầu 25/12/2026; ADR-008)
+
+- [ ] **16.1 — Chế độ “Bộ não + nguồn ngoài”**
+  - (a) `modules/bo-nao/nguon-ngoai.mjs`, `POST /api/bo-nao/hoi-ngoai`, nút chọn phạm vi cạnh ô hỏi; lưu vào phiên và xuất được.
+  - (b) Hỏi trên web thật: phần bộ não hiện trước, nguồn ngoài có đường dẫn mở được.
+  - (c) `node --test tests/bo-nao-tro-ly.test.mjs`.
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — duyệt khởi động lại máy chủ, thử trên web.

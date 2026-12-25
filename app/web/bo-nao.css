@@ -19,6 +19,7 @@
 .bnc-dap{margin:6px 0;line-height:1.6}.bnc-dap.gach{display:list-item;margin-left:20px}.bnc-dap sup{color:var(--ngoc);font-weight:700}
 .bnc-y{margin:6px 0;padding-left:20px}.bnc-y li{margin:6px 0;line-height:1.55}.bnc-y sup{color:var(--ngoc);font-weight:700}
 .bnc-nguon{display:grid;gap:4px;justify-items:start;border-top:1px solid var(--vien);padding:8px 0}.bnc-nguon p{margin:0;color:var(--chu-phu);font-size:14px}
+.bnc-ngoai{border:1px dashed var(--canh-bao);border-radius:12px;padding:10px 12px;margin:10px 0 4px;min-width:0}.bnc-link{font-size:14px;margin:4px 0;overflow-wrap:anywhere}.bnc-link a{display:inline-block;min-height:24px}
 .bnc-luong{display:flex;gap:6px;flex-wrap:wrap}.bnc-canh{color:var(--canh-bao);font-size:14px;margin-top:6px}
 .bnc summary{cursor:pointer;min-height:32px;font-weight:600;color:var(--chinh)}
 .bnc-tep{display:flex;gap:6px;flex-wrap:wrap}.bnc-tep:empty{display:none}

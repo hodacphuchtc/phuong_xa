@@ -240,6 +240,15 @@
       "toiDaKyTu": 14000,
       "soDoanMoiNguon": 8,
       "nguongKhop": 0.55
+    },
+    "ngoai": {
+      "_ghiChu": "Nguồn ngoài (ADR-008): tìm trên Internet, chỉ gửi câu hỏi đã che. bat=false để tắt và ẩn nút trên giao diện.",
+      "bat": true,
+      "model": "sonnet",
+      "timeoutGiay": 80,
+      "toiDaCho": 3,
+      "nganSachUsd": 0.5,
+      "toiDaMuc": 6
     }
   },
   "theoMau": {

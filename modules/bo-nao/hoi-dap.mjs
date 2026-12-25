@@ -4,6 +4,8 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync,
 import { join, sep } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { tongHop } from "./tong-hop.mjs";
+import { timNgoai } from "./nguon-ngoai.mjs";
+import { kiemTraNap } from "../core/cong-do-mat.mjs";
 import { goi } from "../core/dich-vu.mjs";
 import { yeuCau, xemHanChe } from "../core/quyen.mjs";
 import { duongVaultCuaNut } from "../core/duong-nao.mjs";
@@ -142,28 +144,36 @@ export function dangKyHoiDap({ db, route, goc }) {
   function moHinh(n, r, hom = homNay()) {
     const tenDv = db.prepare("SELECT ten FROM dv_don_vi WHERE ma = ?").get(n.ma_don_vi)?.ten ?? n.ma_don_vi;
     const ngay = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d ?? "") ? dinhDangVN(d.slice(0, 10)) : "—");
-    const rieng = r.nguon.some((x) => x.han_che), ai = !!r.tra_loi?.length;
+    const rieng = r.nguon.some((x) => x.han_che), ai = !!r.tra_loi?.length, ngoai = r.ngoai?.tra_loi?.length ? r.ngoai : null;
     const y = ai ? r.tra_loi.map((d) => [d.cau, d.nguon.map((s) => `[${s}]`).join("")]) : r.y_chinh.map((d) => [d.noi, `[${d.so}]`]);
+    const dong = y.map((d, i) => [String(i + 1), ...d]);
     return { tieu_de: "TỔNG HỢP TRA CỨU BỘ NÃO", don_vi: tenDv, ngay_lap: hom, ten_tep: `tra-cuu-${hom}-${slug(r.cau, 30)}`,
       phu_de: `Nội dung hỏi: “${r.cau}”${rieng ? " · CÓ NỘI DUNG CHỈ CHỦ TỊCH XEM" : ""}`,
       tom_tat: [["Ý chính", y.length], ["Tài liệu nguồn", r.nguon.length]], tieu_de_so: "Tổng quan", khong_nhan: true, chu_bang: 1400, dem_don_vi: "mục",
-      chan: ai ? "Trợ lý AI tổng hợp từ bộ não, có nguồn; hãy đối chiếu bản gốc trước khi dùng" : "Trích và cô đọng từ bộ não, có nguồn; hãy đối chiếu bản gốc trước khi dùng",
+      chan: ngoai ? "Gồm phần từ bộ não và phần lấy từ Internet (chưa xác thực); ưu tiên bộ não, hãy đối chiếu bản gốc trước khi dùng"
+        : ai ? "Trợ lý AI tổng hợp từ bộ não, có nguồn; hãy đối chiếu bản gốc trước khi dùng" : "Trích và cô đọng từ bộ não, có nguồn; hãy đối chiếu bản gốc trước khi dùng",
       muc: [
-        { tieu_de: ai ? "I. Nội dung trả lời" : "I. Ý chính (cô đọng)", ghi_chu: "Số trong ngoặc vuông là nguồn ở mục II.", cot: ["STT", "Nội dung", "Nguồn"], rong: [0.07, 0.83, 0.1], hang: y.map((d, i) => [String(i + 1), ...d]), so: y.length },
+        { tieu_de: ai ? "I. Nội dung trả lời" : "I. Ý chính (cô đọng)", ghi_chu: "Số trong ngoặc vuông là nguồn ở mục II.", cot: ["STT", "Nội dung", "Nguồn"], rong: [0.07, 0.83, 0.1], hang: dong.length ? dong : [["—", "Không có thông tin trong bộ não về câu hỏi này.", ""]], so: y.length },
         { tieu_de: "II. Nguồn trích dẫn", ghi_chu: "Văn bản, ghi chú đã dùng.", cot: ["Số", "Tài liệu", "Thuộc kho", "Ngày"], rong: [0.07, 0.56, 0.24, 0.13], hang: r.nguon.map((x) => [`[${x.so}]`, x.tieu_de, x.thuoc, ngay(x.ngay)]), so: r.nguon.length },
-      ] };
+        ...(ngoai ? [
+          { tieu_de: "III. Nguồn ngoài (Internet) — chưa xác thực", ghi_chu: "Lấy từ Internet; nếu khác bộ não thì ưu tiên bộ não.", cot: ["STT", "Nội dung", "Nguồn"], rong: [0.07, 0.83, 0.1], hang: ngoai.tra_loi.map((d, i) => [String(i + 1), d.cau, d.nguon.map((s) => `[N${s}]`).join("")]), so: ngoai.tra_loi.length },
+          { tieu_de: "IV. Đường dẫn nguồn ngoài", ghi_chu: "Mở đường dẫn để đối chiếu.", cot: ["Số", "Trang", "Đường dẫn"], rong: [0.07, 0.38, 0.55], hang: ngoai.nguon.map((x) => [`[N${x.so}]`, x.tieu_de, x.url]), so: ngoai.nguon.length },
+        ] : []),
+      ].filter((m) => m.hang.length) };
   }
 
   const thuMuc = (ma) => join(goc, "OUTPUT", ma, "bo-nao-tra-cuu");
   const ghiTepDia = (ma, ten, noi) => { mkdirSync(thuMuc(ma), { recursive: true }); writeFileSync(join(thuMuc(ma), ten), noi); };
   const dungTep = (n, r, ngay, dd) => xuatTheoMau(goc, n.ma_don_vi, moHinh(n, r, ngay), dd);
-  const kho = dangKyPhien({ db, route, goc, dungTep, ghiTepDia });
+  const lenhAi = () => process.env.HOI_DAP_CLAUDE || H.ai.lenh;
+  const coNgoai = () => !!H.ngoai?.bat && lenhAi() !== "tat";
+  const kho = dangKyPhien({ db, route, goc, dungTep, ghiTepDia, coNgoai });
   const tenGoc = (n, mo) => `${mo.ten_tep}-${createHash("sha256").update(JSON.stringify(mo)).digest("hex").slice(0, 8)}-u${n.id}`;
 
   // Xuất từ lượt đã lưu: dùng đúng ngày của lượt hỏi; bản xem HTML chỉ dựng khi bấm xem.
   async function xuatTuPhien(n, b) {
     const t = kho.tinCua(n, b.tin), r = JSON.parse(t.du_lieu), dd = b.dinh_dang;
-    if (t.loai !== "dap" || !r.y_chinh.length) throw loi("Không có nội dung để xuất.", 422);
+    if (t.loai !== "dap" || !(r.y_chinh.length || r.ngoai?.tra_loi.length)) throw loi("Không có nội dung để xuất.", 422);
     const mo = moHinh(n, r, t.ngay), ten = `${tenGoc(n, mo)}.${dd}`;
     ghiTepDia(n.ma_don_vi, ten, await dungTep(n, r, t.ngay, dd));
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "bo-nao.xuat", doiTuong: dd });
@@ -190,6 +200,30 @@ export function dangKyHoiDap({ db, route, goc }) {
     return { ten, kich_thuoc: statSync(join(dir, ten)).size, dinh_dang: dd, tieu_de: mo.tieu_de, xem_url: url(dd === "pdf" ? ten : `${goc_}.html`), tai_url: `${url(ten)}&tai=1` };
   }
 
+  // Nguồn ngoài cho MỘT lượt đã lưu: câu hỏi lấy từ máy chủ, không nhận chữ từ trình duyệt. Lỗi thì không lưu, hỏi lại được.
+  const dangTim = new Map(); // lượt đang tìm → lời hứa, bấm hai lần không gọi hai lần
+  async function hoiNgoai(n, b = {}) {
+    yeuCau(n.vai_tro !== "quan_tri", "Quản trị hệ thống không tra cứu nội dung.");
+    if (!coNgoai()) throw loi("Nguồn ngoài đang tắt.", 409);
+    const t = kho.tinCua(n, b.tin);
+    if (t.loai !== "dap") throw loi("Lượt này không hỏi được nguồn ngoài.", 422);
+    const r = JSON.parse(t.du_lieu);
+    if (r.ngoai) return r.ngoai;
+    const cong = kiemTraNap({ do_mat: "noi-bo", noi_dung: r.cau });
+    if (!cong.ok) throw loi("Câu hỏi có dấu hiệu nội dung mật — không gửi ra Internet.", 422);
+    if (!dangTim.has(t.id)) dangTim.set(t.id, (async () => {
+      nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "bo-nao.hoi-ngoai" }); // ghi TRƯỚC khi gửi; không ghi nội dung
+      try {
+        const kq = await timNgoai({ cau: r.cau, hom: dinhDangVN(homNay()), cfg: H.ngoai, lenh: lenhAi() });
+        kho.capNhatTin(t.id, { ...JSON.parse(kho.tinCua(n, t.id).du_lieu), ngoai: kq });
+        return kq;
+      } catch (e) {
+        throw loi(`Chưa lấy được nguồn ngoài (${LY_DO[e.message] ?? "trợ lý AI không trả lời được"}). Phần bộ não ở trên vẫn dùng được.`, 422);
+      } finally { dangTim.delete(t.id); }
+    })());
+    return dangTim.get(t.id);
+  }
+
   function tep(n, ten) {
     yeuCau(n.vai_tro !== "quan_tri", "Không có quyền.");
     if (!TEN_HOP_LE.test(ten ?? "") || !ten.endsWith(`-u${n.id}.${ten.split(".").pop()}`)) throw loi("Không tìm thấy tệp (hoặc không phải của bạn).", 404);
@@ -199,6 +233,7 @@ export function dangKyHoiDap({ db, route, goc }) {
   }
 
   route("POST", "/api/bo-nao/hoi", ({ nguoi, body }) => hoi(nguoi, body));
+  route("POST", "/api/bo-nao/hoi-ngoai", ({ nguoi, body }) => hoiNgoai(nguoi, body));
   route("POST", "/api/bo-nao/xuat", ({ nguoi, body }) => xuat(nguoi, body));
   route("GET", "/api/bo-nao/tep", ({ nguoi, query }) => tep(nguoi, query.ten));
   return kho;

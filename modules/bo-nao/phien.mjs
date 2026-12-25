@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS bn_idx_tep ON bn_tep(tin_id);
 `;
 
 /** `dungTep(n, r, ngay, dinh_dang)` → Buffer|string: dựng lại tệp tra cứu từ câu trả lời đã lưu. */
-export function dangKyPhien({ db, route, goc, dungTep, ghiTepDia }) {
+export function dangKyPhien({ db, route, goc, dungTep, ghiTepDia, coNgoai = () => false }) {
   db.exec(SCHEMA_PHIEN);
   const H = cfgNao.phien;
   const thuMuc = (ma) => join(goc, "OUTPUT", ma, "bo-nao-tra-cuu");
@@ -49,6 +49,9 @@ export function dangKyPhien({ db, route, goc, dungTep, ghiTepDia }) {
       .run(id, hien, loai, JSON.stringify(duLieu), hanChe ? 1 : 0, homNay(), luc).lastInsertRowid);
     return { phien_id: id, tin };
   }
+
+  /** Ghi đè nội dung một lượt (đã qua tinCua), vd thêm phần nguồn ngoài. */
+  const capNhatTin = (tinId, duLieu) => db.prepare("UPDATE bn_tin SET du_lieu = ? WHERE id = ?").run(JSON.stringify(duLieu), tinId);
 
   // Lượt của chính người đó, còn đủ quyền xem.
   function tinCua(n, tinId) {
@@ -103,7 +106,7 @@ export function dangKyPhien({ db, route, goc, dungTep, ghiTepDia }) {
     chan(n);
     const tu = Math.max(0, Number(query.tu) || 0);
     const ds = db.prepare("SELECT id, ten, ghim, dung_luc FROM bn_phien WHERE nguoi_id = ? AND ma_don_vi = ? ORDER BY ghim DESC, dung_luc DESC LIMIT ? OFFSET ?").all(n.id, n.ma_don_vi, H.soMoiTrang + 1, tu);
-    return { ds: ds.slice(0, H.soMoiTrang).map((p) => ({ ...p, ten: tenHien(n, p.id, p.ten) })), con: ds.length > H.soMoiTrang, giu_thang: H.giuPhienThang };
+    return { ds: ds.slice(0, H.soMoiTrang).map((p) => ({ ...p, ten: tenHien(n, p.id, p.ten) })), con: ds.length > H.soMoiTrang, giu_thang: H.giuPhienThang, ngoai: coNgoai() };
   });
 
   route("GET", "/api/bo-nao/phien-chi-tiet", ({ nguoi: n, query }) => {
@@ -151,5 +154,5 @@ export function dangKyPhien({ db, route, goc, dungTep, ghiTepDia }) {
     return { _bin: readFileSync(duong), _loai: DINH_DANG[dd].loai, _ten: ten };
   });
 
-  return { ghiTin, tinCua, ghiTep, don };
+  return { ghiTin, tinCua, ghiTep, capNhatTin, don };
 }

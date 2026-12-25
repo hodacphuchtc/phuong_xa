@@ -9,6 +9,7 @@ import { taoMayChu } from "../app/server.mjs";
 import { nap } from "../app/seed-demo.mjs";
 import { anDanh, moAnDanh } from "../modules/core/an-danh.mjs";
 import { kiemTraLoi } from "../modules/bo-nao/tong-hop.mjs";
+import { locNguonNgoai } from "../modules/bo-nao/nguon-ngoai.mjs";
 
 // Máy chủ + vault GIẢ; “Claude” là một lệnh giả ghi lại đúng những gì nhận được rồi trả theo kịch bản.
 const GOC = fileURLToPath(new URL("..", import.meta.url));
@@ -148,4 +149,50 @@ test("ghi chú chi_cho (vd tài khoản đăng nhập): Chủ tịch xem đượ
   assert.ok(!existsSync(NHAN) || !nhan().vao.includes("ZXCVBN"));
   assert.match(JSON.stringify(r.nguon), /ZXCVBN/);
   assert.ok(r.nguon.some((x) => x.han_che));
+});
+
+// Giả dòng sự kiện stream-json của Claude khi bật WebSearch.
+const suKien = (ds, links = [{ title: "Trang chính thống", url: "https://vi-du.gov.vn/a" }]) =>
+  [JSON.stringify({ type: "user", tool_use_result: { results: [{ content: links }] } }), JSON.stringify({ type: "result", result: JSON.stringify({ tra_loi: ds }) })].join("\n");
+
+test("nguồn ngoài: đường dẫn AI tự bịa bị bỏ; không tìm kiếm thì không có gì", () => {
+  const duong = new Map([["https://vi-du.gov.vn/a", "A"]]);
+  const r = locNguonNgoai({ duong, chu: JSON.stringify({ tra_loi: [{ cau: "Ý có nguồn thật.", nguon: ["https://vi-du.gov.vn/a", "https://bia.example/x"] }, { cau: "Ý chỉ dẫn nguồn bịa.", nguon: ["https://bia.example/x"] }] }) }, 6);
+  assert.deepEqual(r.tra_loi, [{ cau: "Ý có nguồn thật.", nguon: [1] }]);
+  assert.deepEqual(r.nguon, [{ so: 1, tieu_de: "A", url: "https://vi-du.gov.vn/a" }]);
+  assert.equal(locNguonNgoai({ duong: new Map(), chu: JSON.stringify({ tra_loi: [{ cau: "Trả lời theo trí nhớ.", nguon: ["https://vi-du.gov.vn/a"] }] }) }, 6).tra_loi.length, 0);
+});
+
+test("nguồn ngoài: chỉ gửi câu hỏi đã che, không gửi bộ não; lưu vào phiên, mở lại và xuất được; người khác không dùng được", async () => {
+  kich("LOI");
+  const r = (await ct.post("/api/bo-nao/hoi", { cau: "phòng cháy chợ Zeta 0905 123 456", phien: 0 })).body;
+  assert.ok(r.tin);
+  assert.equal((await ct.post("/api/bo-nao/hoi-ngoai", { tin: r.tin })).status, 422); // AI lỗi: phần bộ não còn nguyên, hỏi lại được
+  kich(suKien([{ cau: "Quy định phòng cháy chợ công bố trên cổng nhà nước.", nguon: ["https://vi-du.gov.vn/a"] }]));
+  const k = await ct.post("/api/bo-nao/hoi-ngoai", { tin: r.tin, cau: "câu do trình duyệt bịa" });
+  assert.equal(k.status, 200, k.body.loi); assert.equal(k.body.tra_loi.length, 1);
+  const g = nhan();
+  assert.match(g.vao, /phòng cháy chợ Zeta/);
+  assert.doesNotMatch(g.vao, /QUYTOC|kinh phí|Kế hoạch|0905|bịa/);
+  assert.equal(g.args[g.args.indexOf("--tools") + 1], "WebSearch");
+  rmSync(NHAN, { force: true });
+  assert.equal((await ct.post("/api/bo-nao/hoi-ngoai", { tin: r.tin })).status, 200);
+  assert.equal(existsSync(NHAN), false, "đã có thì không tìm lại");
+  assert.equal((await vp.post("/api/bo-nao/hoi-ngoai", { tin: r.tin })).status, 404);
+  assert.equal((await (await ct.get(`/api/bo-nao/phien-chi-tiet?id=${r.phien_id}`)).json()).tin[0].du_lieu.ngoai.nguon[0].url, "https://vi-du.gov.vn/a");
+  const x = (await ct.post("/api/bo-nao/xuat", { tin: r.tin, dinh_dang: "html" })).body;
+  assert.match(await (await ct.get(x.tai_url)).text(), /Nguồn ngoài[\s\S]*vi-du\.gov\.vn\/a/);
+});
+
+test("nguồn ngoài khi bộ não không có: vẫn mở lại và xuất đủ 5 định dạng; lượt gọi bộ não không có công cụ", async () => {
+  kich([]);
+  const r = (await ct.post("/api/bo-nao/hoi", { cau: "phòng cháy chợ Zeta", phien: 0 })).body;
+  assert.equal(r.khong_co, true); assert.equal(nhan().args[nhan().args.indexOf("--tools") + 1], "");
+  assert.equal((await ct.post("/api/bo-nao/xuat", { tin: r.tin, dinh_dang: "html" })).status, 422);
+  kich(suKien([{ cau: "Thông tin công khai về phòng cháy chợ.", nguon: ["https://vi-du.gov.vn/a"] }]));
+  assert.equal((await ct.post("/api/bo-nao/hoi-ngoai", { tin: r.tin })).status, 200);
+  for (const dinh_dang of ["html", "docx", "xlsx", "pptx", "pdf"]) {
+    const x = await ct.post("/api/bo-nao/xuat", { tin: r.tin, dinh_dang });
+    assert.equal(x.status, 200, `${dinh_dang}: ${x.body.loi}`);
+  }
 });

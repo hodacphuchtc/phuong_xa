@@ -43,3 +43,4 @@ Cách 2 (tùy chọn): cài Google Drive cho máy tính trên Mac mini; thư m�
 
 - **25/12/2026 (giao diện chat):** một nút 📎 cho cả “nạp tài liệu” và “điền theo biểu mẫu”; tệp tạo ra hiện thành thẻ tệp (bấm để xem, ⬇ để tải); gõ “xuất file Word/Excel/PowerPoint/PDF” là tự tạo từ câu trả lời (`app/web/bn-yeu-cau.mjs`). 
 - **25/12/2026 (lưu phiên, GĐ 15, ADR-007):** `phien.mjs` — bảng `bn_phien`, `bn_tin`, `bn_tep`; chỉ cửa sổ chat (yêu cầu có trường `phien`) mới lưu; chỉ người tạo xem được; tệp tra cứu bị dọn thì tạo lại khi bấm; dọn theo `config/bo-nao.json → phien`. Giao diện: `app/web/bn-phien.mjs`. Mở lại phiên không khôi phục tệp đang hỏi riêng.
+- **25/12/2026 (nguồn ngoài, GĐ 16, ADR-008):** `nguon-ngoai.mjs` + `POST /api/bo-nao/hoi-ngoai {tin}` — gọi riêng sau phần bộ não, chỉ gửi câu hỏi đã che (tên đứng trơ không che được), chỉ công cụ WebSearch, hàng đợi riêng; chỉ giữ ý có đường dẫn thật. Cấu hình `config/bo-nao.json → hoiDap.ngoai`.

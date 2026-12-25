@@ -23,14 +23,14 @@ function theoDot(hop, lay, dong, trong) {
 }
 
 /** `moPhien(id)`, `phienMoi()`, `dangMo()` do cửa sổ chat cung cấp. Trả { cot, thanh, lamMoi }. */
-export function khungPhien({ moPhien, phienMoi, dangMo }) {
+export function khungPhien({ moPhien, phienMoi, dangMo, khiTai }) {
   const dsCot = h("div", { class: "bnc-ds" }, dangTai("Đang tải phiên…"));
   const cacDs = new Set();
   // Danh sách trong hộp thoại đã đóng thì bỏ, không gọi máy chủ cho nó nữa.
   const lamMoi = () => { for (const d of cacDs) { if (d.vung !== dsCot && !d.vung.isConnected) cacDs.delete(d); else d.them(true).catch(loiHien); } };
   const ghiChuHan = new Set(); let giuThang = 0;
   const ghiHan = (dau = "") => { const e = h("p", { class: "nho" }); const ve = () => { e.textContent = dau + (giuThang ? `Phiên không ghim tự xóa sau ${giuThang} tháng không dùng.` : ""); }; ve(); ghiChuHan.add(ve); return e; };
-  const layPhien = async (tu) => { const r = await get(`/api/bo-nao/phien?tu=${tu}`); giuThang = r.giu_thang; for (const ve of ghiChuHan) ve(); return r; };
+  const layPhien = async (tu) => { const r = await get(`/api/bo-nao/phien?tu=${tu}`); giuThang = r.giu_thang; khiTai?.(r); for (const ve of ghiChuHan) ve(); return r; };
 
   function hoiTen(p) {
     const o = h("input", { type: "text", maxlength: 60, value: p.ten, "aria-label": "Tên phiên" });
