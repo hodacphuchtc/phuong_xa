@@ -55,6 +55,8 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 4. **Đã đo, đừng đo lại:** thử 10 câu hỏi (đúng văn bản đầu / top 5): 1 văn bản = 1 ghi chú 1/10, 4/10; tách theo Điều 4/10, 7/10; thêm xếp hạng BM25 (mô phỏng) 7/10, 10/10. Bản quét của Chính phủ/Đảng OCR được bằng Vision `vi-VT` tại chỗ. Claude nền đọc 1 PDF ~10 giây; cổng nhà nước không có RSS; Google News RSS ~50 bài/90 ngày.
 5. **Cạm bẫy:** (a) **NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có văn bản gốc).** (b) macOS không phân biệt hoa/thường: tạo `BO_NAO/chung/tinh-tp/...` sẽ lọt vào `BO_NAO/CHUNG` → phường nào cũng đọc; phải chuyển 3 tầng trước. (c) PDF luật có chữ Unicode tách dấu + số chú thích trước "Điều" → chuẩn hóa NFKC, kiểm dãy Điều liên tục; docx Công báo đọc bằng `unzip -p f 'word*document.xml'`. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) lệnh thử đặt `KHONG_GHI_BO_NAO=1`; `seed:lam-lai` xóa DB thật; mẫu `config/loi-chuc.json` sửa xong phải kickstart. (f) không đăng nhập FB/GPM để cào. (g) không có `npm run plan:tien-do`.
 6. **Lệnh:** `npm run check` · `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940) · xem `data/giam-sat.log`, `data/du-phong.log`.
+7. **Phiên vận hành 25/12 (song song):** (a) **hệ thống DÙNG THẬT** — đã xóa dữ liệu thử (nhân sự, công việc, chỉ tiêu, báo cáo, họp, văn bản) và đơn vị thử; chỉ còn 3 tài khoản hoạt động (quản trị + 2 quyền Chủ tịch), 5 tài khoản phó/văn phòng/trưởng phòng đã KHÓA (`hoat_dong=0`, mở lại được) → 8.7 chỉ cần khi mở lại; bản sao trước khi xóa `data/sao-luu/truoc-don-20261225/`; 5 ghi chú bộ não cũ GIỮ (CEO: dữ liệu thật). (b) Web không tự lên sau khởi động vì **tự đăng nhập không chạy** (25/12: bật 11:25, đăng nhập 15:29, chưa rõ vì sao) → máy chủ dự phòng đã cài, nghiệm thu = khởi động lại, không đăng nhập, mở web bằng 4G.
+
 
 ## TRẠNG THÁI (cập nhật 25/12/2026)
 
@@ -90,10 +92,12 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 | 19/12/2026 | Giao việc theo file: AI chỉ ĐỀ XUẤT → "Chờ duyệt", chỉ Chủ tịch/Phó duyệt (`coThe.duyetGiao`); AI = luật + Claude nền (thư mục tạm ngoài dự án, chỉ Read, không gửi họ tên nhân sự, hạn chế→không gọi AI) | CEO chốt 19/12: máy đề xuất có thể sai |
 | 19/12/2026 | Xóa việc = ẩn hẳn (cột `da_xoa`, giữ vết DB, không hiện/thống kê); chỉ Chủ tịch/Phó | CEO: "coi như công việc đó không tồn tại" |
 | 19/12/2026 | Mọi nhập/xử lý phải có chỉ báo "đang xử lý" + file mẫu tải về; hộp thoại ✕ góc phải | CEO — rule `giao-dien.md` 13–14 |
+| 25/12/2026 | Thêm LaunchDaemon DỰ PHÒNG (chỉ chạy khi chưa đăng nhập) — thay quyết định 21/12 "không dùng LaunchDaemon"; CEO tự chạy lệnh cài | Tự đăng nhập không chạy nên web ngừng 4 giờ |
+| 25/12/2026 | Bắt đầu dùng thật: xóa dữ liệu chạy thử, khóa 5 tài khoản chưa dùng | CEO: dữ liệu thử không được lẫn vào dữ liệu thật |
 
 ## CẢNH BÁO / CẠM BẪY (đã trả giá, đừng lặp lại)
 
 - **Máy canh cô lập từng bắt lỗi giả trong chính văn bản quy tắc** (ví dụ link thoát vault viết nguyên văn bị coi là vi phạm): ví dụ trong ghi chú vault phải mô tả bằng lời, không viết cú pháp link thoát.
 - **Repo GitHub CÔNG KHAI: không đưa ID/URL chia sẻ (thư mục Drive…), token, dữ liệu thật vào tệp được commit** — để ở `config/*.local.json`/env (gitignore); gitleaks chặn commit là đúng, đừng `--no-verify`.
-- (chưa có thêm — mỗi lần trả giá, ghi 1 dòng: **bài học in đậm** + vì sao, để session sau
-  không lặp lại)
+- **`data/app.db` là DỮ LIỆU THẬT từ 25/12: cấm `npm run seed:lam-lai`; thử nghiệm trên bản sao (`VACUUM INTO`, không `cp` vì dữ liệu mới nằm ở tệp WAL).**
+- **Đường dẫn dự án có dấu cách: dùng `fileURLToPath`, không `new URL(...).pathname`** — bộ giám sát đã ghi nhật ký lạc thư mục mà không báo lỗi.
