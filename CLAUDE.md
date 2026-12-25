@@ -49,22 +49,21 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 
 ## BÀN GIAO PHIÊN GẦN NHẤT (25/12/2026 — ghi đè mỗi phiên)
 
-1. **Vừa xong:** (a) tra cứu + tải văn bản pháp luật cho Chủ tịch phường (73 đầu văn bản, 68 có tệp chính, 121 tệp) vào `OUTPUT/CHUNG/van-ban-phap-luat/{quoc-gia,da-nang}/` + `OUTPUT/huong-tra/van-ban-phap-luat/` (gitignore, KHÔNG thuộc hạng mục PLAN). **Chưa nạp bộ não.** (b) đã push `e63d514`: máy chủ dự phòng khi chưa đăng nhập (đã cài, CHƯA nghiệm thu — `docs/sop/KHOI-DONG-LAI-MAY.md`).
-2. **Đang dở:** (a) văn bản pháp luật — chờ CEO quyết 3 việc trong `OUTPUT/huong-tra/van-ban-phap-luat/BAO-CAO-PHUONG-AN-BO-NAO.md` mục 5 (đợt 1: 38 văn bản, 33 tách đủ Điều; đổi sang 1 Điều = 1 ghi chú + nâng xếp hạng tìm; bố cục 3 tầng). Danh mục: `DANH-MUC-VAN-BAN.csv`. (b) **phiên Claude khác đang làm GĐ 13/14** (`modules/bo-nao/`, `modules/core/mau/`, PLAN.md chưa commit) — đừng gom. (c) cũ: icon 3D · 8.6 · 8.7 · 9.9 · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · đo 360/390 px; còn `window.confirm` ở `trang-ns.mjs`, `trang-gf.mjs`.
-3. **Chặn NGƯỜI/NGOÀI:** 3 quyết định ở mục 2a · nghiệm thu GĐ 10–14 trên web thật · khởi động lại không đăng nhập để nghiệm thu máy chủ dự phòng · token Telegram · email tài khoản (8.7) · chốt 9.4/9.9 · dữ liệu thật của Phường.
-4. **Đã đo, đừng đo lại:** thử 10 câu hỏi (đúng văn bản đầu / top 5): 1 văn bản = 1 ghi chú 1/10, 4/10; tách theo Điều 4/10, 7/10; thêm xếp hạng BM25 (mô phỏng) 7/10, 10/10. Bản quét của Chính phủ/Đảng OCR được bằng Vision `vi-VT` tại chỗ. Claude nền đọc 1 PDF ~10 giây; cổng nhà nước không có RSS; Google News RSS ~50 bài/90 ngày.
-5. **Cạm bẫy:** (a) **NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có văn bản gốc).** (b) macOS không phân biệt hoa/thường: tạo `BO_NAO/chung/tinh-tp/...` sẽ lọt vào `BO_NAO/CHUNG` → phường nào cũng đọc; phải chuyển 3 tầng trước. (c) PDF luật có chữ Unicode tách dấu + số chú thích trước "Điều" → chuẩn hóa NFKC, kiểm dãy Điều liên tục; docx Công báo đọc bằng `unzip -p f 'word*document.xml'`. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) lệnh thử đặt `KHONG_GHI_BO_NAO=1`; `seed:lam-lai` xóa DB thật; mẫu `config/loi-chuc.json` sửa xong phải kickstart. (f) không đăng nhập FB/GPM để cào. (g) không có `npm run plan:tien-do`.
-6. **Lệnh:** `npm run check` · `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940) · xem `data/giam-sat.log`, `data/du-phong.log`.
-7. **Phiên vận hành 25/12 (song song):** (a) **hệ thống DÙNG THẬT** — đã xóa dữ liệu thử (nhân sự, công việc, chỉ tiêu, báo cáo, họp, văn bản) và đơn vị thử; chỉ còn 3 tài khoản hoạt động (quản trị + 2 quyền Chủ tịch), 5 tài khoản phó/văn phòng/trưởng phòng đã KHÓA (`hoat_dong=0`, mở lại được) → 8.7 chỉ cần khi mở lại; bản sao trước khi xóa `data/sao-luu/truoc-don-20261225/`; 5 ghi chú bộ não cũ GIỮ (CEO: dữ liệu thật). (b) Web không tự lên sau khởi động vì **tự đăng nhập không chạy** (25/12: bật 11:25, đăng nhập 15:29, chưa rõ vì sao) → máy chủ dự phòng đã cài, nghiệm thu = khởi động lại, không đăng nhập, mở web bằng 4G.
-
+1. **Vừa xong:** (a) GĐ 13 + 14.1–14.2 (hỏi–đáp bộ não kiểu chat, mẫu tài liệu có logo Phường, Excel) — push `9137301`, **đang chạy web thật**. (b) 14.3 đính kèm biểu mẫu → thống kê, điền, tải về — push `8f92ae1`, **CHƯA khởi động lại máy chủ**. (c) phiên khác: máy chủ dự phòng `e63d514` (chưa nghiệm thu), tải 73 văn bản pháp luật vào `OUTPUT/` (chưa nạp bộ não).
+2. **Đang dở:** (a) 14.3: chờ duyệt kickstart (nút 📋 đã hiện trên web nhưng bấm báo lỗi vì `app/web` phục vụ ngay còn máy chủ chạy bản 17:19). (b) Kho văn bản chung: 3 quyết định ở `OUTPUT/huong-tra/van-ban-phap-luat/BAO-CAO-PHUONG-AN-BO-NAO.md` mục 5 (danh mục `DANH-MUC-VAN-BAN.csv`; đợt 1: 38 văn bản, tách theo Điều). (c) cũ: icon 3D · 8.6 · 8.7 · 9.9 · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · 13.3; còn `window.confirm` ở `trang-ns.mjs`, `trang-gf.mjs`.
+3. **Chặn NGƯỜI/NGOÀI:** kickstart + một biểu mẫu thật của Phường · nghiệm thu GĐ 10–14 trên web (Office thật) · 3 quyết định mục 2b · 13.3 (gửi ảnh văn bản cho AI) · khởi động lại máy không đăng nhập để nghiệm thu máy chủ dự phòng · token Telegram (token cũ từng hiện trong phiên — xoay) · dữ liệu thật của Phường.
+4. **Đã đo, đừng đo lại:** tìm văn bản pháp luật (10 câu, đúng đầu / top 5): 1 ghi chú/văn bản 1/10, 4/10; tách theo Điều 4/10, 7/10; + BM25 mô phỏng 7/10, 10/10. Bản quét Chính phủ/Đảng OCR được bằng Vision `vi-VT`. Claude nền đọc 1 PDF ~10 giây, trả lời hỏi–đáp ~4 giây. Cổng nhà nước không có RSS.
+5. **Cạm bẫy:** (a) NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có bản gốc). (b) macOS không phân biệt hoa/thường: `BO_NAO/chung/…` sẽ lọt vào `BO_NAO/CHUNG` → mọi phường đọc; phải chuyển 3 tầng trước. (c) PDF luật: chuẩn hóa NFKC, kiểm dãy Điều liên tục. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) Test “hỏi–đáp: có nguồn…” đỏ từ trước (đọc vault thật) — bản commit chạy riêng đạt 163/163. (f) Điền biểu mẫu: xem `modules/bo-nao/OVERVIEW.md` mục 5.
+6. **Lệnh:** `npm run check` · `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940, xin phép trước) · xem `data/giam-sat.log`, `data/du-phong.log`. Đừng `launchctl print` không lọc (lộ token).
+7. **Vận hành:** **DÙNG THẬT từ 25/12** — chỉ 3 tài khoản hoạt động (5 tài khoản phó/văn phòng/trưởng phòng đã khóa); bản sao trước khi dọn `data/sao-luu/truoc-don-20261225/`. Tự đăng nhập sau khởi động chưa chạy → máy chủ dự phòng (`docs/sop/KHOI-DONG-LAI-MAY.md`).
 
 ## TRẠNG THÁI (cập nhật 25/12/2026)
 
-**Đã xong:** bộ khung dự án · cô lập bộ não theo cây 3 cấp (ADR-002/004) · thương hiệu + giao diện điện thoại · web thật chutich.agentceo.vn (cổng 3940, giám sát 60 giây) · các giai đoạn đã tick trong `PLAN/PLAN.md` (48/65 ô ngày 25/12).
+**Đã xong:** bộ khung · cô lập bộ não 3 cấp (ADR-002/004) · thương hiệu + giao diện điện thoại · web thật chutich.agentceo.vn (giám sát 60 giây) · hỏi–đáp bộ não kiểu chat (ADR-006) · mẫu tài liệu có logo Phường · các hạng mục đã tick trong `PLAN/PLAN.md`.
 
-**Đang dở:** GĐ 13–14 (hỏi–đáp bộ não, mẫu tài liệu) · kho văn bản chung cho bộ não (chờ duyệt) · bot Telegram thật (1.3) · đo trên văn bản/mẫu báo cáo thật (2.2, 3.2) · 5.1.
+**Đang dở:** 14.3 (chờ khởi động lại) · kho văn bản chung (chờ 3 quyết định) · bot Telegram thật (1.3) · đo trên văn bản/mẫu báo cáo thật (2.2, 3.2) · 5.1.
 
-**Bước tiếp theo:** (1) CEO trả lời 3 quyết định bộ não → viết công cụ nạp kho chung (tách Điều/khoản) + nâng xếp hạng, thử lại 10 câu trước khi nạp thật. (2) Lấy văn bản Luật NSNN 59/2026 và các văn bản còn thiếu. (3) Nghiệm thu GĐ 13–14 + máy chủ dự phòng.
+**Bước tiếp theo:** (1) Duyệt kickstart → thử 14.3 bằng biểu mẫu thật. (2) CEO trả lời 3 quyết định → công cụ nạp kho chung + nâng xếp hạng, thử lại 10 câu. (3) Nghiệm thu GĐ 13–14 + máy chủ dự phòng.
 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
@@ -94,6 +93,7 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 | 19/12/2026 | Mọi nhập/xử lý phải có chỉ báo "đang xử lý" + file mẫu tải về; hộp thoại ✕ góc phải | CEO — rule `giao-dien.md` 13–14 |
 | 25/12/2026 | Thêm LaunchDaemon DỰ PHÒNG (chỉ chạy khi chưa đăng nhập) — thay quyết định 21/12 "không dùng LaunchDaemon"; CEO tự chạy lệnh cài | Tự đăng nhập không chạy nên web ngừng 4 giờ |
 | 25/12/2026 | Bắt đầu dùng thật: xóa dữ liệu chạy thử, khóa 5 tài khoản chưa dùng | CEO: dữ liệu thử không được lẫn vào dữ liệu thật |
+| 25/12/2026 | Trợ lý AI chỉ ghép lời / chỉ chỗ cần điền; số liệu do máy đếm và kiểm nguyên văn; đoạn “chỉ Chủ tịch” chỉ gửi AI khi Chủ tịch hỏi — ADR-006 | CEO duyệt: trả lời tự nhiên nhưng không bịa |
 
 ## CẢNH BÁO / CẠM BẪY (đã trả giá, đừng lặp lại)
 
@@ -101,3 +101,4 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - **Repo GitHub CÔNG KHAI: không đưa ID/URL chia sẻ (thư mục Drive…), token, dữ liệu thật vào tệp được commit** — để ở `config/*.local.json`/env (gitignore); gitleaks chặn commit là đúng, đừng `--no-verify`.
 - **`data/app.db` là DỮ LIỆU THẬT từ 25/12: cấm `npm run seed:lam-lai`; thử nghiệm trên bản sao (`VACUUM INTO`, không `cp` vì dữ liệu mới nằm ở tệp WAL).**
 - **Đường dẫn dự án có dấu cách: dùng `fileURLToPath`, không `new URL(...).pathname`** — bộ giám sát đã ghi nhật ký lạc thư mục mà không báo lỗi.
+- **`app/web/` phục vụ ngay khi lưu, còn `app/`/`modules/` chỉ đổi sau kickstart** — sửa giao diện gọi API mới sẽ làm web thật hỏng nút cho tới khi khởi động lại; làm phần máy chủ trước, giao diện sau cùng.

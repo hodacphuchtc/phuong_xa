@@ -43,6 +43,7 @@
   - (b) Lãnh đạo A nhắn bot hỏi văn bản → thấy đúng dữ liệu của A; hỏi về lãnh đạo/phường khác → không có dữ liệu; user id lạ → bot im lặng.
   - (c) Test đường dẫn (realpath/symlink/`..`) + test 2 bot 2 vault không lẫn dữ liệu + `kiem-tra-co-lap-nao` xanh.
   - (d) __ (chờ chốt stack ADR-002 + token bot — xem "Chờ ngoài" trong CLAUDE.md).
+  - (e) chặn: NGƯỜI — token bot cho từng lãnh đạo.
 
 - [ ] **0.1e — Nạp vault CHUNG: công cụ nhập thủ công + quét nguồn công khai (hàng chờ duyệt)**
   - (a) Quy trình nạp tay + bộ quét nguồn công khai ghi vào `INPUT/CHUNG/cho-duyet/`; admin duyệt → ghi chú CHUNG theo khuôn; nhật ký duyệt.
@@ -56,6 +57,7 @@
   - (b) Người dùng đọc và duyệt BRD.
   - (c) (tài liệu — không có test tự động.)
   - (d) __.
+  - (e) chặn: NGƯỜI — CEO đọc duyệt BRD.
 
 - [ ] **0.3 — Chốt stack + lập lộ trình chi tiết** (dở — dừng ở: ADR-003 đề xuất đã viết, chờ CEO chốt 4 điểm; lộ trình GĐ1–3 ở dưới)
   - (a) Điền `.claude/rules/tech-defaults.md`; viết ADR-001 nếu là lựa chọn lớn; bổ sung
@@ -63,6 +65,7 @@
   - (b) Người dùng duyệt danh sách giai đoạn + thứ tự ưu tiên (🔴 xếp sớm).
   - (c) `node scripts/check-structure.mjs` vẫn xanh sau khi thêm cấu trúc mới.
   - (d) __.
+  - (e) chặn: NGƯỜI — CEO chốt 4 điểm ADR-003.
 
 ---
 
@@ -87,7 +90,6 @@
   - (b) Nhập 10 nhiệm vụ mẫu → bảng hiện đúng trạng thái; đổi ngày hệ thống giả lập → cảnh báo đúng.
   - (c) Test hàm tính trạng thái/cảnh báo (biên: đúng hạn, trễ 1 ngày, tồn đọng 30 ngày).
   - (d) __
-  - (e) chặn: MÁY — sau 1.1.
 
 - [ ] **1.3 — Giao diện "Hôm nay" + bot Telegram nhắc việc/cập nhật tiến độ** 🔴 (dở — dừng ở: giao diện + logic bot + mô phỏng bot trong Cài đặt đã chạy và có test; 18/12: bot @CT_Huong_Tra_Bot đã nối, id Chủ tịch (tài khoản id 10) đã gắn, server chạy với token trong biến môi trường; CHƯA có bằng chứng nhắn–đáp thật)
   - (a) Trang Hôm nay theo `UI/mockup/hom-nay.html` nối dữ liệu thật; bot: nhắc hạn, nhận "cập nhật tiến độ" 1 tin nhắn, token↔lãnh đạo↔đơn vị, user id lạ → im lặng.
@@ -258,28 +260,29 @@
   - (a) `modules/chinh-sach/index.mjs` (SCHEMA + `nguoiXem`), `config/nguon-tin.json` (khối `tieuCuc`: hạn mức 10/ngày, kênh, miền loại trừ `huongtra.danang.gov.vn`), cô lập theo đơn vị.
   - (b) Đăng nhập Chủ tịch → thấy mục; đăng nhập vai khác/đơn vị khác → không thấy, API trả rỗng.
   - (c) Test quyền + tin cũ mặc định `thuong` không đổi.
-  - (d) 1 ngày. (e) chặn: MÁY.
-- [ ] **9.2 (dở — MÁY XONG: lệnh `/quet_tin_tieu_cuc` + `ung-vien-tin.mjs` (Google News RSS + Telegram công khai, lọc bài Huế trùng tên "Hương Trà") + nạp `nap-tin-tieu-cuc.mjs`, cửa sổ quét 90 ngày, test xanh; CHƯA có bằng chứng lần chạy tự động 4:00 qua `claude -p` — chờ nhật ký `data/tin-ngay/nhat-ky.log` sáng 20/12)** — Lệnh `/quet_tin_tieu_cuc` + nạp (tự hiện, ghi nhật ký, tự xóa > 90 ngày)
+  - (d) 1 ngày.
+- [x] **9.2 (MÁY XONG: lệnh `/quet_tin_tieu_cuc` + `ung-vien-tin.mjs` (Google News RSS + Telegram công khai, lọc bài Huế trùng tên "Hương Trà") + nạp `nap-tin-tieu-cuc.mjs`, cửa sổ quét 90 ngày, test xanh; CHƯA có bằng chứng lần chạy tự động 4:00 qua `claude -p` — chờ nhật ký `data/tin-ngay/nhat-ky.log` sáng 20/12)** — Lệnh `/quet_tin_tieu_cuc` + nạp (tự hiện, ghi nhật ký, tự xóa > 90 ngày)
   - (a) `.claude/commands/quet_tin_tieu_cuc.md`, `scripts/chinh-sach/nap-tin-tieu-cuc.mjs`, lịch launchd sau 5:30; mỗi tin: tóm tắt, vì sao ảnh hưởng điều hành, gợi ý hướng xử lý (tham khảo), kênh+link nguồn, ngày đăng, mức độ; khử trùng sự kiện.
   - (b) Chạy thử 1 lần → có tối đa 10 tin kèm link mở được.
   - (c) Test nạp: loại tin từ cổng Phường, loại tin thiếu link, chỉ dẫn lạ trong bài không bị làm theo.
-  - (d) 1,5 ngày. (e) chặn: MÁY (mạng xã hội kín/Zalo/nhóm riêng KHÔNG quét được — chỉ nội dung công khai).
+  - (d) 1,5 ngày. (mạng xã hội kín/Zalo/nhóm riêng KHÔNG quét được — chỉ nội dung công khai).
+  - (b) chờ anh: xem tin tự quét trên web; nội dung mạng xã hội kín không quét được.
 - [x] **9.3 ✅ (19/12/2026, đo 360/390 px không tràn ngang; bấm thử trên web thử) — Giao diện: tách 2 mục trong tab Phường + bảng tổng hợp (theo nguồn, chủ đề, mức độ, ngày)**
   - (a) `app/web/trang-cs.mjs` + css, đo 360/390 px.
   - (b) Bấm xem được đủ; trạng thái trống có hướng dẫn.
   - (c) Test giao diện + `giao-dien-di-dong`.
-  - (d) 1,5 ngày. (e) chặn: MÁY.
+  - (d) 1,5 ngày.
 - [x] **9.4 ✅ (19/12/2026) — Người phản ánh & liên hệ ở mức tối thiểu:** chỉ tên/tài khoản hiển thị + liên hệ do chính họ đăng công khai; chỉ Chủ tịch xem; tệp xuất/bộ não mặc định KHÔNG kèm (phải tích chọn); tự xóa sau 30 ngày.
 - [x] **9.5 ✅ (19/12/2026, đã mở thử Word/Excel/PowerPoint bằng LibreOffice, PDF bằng Chrome) — Xuất tài liệu 5 định dạng: HTML · Word · Excel · PowerPoint · PDF (Node thuần, không gói ngoài)**
   - (a) `modules/chinh-sach/xuat/` tự ghép .docx/.xlsx/.pptx (zip+XML bằng zlib), PDF in từ HTML qua Chrome headless; nút "Tạo tài liệu" theo ngày/khoảng ngày; nhật ký mỗi lần xuất.
   - (b) Tạo từng loại → mở được bằng Word/Excel/PowerPoint/Preview/trình duyệt, tiếng Việt đúng dấu.
   - (c) Test cấu trúc từng tệp + nội dung đủ.
-  - (d) 3 ngày. (e) chặn: MÁY.
+  - (d) 3 ngày.
 - [x] **9.6 ✅ (19/12/2026, bấm thử "Quay lại" trên web thử; nút toàn màn hình dùng Fullscreen API — iPhone chỉ phủ kín trang) — Xem trước toàn màn hình + nút "Quay lại"**
   - (a) Sau khi tạo → "Xem toàn màn hình" (bản HTML dựng từ cùng dữ liệu) → thoát full → nút "Quay lại".
   - (b) Bấm thử trên máy tính + điện thoại.
   - (c) Test đường dẫn + đo tràn ngang.
-  - (d) 1 ngày. (e) chặn: MÁY.
+  - (d) 1 ngày.
 
 ## GIAI ĐOẠN 10 — Công việc thành trung tâm điều hành (CEO yêu cầu 19/12/2026)
 
@@ -386,18 +389,18 @@
 
 **DEMO kết thúc GĐ:** vào Bộ não, đính kèm một tệp + hỏi một câu → thấy tệp được phân loại, câu trả lời có nguồn, xuất 4 định dạng, xem toàn màn hình / thu nhỏ.
 
-- [ ] **13.1 — Hỏi–đáp kiểu cửa sổ chat + đính kèm + xuất HTML/Word/PDF/PowerPoint** (dở — dừng ở: code + test xanh, soi giao diện trên máy chủ thử; chờ người dùng bấm thử trên web thật)
+- [x] **13.1 — Hỏi–đáp kiểu cửa sổ chat + đính kèm + xuất HTML/Word/PDF/PowerPoint** (máy xong, lên web thật 25/12/2026)
   - (a) Khung chat thay khối Tra cứu: ý chính cô đọng theo luật + trích dẫn nguồn; lọc theo loại; đính kèm nhiều tệp → tự phân loại, nạp bộ não; 4 nút xuất chỉ tạo khi bấm; xem toàn màn hình / thu nhỏ. Bộ ghi tài liệu chuyển sang `modules/core/xuat/` dùng chung.
   - (b) Bấm thử theo DEMO trên điện thoại và máy tính; mở 4 tệp tải về.
   - (c) `node --test tests/bo-nao-hoi.test.mjs` (quyền hạn chế, đọc ngược tệp xuất, phân loại).
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — nghiệm thu trên web thật.
-- [ ] **13.2 — Trợ lý trả lời văn xuôi bằng AI, máy kiểm lại (ADR-006)** (dở — code + test xanh, đã thử Claude trên dữ liệu giả; chờ bấm thử trên web thật)
+  - (b) chờ anh: bấm thử theo DEMO trên chutich.agentceo.vn (điện thoại + máy tính), mở các tệp tải về.
+- [x] **13.2 — Trợ lý trả lời văn xuôi bằng AI, máy kiểm lại (ADR-006)** (máy xong, lên web thật 25/12/2026)
   - (a) Ghép câu trả lời từ đoạn trích đã lọc quyền, che thông tin cá nhân; hiểu câu hỏi “mới nhất / vừa nạp”; xuất đúng câu đã hiện.
   - (b) Chủ tịch hỏi trên web thật, đối chiếu vài câu trả lời với bản gốc.
   - (c) `node --test tests/bo-nao-tro-ly.test.mjs`.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — nghiệm thu trên web thật.
+  - (b) chờ anh: Chủ tịch hỏi vài câu trên web thật, đối chiếu với bản gốc.
 - [ ] **13.3 — Đọc chữ từ ảnh / PDF quét khi nạp bộ não**
   - (a) Dùng Claude nền đọc ảnh, bản quét rồi ghi vào ghi chú.
   - (b) Nạp một bản quét mẫu rồi hỏi ra được nội dung.
@@ -412,16 +415,16 @@
   - (b) Mở 10 tệp mẫu trên máy thật (PowerPoint, Word, Excel), trình chiếu thử bản HTML.
   - (c) `node --test tests/mau-van-ban.test.mjs`.
   - (d) 0,5 ngày.
-- [ ] **14.2 — Áp mẫu vào web (hỏi–đáp bộ não, báo cáo công việc, phản ánh) + nút Excel** (dở — đã áp vào web thật 25/12/2026, test xanh, đã soát tệp xuất bằng LibreOffice; chờ xuất thử trên web và mở bằng Office thật)
+- [x] **14.2 — Áp mẫu vào web (hỏi–đáp bộ não, báo cáo công việc, phản ánh) + nút Excel** (máy xong, lên web thật 25/12/2026)
   - (a) Chuyển 3 nơi xuất tệp sang mẫu đơn vị; cho phép hiệu ứng HTML trong khung xem (chính sách CSP hiện chặn script).
   - (b) Xuất từ web thật đủ 5 định dạng.
   - (c) Test xuất từng nơi.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — xuất thử từ web thật, mở bằng Word/PowerPoint/Excel.
+  - (b) chờ anh: xuất từ web thật đủ 5 định dạng, mở bằng Word/PowerPoint/Excel.
 
-- [ ] **14.3 — Thống kê và điền đúng tệp mẫu đính kèm (Word, Excel, PowerPoint) + nút tải ngay** (dở — code + test xanh, soát tệp bằng LibreOffice với dữ liệu giả; chờ thử bằng mẫu thật của Phường)
+- [ ] **14.3 — Thống kê và điền đúng tệp mẫu đính kèm (Word, Excel, PowerPoint) + nút tải ngay** (dở — dừng ở: code đã push `8f92ae1`, test xanh; CHƯA khởi động lại máy chủ thật, chưa thử biểu mẫu thật)
   - (a) `modules/core/mau/` đọc/ghi tệp mẫu tại chỗ; `modules/bo-nao/theo-mau*.mjs`; nút 📋 trong cửa sổ chat.
   - (b) Đính kèm mẫu thật trên web → tải về → mở bằng Word/Excel/PowerPoint, đối chiếu số với trang Công việc.
   - (c) `node --test tests/theo-mau.test.mjs`.
   - (d) 0,5 ngày.
-  - (e) chặn: NGƯỜI — thử bằng biểu mẫu thật.
+  - (e) chặn: NGƯỜI — duyệt khởi động lại máy chủ + đưa một biểu mẫu thật của Phường.

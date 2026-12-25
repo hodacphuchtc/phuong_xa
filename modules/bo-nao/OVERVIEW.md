@@ -27,6 +27,9 @@ Cách 2 (tùy chọn): cài Google Drive cho máy tính trên Mac mini; thư m�
 - **Chưa làm:** đọc bản quét ảnh (OCR) và .xlsx; link cần đăng nhập/JavaScript (báo "không đọc được", yêu cầu dán nội dung); sinh nhiệm vụ từ ghi chú.
 - Việc chặn: xem `(e)` ở PLAN/PLAN.md 7.7.
 
+- **25/12/2026:** hỏi–đáp chat (13.1, 13.2) + xuất theo mẫu đơn vị (14) đã chạy web thật; điền tệp mẫu (14.3) đã push, chờ khởi động lại máy chủ và biểu mẫu thật.
+- **Cạm bẫy điền mẫu:** mẫu do người dùng soạn có ô trống mang cỡ chữ rác, công thức `SUM(C4)` một ô, tiêu đề 2 tầng + dòng đánh số cột, tên phòng in sẵn — đã có test trong `tests/theo-mau.test.mjs`, sửa gì ở `core/mau/` phải soát lại bằng tệp xuất từ LibreOffice. Đọc/ghi ô Excel phải qua chỉ mục (từng mất 10 giây với 2.000 dòng).
+
 ## 6. Quyết định quan trọng
 
 | Ngày | Quyết định | Lý do |
