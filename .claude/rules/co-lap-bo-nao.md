@@ -18,6 +18,8 @@ Nguồn quyết định: `docs/decisions/ADR-002-bo-nao-theo-don-vi-va-vault-chu
 7. **INPUT/OUTPUT tách theo mã:** `INPUT/<ma-don-vi>/`, `INPUT/CHUNG/`, `OUTPUT/<ma-don-vi>/`.
 8. **Dữ liệu thật không vào git/repomix/log/prompt gửi dịch vụ ngoài:** `BO_NAO/*` (trừ `_MAU`, `_MAU_CHUNG`, README),
    `INPUT/*`, `OUTPUT/*` đã gitignore + `.repomixignore`.
+   Ngoại lệ duy nhất (ADR-006, CEO duyệt 25/12/2026): trợ lý hỏi–đáp gửi đoạn trích đã lọc quyền + che thông tin cá nhân cho Claude;
+   đoạn “chỉ Chủ tịch” chỉ gửi khi chính Chủ tịch hỏi.
 9. **Token bot Telegram** = bí mật: env/kho bí mật (`TELEGRAM_BOT_TOKEN__<MA>`), một token một lãnh đạo (xem `docs/architecture/env-vars.md`).
 
 ## Khi làm việc trong repo này (Claude Code / dev)

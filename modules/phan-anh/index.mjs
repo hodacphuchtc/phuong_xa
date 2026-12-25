@@ -152,12 +152,12 @@ export function khoiTao({ db, route }) {
   route("GET", "/api/phan-anh/xem", async ({ nguoi, query }) => { // bản HTML để xem toàn màn hình (cả cho Word/Excel/PowerPoint/PDF)
     const { ngu, khoang, bc } = baoCaoCho(nguoi, query);
     ghiXem(nguoi, ngu, `pa-xem:${khoang}`);
-    return { _html: (await render("html", bc, { xemTruoc: true })).noiDung.toString("utf8"), _ten: "bao-cao-phan-anh.html" };
+    return { _html: (await render("html", bc)).noiDung.toString("utf8"), _ten: "bao-cao-phan-anh.html" };
   });
   route("GET", "/api/phan-anh/xuat", async ({ nguoi, query }) => {
     if (!(query.dinh_dang in DINH_DANG)) throw loi("Định dạng không hợp lệ (html | docx | xlsx | pptx | pdf).");
     const { ngu, khoang, danhTinh, bc } = baoCaoCho(nguoi, query);
-    const kq = await render(query.dinh_dang, bc, {});
+    const kq = await render(query.dinh_dang, bc);
     nhatKy.ghi(db, { maDonVi: ngu.ma, nguoiId: nguoi.id, loai: "phan-anh.xuat", doiTuong: `${query.dinh_dang}:${khoang}${danhTinh ? ":kem-danh-tinh" : ""}` });
     return { _bin: kq.noiDung, _loai: DINH_DANG[query.dinh_dang].loai, _ten: kq.ten, _khongDem: true };
   });

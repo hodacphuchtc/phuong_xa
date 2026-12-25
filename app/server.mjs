@@ -9,6 +9,7 @@ import { homNay, dinhDangVN } from "../modules/core/gio.mjs";
 import { xemNoiDung } from "../modules/core/quyen.mjs";
 import { xuLyLenh, batDauBotThat } from "./kenh/bot.mjs";
 import { batDauLichNen } from "./lich-nen.mjs";
+import { CSP_TRINH_CHIEU } from "../modules/core/xuat/phuong/index.mjs";
 
 const GOC = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const KIEU = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webmanifest": "application/manifest+json; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -80,10 +81,12 @@ export function taoMayChu({ duongDanDb = join(GOC, "data", "app.db"), duongDanKh
         const body = req.method === "GET" ? {} : await docBody(req);
         const kq = await tim.handler({ nguoi, body, query, params, taoPhien: (id) => taoCookie(khoa, id) });
         if (kq && typeof kq === "object" && "_html" in kq) {
+          res.setHeader("Content-Security-Policy", CSP_TRINH_CHIEU);
           res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Disposition": query.tai ? `attachment; filename="${kq._ten}"` : "inline" });
           return res.end(kq._html);
         }
         if (kq && typeof kq === "object" && "_bin" in kq) {
+          if (String(kq._loai).startsWith("text/html")) res.setHeader("Content-Security-Policy", CSP_TRINH_CHIEU);
           res.writeHead(200, { "Content-Type": kq._loai, "Cache-Control": kq._ten ? "private, no-store" : "private, max-age=300", ...(kq._ten && query.tai ? { "Content-Disposition": `attachment; filename="${kq._ten}"` } : {}) });
           return res.end(kq._bin);
         }

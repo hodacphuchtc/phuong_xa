@@ -13,7 +13,7 @@ export function taoBaoCao({ db, ma, khoang, rows, cfg, hom, danhTinh = false }) 
     o.so_bai++; nguoi.set(k, o);
   }
   const theoNgay = dem(rows, (t) => t.ngay_dang ?? t.ngay_nap).sort((a, b) => b.ten.localeCompare(a.ten));
-  return { donVi, hom, khoang, nhanKhoang: NHAN_KHOANG[khoang] ?? khoang, danhTinh, tin,
+  return { ma, donVi, hom, khoang, nhanKhoang: NHAN_KHOANG[khoang] ?? khoang, danhTinh, tin,
     tongHop: { tong: tin.length,
       theoMucDo: Object.entries(cfg.nhanMucDo).map(([k, ten]) => ({ ten, so: rows.filter((t) => t.muc_do === k).length })),
       theoKenh: dem(rows, (t) => cfg.kenh[t.kenh]), theoChuDe: dem(rows, (t) => t.chu_de), theoNguon: dem(rows, (t) => t.nguon_ten), theoNgay,

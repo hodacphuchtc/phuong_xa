@@ -379,3 +379,42 @@
   - (b) chờ anh: sáng thứ 5 xem báo cáo tuần có tự xuất hiện không.
   - (c) `tests/lich-nen.test.mjs`. (d) 1 ngày. (e) chặn: NGƯỜI — token Telegram người nhận (nếu muốn nhận tin).
 - **Đã thử THẬT 19/12/2026:** Claude nền đọc văn bản mẫu 10 giây, 2 đề xuất đúng phòng/hạn, câu "tấn công" trong tài liệu bị bỏ qua.
+
+---
+
+## GIAI ĐOẠN 13 — Cửa sổ chat trong tab Bộ não (yêu cầu 25/12/2026)
+
+**DEMO kết thúc GĐ:** vào Bộ não, đính kèm một tệp + hỏi một câu → thấy tệp được phân loại, câu trả lời có nguồn, xuất 4 định dạng, xem toàn màn hình / thu nhỏ.
+
+- [ ] **13.1 — Hỏi–đáp kiểu cửa sổ chat + đính kèm + xuất HTML/Word/PDF/PowerPoint** (dở — dừng ở: code + test xanh, soi giao diện trên máy chủ thử; chờ người dùng bấm thử trên web thật)
+  - (a) Khung chat thay khối Tra cứu: ý chính cô đọng theo luật + trích dẫn nguồn; lọc theo loại; đính kèm nhiều tệp → tự phân loại, nạp bộ não; 4 nút xuất chỉ tạo khi bấm; xem toàn màn hình / thu nhỏ. Bộ ghi tài liệu chuyển sang `modules/core/xuat/` dùng chung.
+  - (b) Bấm thử theo DEMO trên điện thoại và máy tính; mở 4 tệp tải về.
+  - (c) `node --test tests/bo-nao-hoi.test.mjs` (quyền hạn chế, đọc ngược tệp xuất, phân loại).
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — nghiệm thu trên web thật.
+- [ ] **13.2 — Trợ lý trả lời văn xuôi bằng AI, máy kiểm lại (ADR-006)** (dở — code + test xanh, đã thử Claude trên dữ liệu giả; chờ bấm thử trên web thật)
+  - (a) Ghép câu trả lời từ đoạn trích đã lọc quyền, che thông tin cá nhân; hiểu câu hỏi “mới nhất / vừa nạp”; xuất đúng câu đã hiện.
+  - (b) Chủ tịch hỏi trên web thật, đối chiếu vài câu trả lời với bản gốc.
+  - (c) `node --test tests/bo-nao-tro-ly.test.mjs`.
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — nghiệm thu trên web thật.
+- [ ] **13.3 — Đọc chữ từ ảnh / PDF quét khi nạp bộ não**
+  - (a) Dùng Claude nền đọc ảnh, bản quét rồi ghi vào ghi chú.
+  - (b) Nạp một bản quét mẫu rồi hỏi ra được nội dung.
+  - (c) Test với lệnh Claude giả.
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — duyệt gửi ảnh văn bản (không che được thông tin trong ảnh) cho Claude.
+
+## GĐ 14 — Mẫu tài liệu trình chiếu theo đơn vị (25/12/2026)
+
+- [x] **14.1 — Bộ mẫu 5 định dạng (HTML, PDF, Word, PowerPoint, Excel) có logo Phường Hương Trà** (duyệt mẫu 25/12/2026)
+  - (a) `modules/core/xuat/phuong/` + `config/mau-van-ban.json`; tệp mẫu `node scripts/tao-mau-van-ban.mjs` → `OUTPUT/huong-tra/mau-van-ban/`.
+  - (b) Mở 10 tệp mẫu trên máy thật (PowerPoint, Word, Excel), trình chiếu thử bản HTML.
+  - (c) `node --test tests/mau-van-ban.test.mjs`.
+  - (d) 0,5 ngày.
+- [ ] **14.2 — Áp mẫu vào web (hỏi–đáp bộ não, báo cáo công việc, phản ánh) + nút Excel** (dở — đã áp vào web thật 25/12/2026, test xanh, đã soát tệp xuất bằng LibreOffice; chờ xuất thử trên web và mở bằng Office thật)
+  - (a) Chuyển 3 nơi xuất tệp sang mẫu đơn vị; cho phép hiệu ứng HTML trong khung xem (chính sách CSP hiện chặn script).
+  - (b) Xuất từ web thật đủ 5 định dạng.
+  - (c) Test xuất từng nơi.
+  - (d) 0,5 ngày.
+  - (e) chặn: NGƯỜI — xuất thử từ web thật, mở bằng Word/PowerPoint/Excel.

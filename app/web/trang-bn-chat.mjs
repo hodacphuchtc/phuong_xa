@@ -1,0 +1,87 @@
+// Cửa sổ chat của tab Bộ não: hỏi → ý chính có nguồn → xuất HTML/Word/PDF/PowerPoint; đính kèm tệp/link → tự phân loại, nạp bộ não.
+import { h, post, thongBao } from "/ui.mjs";
+import { thanhXuat } from "/trang-cv-bc.mjs";
+
+const LOAI = { "van-ban": "Văn bản", "bao-cao": "Báo cáo", lich: "Lịch", "cong-viec": "Công việc", "mau-bieu": "Biểu mẫu", "ghi-chep": "Ghi chép" };
+const TOI_DA_BYTE = 20 * 1048576, TOI_DA_TEP = 10;
+const docTep = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.onerror = no; r.readAsDataURL(f); });
+const NAP = /^\s*(?:nạp|nap|ghi nhớ|ghi nho|nhớ|lưu bộ não)\s*[:：]\s*([\s\S]+)$/i, LINK = /^\s*(https?:\/\/\S+)\s*$/i;
+let nho = { ai: null, khung: null }; // giữ hội thoại khi chuyển trang; đổi tài khoản thì xóa sạch
+
+export function khungChat(toi, { sauKhiNap } = {}) {
+  if (nho.ai === toi.id && nho.khung) { nho.sauKhiNap = sauKhiNap; return nho.khung; }
+  nho = { ai: toi.id, khung: null, sauKhiNap };
+  const duocNap = toi.quyen.nhapLieu, laChuTich = toi.vai_tro === "chu_tich";
+  const log = h("div", { class: "bnc-log", "aria-live": "polite" }, h("div", { class: "bong b" }, duocNap
+    ? "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn. Bấm 📎 (hoặc kéo thả) để đính kèm tệp: hệ thống tự phân loại và đưa vào bộ não."
+    : "Hỏi về văn bản, ghi chép trong bộ não — trả lời luôn kèm nguồn."));
+  const tep = [], dsTep = h("div", { class: "bnc-tep" });
+  let dangHoiTren = []; // ghi chú vừa đính kèm: các lượt hỏi sau vẫn hỏi trên đó tới khi bấm ✕
+  const dsDang = h("div", { class: "bnc-tep" });
+  const veDang = () => dsDang.replaceChildren(...(dangHoiTren.length ? [h("span", { class: "bnc-the" }, "Đang hỏi trên: " + dangHoiTren.map((x) => x.tep).join(", "), h("button", { type: "button", "aria-label": "Thôi hỏi trên tệp này", on: { click: () => { dangHoiTren = []; veDang(); } } }, "✕"))] : []));
+  const loai = h("select", { "aria-label": "Tìm trong loại" }, h("option", { value: "" }, "Tìm trong: tất cả"), Object.entries(LOAI).map(([v, t]) => h("option", { value: v }, t)));
+  const mat = h("select", { "aria-label": "Ai được xem nội dung nạp" }, laChuTich ? h("option", { value: "han-che" }, "🔒 Nạp: chỉ Chủ tịch") : null, h("option", { value: "noi-bo" }, "👥 Nạp: chung đơn vị"));
+  const o = h("textarea", { rows: 1, maxlength: 20000, placeholder: "Hỏi bộ não…", title: "Enter để gửi, Shift+Enter xuống dòng", "aria-label": "Câu hỏi" });
+  const veTep = () => dsTep.replaceChildren(...tep.map((f, i) => h("span", { class: "bnc-the" }, "📄 " + f.name, h("button", { type: "button", "aria-label": `Bỏ ${f.name}`, on: { click: () => { tep.splice(i, 1); veTep(); } } }, "✕"))));
+  const them = (fs) => { for (const f of fs) { if (tep.length >= TOI_DA_TEP) { thongBao(`Tối đa ${TOI_DA_TEP} tệp mỗi lần.`, "loi"); break; } if (f.size > TOI_DA_BYTE) { thongBao(`“${f.name}” quá lớn (tối đa 20 MB).`, "loi"); continue; } tep.push(f); } veTep(); };
+  const chon = h("input", { type: "file", multiple: true, hidden: true, on: { change: () => { them([...chon.files]); chon.value = ""; } } });
+  const nutGui = h("button", { class: "btn", type: "button", on: { click: () => gui() } }, "Gửi");
+
+  const day = (e) => { log.append(e); log.scrollTop = log.scrollHeight; return e; };
+  const bot = (...con) => h("div", { class: "bong b" }, ...con);
+
+  function theNap(ten, r) {
+    if (r.trung) return bot(h("b", {}, "✔ " + ten), " — đã có trong bộ não.");
+    return bot(h("b", {}, "✔ Đã nạp " + ten), h("div", { class: "bnc-luong" },
+      h("span", { class: "nguon" }, "Loại: " + (LOAI[r.loai] ?? r.loai)), (r.chu_de ?? []).map((c) => h("span", { class: "nguon" }, "Chủ đề: " + c)),
+      (r.so_hieu ?? []).map((c) => h("span", { class: "nguon" }, "Số hiệu: " + c))), h("small", { class: "nho" }, "Lưu tại: " + r.duong_dan),
+      r.doc_duoc === false ? h("div", { class: "bnc-canh" }, "⚠ " + r.ly_do + " Chưa tra cứu được theo nội dung tệp này.") : null);
+  }
+  function theDap(r, yc) {
+    if (!r.y_chinh.length) return bot("Chưa tìm thấy căn cứ trong bộ não. Hãy đổi từ khóa, bỏ lọc loại, hoặc đính kèm thêm tài liệu.");
+    const so = (ds) => h("sup", {}, ds.map((s) => `[${s}]`).join(""));
+    const than = r.tra_loi?.length
+      ? [r.tra_loi.map((d) => h("p", { class: d.gach ? "bnc-dap gach" : "bnc-dap" }, d.cau, " ", so(d.nguon))), h("small", { class: "nho" }, "Trợ lý AI tổng hợp từ các trích dẫn bên dưới — hãy đối chiếu bản gốc trước khi dùng.")]
+      : [h("b", {}, r.moi_nhat ? "Tài liệu mới nạp gần đây" : "Ý chính"), h("ol", { class: "bnc-y" }, r.y_chinh.map((y) => h("li", {}, y.noi, " ", so([y.so]))))];
+    return bot(than, r.ghi_chu_ai ? h("div", { class: "bnc-canh" }, "⚠ " + r.ghi_chu_ai) : null,
+      h("details", {}, h("summary", {}, `Trích dẫn từ ${r.nguon.length} nguồn`), r.nguon.map((x) => h("div", { class: "bnc-nguon" }, h("span", { class: "nguon" }, `[${x.so}] ${x.thuoc}`), x.han_che ? h("span", { class: "nhan cao" }, "🔒 Chỉ Chủ tịch") : null,
+        h("b", {}, x.tieu_de), x.doan.map((d) => h("p", {}, "“" + d + "”"))))),
+      thanhXuat((dd) => post("/api/bo-nao/xuat", { ma: r.ma, dinh_dang: dd }), ["html", "docx", "xlsx", "pptx", "pdf"]));
+  }
+
+  let dangGui = false, cauTruoc = "";
+  async function gui() {
+    const cau = o.value.trim(), files = tep.splice(0);
+    if (dangGui || (!cau && !files.length)) { tep.push(...files); return; }
+    dangGui = true; nutGui.disabled = true; o.value = ""; veTep();
+    day(h("div", { class: "bong u" }, cau || "Đính kèm tệp", files.map((f) => h("div", {}, "📎 " + f.name))));
+    const cho = day(bot(h("i", { class: "quay-vong" }), files.length ? " Đang đọc và phân loại tệp…" : " Đang tìm và tổng hợp câu trả lời…"));
+    try {
+      const vuaGui = [], lenh = NAP.exec(cau), link = LINK.exec(cau);
+      for (const f of files) {
+        try { const r = await post("/api/bo-nao/nap", { do_mat: mat.value, ten_tep: f.name, tep_base64: await docTep(f) }); vuaGui.push({ ten: r.ten, tep: f.name }); log.insertBefore(theNap(f.name, r), cho); }
+        catch (e) { log.insertBefore(h("div", { class: "loi" }, `${f.name}: ${e.message}`), cho); }
+      }
+      if (vuaGui.length) { dangHoiTren = vuaGui; veDang(); }
+      if (duocNap && (lenh || link)) {
+        const noi = lenh ? lenh[1].trim() : link[1];
+        const r = await post("/api/bo-nao/nap", { do_mat: mat.value, ...(LINK.test(noi) ? { link: noi } : { noi_dung: noi }) });
+        day(theNap(LINK.test(noi) ? "link" : "ghi chú", r));
+      } else if (cau) {
+        const yc = { cau: cau.slice(0, 300), ghi_chu: dangHoiTren.map((x) => x.ten), moi: vuaGui.length > 0, loai: loai.value, truoc: cauTruoc };
+        cauTruoc = yc.cau;
+        day(theDap(await post("/api/bo-nao/hoi", yc), yc));
+      }
+      if (files.length || lenh || link) nho.sauKhiNap?.();
+    } catch (e) { day(h("div", { class: "loi" }, e.message)); if (!o.value) o.value = cau; }
+    cho.remove(); dangGui = false; nutGui.disabled = false; log.scrollTop = log.scrollHeight;
+  }
+  o.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); gui(); } });
+
+  const khung = h("section", { class: "card bnc", on: duocNap ? { dragover: (e) => { e.preventDefault(); khung.classList.add("keo"); }, dragleave: (e) => !khung.contains(e.relatedTarget) && khung.classList.remove("keo"),
+    drop: (e) => { e.preventDefault(); khung.classList.remove("keo"); them([...e.dataTransfer.files]); } } : {} },
+    h("h2", {}, "💬 Hỏi đáp với bộ não"), log, dsDang, dsTep,
+    h("div", { class: "bnc-nhap" }, duocNap ? [chon, h("button", { class: "btn ph bnc-kep", type: "button", "aria-label": "Đính kèm tệp", title: "Đính kèm tệp", on: { click: () => chon.click() } }, "📎")] : null, o, nutGui),
+    h("div", { class: "bnc-loc" }, loai, duocNap ? mat : null));
+  return (nho.khung = khung);
+}

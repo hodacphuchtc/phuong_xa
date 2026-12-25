@@ -31,3 +31,7 @@ Cách 2 (tùy chọn): cài Google Drive cho máy tính trên Mac mini; thư m�
 | ---- | ---------- | ----- |
 | 18/12/2026 | Drive qua ứng dụng Google Drive trên máy (thư mục cục bộ), không qua kết nối Claude | chạy nền không cần phiên; xóa được tệp đã nạp |
 | 18/12/2026 | Link: mọi https công khai, rào SSRF (chặn IP riêng/loopback/CGNAT, cổng ≠443, chuyển hướng lại kiểm) | CEO chọn; tránh lừa máy chủ mở địa chỉ nội bộ |
+
+## 7. Hỏi–đáp trong tab Bộ não (PLAN 13.1, 25/12/2026)
+
+`hoi-dap.mjs`: `/api/bo-nao/hoi` (tìm qua `van-ban.tim`, `tong-hop.mjs` cho Claude ghép câu trả lời, máy kiểm lại, hỏng thì trả bản trích — ADR-006; câu hỏi “mới nhất / vừa nạp” lấy theo sổ nạp `bn_ghi_chu`) · `/api/bo-nao/xuat` (dựng từ đúng câu trả lời đã hiện, theo mã lượt hỏi của chính người đó; không nhận nội dung từ trình duyệt) · `/api/bo-nao/tep` (chỉ người tạo tải được; lưu `OUTPUT/<mã>/bo-nao-tra-cuu/`). Giao diện: `app/web/trang-bn-chat.mjs` + `bo-nao.css`. Cấu hình: `config/bo-nao.json → hoiDap`. Giới hạn: ảnh và PDF quét chỉ lưu đính kèm, chưa đọc được chữ; hội thoại chỉ giữ trong trang đang mở.

@@ -57,11 +57,15 @@ export function xemToanManHinh(url, tieuDe, urlTai) {
   let dong = false;
   const thoat = () => { if (dong) return; dong = true; document.removeEventListener("keydown", phim); document.removeEventListener("fullscreenchange", doiCheDo); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); lop.remove(); document.body.classList.remove("dang-xem-fs"); };
   const phim = (e) => e.key === "Escape" && thoat();
-  const doiCheDo = () => { if (!document.fullscreenElement) thoat(); };
+  const doiCheDo = () => { if (!document.fullscreenElement && !lop.classList.contains("nho")) thoat(); };
+  // Thu nhỏ: thành cửa sổ nổi ở góc, trang phía sau vẫn dùng được; bấm lại để phóng to.
+  const thuPhong = () => { const nho = lop.classList.toggle("nho"); document.body.classList.toggle("dang-xem-fs", !nho); nutNho.textContent = nho ? "⛶ Toàn màn hình" : "🗕 Thu nhỏ";
+    if (nho && document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); if (!nho) lop.requestFullscreen?.().catch(() => {}); };
+  const nutNho = h("button", { class: "btn nho ph", type: "button", on: { click: thuPhong } }, "🗕 Thu nhỏ");
   const lop = h("div", { class: "xem-fs", role: "dialog", "aria-label": tieuDe },
-    h("div", { class: "xem-fs-bar" }, h("b", {}, tieuDe), urlTai ? h("a", { class: "btn nho ngoc", href: urlTai, download: "" }, "⬇ Tải xuống") : null,
-      h("button", { class: "btn nho do xem-fs-thoat", type: "button", on: { click: thoat } }, "✕ Thoát toàn màn hình")),
-    h("iframe", { class: "xem-fs-khung", src: url, title: tieuDe }));
+    h("div", { class: "xem-fs-bar" }, h("b", {}, tieuDe), urlTai ? h("a", { class: "btn nho ngoc", href: urlTai, download: "" }, "⬇ Tải xuống") : null, nutNho,
+      h("button", { class: "btn nho do xem-fs-thoat", type: "button", on: { click: thoat } }, "✕ Đóng")),
+    h("iframe", { class: "xem-fs-khung", src: url, title: tieuDe, allow: "fullscreen", allowfullscreen: "" }));
   document.body.append(lop); document.body.classList.add("dang-xem-fs");
   document.addEventListener("keydown", phim);
   lop.requestFullscreen?.().then(() => document.addEventListener("fullscreenchange", doiCheDo)).catch(() => {});

@@ -72,6 +72,7 @@ async function dangNhapTrang() {
 
 export async function route() {
   const [k, phan] = (location.hash.replace(/^#\//, "") || "chinh-sach").split("?")[0].split("/");
+  if (k === "dang-nhap" || !toi) { document.querySelectorAll(".xem-fs").forEach((e) => e.remove()); document.body.classList.remove("dang-xem-fs"); } // không để tài liệu còn hiện sau đăng xuất
   if (k === "dang-nhap") return dangNhapTrang();
   if (!toi) { try { toi = await get("/api/toi"); } catch { location.hash = "#/dang-nhap"; return; } }
   if (toi.phai_doi_mk && k !== "doi-mat-khau") { location.hash = "#/doi-mat-khau"; return; } // đang dùng mật khẩu tạm: phải đặt mật khẩu mới trước

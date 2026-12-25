@@ -1,0 +1,6 @@
+{
+  "_ghiChu": "Mẫu trình bày tài liệu theo đơn vị (PLAN 14). Màu lấy từ logo đơn vị (khác màu giao diện ứng dụng). Logo để ở data/ (không vào git); đơn vị không khai ở đây dùng mẫu trung tính, không logo.",
+  "macDinh": { "coQuan": "", "capTren": "", "diaDanh": "", "logo": null, "mau": { "chinh": "1E3A8A", "dam": "172B66", "sang": "0E9F8E", "diem": "F59E0B", "nhat": "EEF2FF", "nen": "F7F9FC", "chu": "0F172A", "phu": "475569", "vien": "D9E0EC" } },
+  "huong-tra": { "coQuan": "UBND PHƯỜNG HƯƠNG TRÀ", "capTren": "THÀNH PHỐ ĐÀ NẴNG", "diaDanh": "Hương Trà", "logo": "data/mau-van-ban/huong-tra/logo.png",
+    "mau": { "chinh": "0C6B37", "dam": "07401F", "sang": "1B9C50", "diem": "F2B21C", "nhat": "EAF5EE", "nen": "F6FAF7", "chu": "11241A", "phu": "4B5F52", "vien": "D3E4D8" } }
+}

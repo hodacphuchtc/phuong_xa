@@ -9,6 +9,7 @@ import { docLink } from "./doc-link.mjs";
 import { dongBoDrive, lietKeTepCho, thuMucDrive, idCongKhai } from "./drive.mjs";
 import { lietKe, idHopLe } from "./drive-cong-khai.mjs";
 import { existsSync } from "node:fs";
+import { dangKyHoiDap } from "./hoi-dap.mjs";
 
 const loi = (m, status = 400) => Object.assign(new Error(m), { status });
 
@@ -22,12 +23,13 @@ export function khoiTao({ db, route, goc }) {
     yeuCau(coThe.nhapLieu(nguoi), "Chỉ Chủ tịch, Phó Chủ tịch, Văn phòng được nạp vào bộ não.");
     const doMat = b.do_mat ?? cfgNao.doMatMacDinh;
     if (!DO_MAT_HOP_LE.includes(doMat)) throw loi("Độ mật không hợp lệ.");
-    let tieuDe = String(b.tieu_de ?? "").trim(), noiDung = String(b.noi_dung ?? "").trim(), nguon = { loai: "chat", ref: "" }, tepGoc, ngay = b.ngay_van_ban;
+    let tieuDe = String(b.tieu_de ?? "").trim(), noiDung = String(b.noi_dung ?? "").trim(), nguon = { loai: "chat", ref: "" }, tepGoc, ngay = b.ngay_van_ban, docDuoc;
     if (b.tep_base64) {
       if (!b.ten_tep) throw loi("Thiếu tên tệp.");
       const buf = Buffer.from(String(b.tep_base64), "base64");
       if (!buf.length || buf.length > cfgNao.toiDaByteTep) throw loi("Tệp rỗng hoặc quá lớn (tối đa 20 MB).", 413);
       const d = docChuTuTep(String(b.ten_tep), buf, thuMucTam);
+      docDuoc = { doc_duoc: d.doc, ly_do: d.doc ? null : d.ly_do };
       tepGoc = { ten: String(b.ten_tep).replace(/[\\/]/g, "_"), buf };
       noiDung = [noiDung, d.text].filter(Boolean).join("\n\n");
       tieuDe ||= tepGoc.ten.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
@@ -44,9 +46,10 @@ export function khoiTao({ db, route, goc }) {
     }
     const kq = ghiVaoBoNao({ db, goc, maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, tieuDe, noiDung, nguon, doMat, loai: b.loai, ngayVanBan: ngay, tepGoc });
     nhatKy.ghi(db, { maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, loai: "bo-nao.nap", doiTuong: kq.ten }); // không ghi nội dung
-    return kq;
+    return { ...kq, ...docDuoc };
   }
   dangKy("bo-nao.nap", nap);
+  dangKyHoiDap({ db, route, goc });
   // Dịch vụ cho module khác: ghi đè ghi chú cố định trong vault ĐƠN VỊ của người gọi (đơn vị lấy từ phiên, không từ tham số).
   dangKy("bo-nao.ghiDe", (nguoi, o) => ghiDeGhiChuCoDinh({ db, goc, maDonVi: nguoi.ma_don_vi, nguoiId: nguoi.id, ...o }));
   route("POST", "/api/bo-nao/nap", ({ nguoi, body }) => nap(nguoi, body));

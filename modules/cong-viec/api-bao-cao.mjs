@@ -10,12 +10,8 @@ import { lapBaoCaoKy, tongQuan } from "./bao-cao-ky.mjs";
 import { ketQuaTimKiem } from "./dashboard.mjs";
 import { moHinhTimKiem } from "./xuat/mo-hinh-tim-kiem.mjs";
 import { goi, coDichVu, dangKy } from "../core/dich-vu.mjs";
-import { DINH_DANG } from "./xuat/chung.mjs";
-import { htmlBaoCao } from "./xuat/html.mjs";
-import { docxBaoCao } from "./xuat/docx.mjs";
-import { xlsxBaoCao } from "./xuat/xlsx.mjs";
-import { pptxBaoCao } from "./xuat/pptx.mjs";
-import { pdfTuHtml } from "./xuat/pdf.mjs";
+import { DINH_DANG } from "../core/xuat/chung.mjs";
+import { xuatTheoMau } from "../core/xuat/phuong/index.mjs";
 
 const loi = (m, status = 400) => Object.assign(new Error(m), { status });
 const thuMuc = (ma) => join(process.env.THU_MUC_XUAT_BAO_CAO || join(GOC_DU_AN, "OUTPUT"), ma, "bao-cao-cong-viec");
@@ -33,13 +29,10 @@ export function dangKyBaoCao({ db, route, danhSach }) {
   // Ghi tài liệu ra OUTPUT/<đơn vị>/bao-cao-cong-viec/ ở định dạng chọn; luôn kèm bản HTML để "xem" (PDF xem trực tiếp).
   async function ghiTep(n, mo, dinh_dang, loai) {
     const goc = `${mo.ten_tep}-u${n.id}`, dir = thuMuc(n.ma_don_vi); mkdirSync(dir, { recursive: true });
-    const html = htmlBaoCao(mo);
-    writeFileSync(join(dir, `${goc}.html`), html);
+    const lap = (d) => xuatTheoMau(GOC_DU_AN, n.ma_don_vi, mo, d);
+    writeFileSync(join(dir, `${goc}.html`), await lap("html"));
     let ten = `${goc}.html`;
-    if (dinh_dang === "docx") writeFileSync(join(dir, ten = `${goc}.docx`), docxBaoCao(mo));
-    else if (dinh_dang === "xlsx") writeFileSync(join(dir, ten = `${goc}.xlsx`), xlsxBaoCao(mo));
-    else if (dinh_dang === "pptx") writeFileSync(join(dir, ten = `${goc}.pptx`), pptxBaoCao(mo));
-    else if (dinh_dang === "pdf") writeFileSync(join(dir, ten = `${goc}.pdf`), await pdfTuHtml(html));
+    if (dinh_dang !== "html") writeFileSync(join(dir, ten = `${goc}.${dinh_dang}`), await lap(dinh_dang));
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "cong-viec.xuat-bao-cao", doiTuong: `${loai}.${dinh_dang}` });
     const xem = dinh_dang === "pdf" ? ten : `${goc}.html`;
     return { ten, kich_thuoc: statSync(join(dir, ten)).size, dinh_dang, loai, tieu_de: mo.tieu_de, phu_de: mo.phu_de, tom_tat: mo.tom_tat,

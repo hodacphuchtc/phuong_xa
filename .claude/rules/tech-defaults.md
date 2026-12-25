@@ -12,7 +12,7 @@
 | Xác thực | Đăng nhập DEMO chọn tài khoản mẫu — CHỈ lắng nghe 127.0.0.1 | bản thật phải thay bằng xác thực thật (chưa làm) |
 | Bot | Telegram qua `fetch` (`app/kenh/bot.mjs`), token từ biến môi trường; có mô phỏng trong giao diện | một token/một lãnh đạo |
 | Test | `node --test tests/` | chạy: `npm test` |
-| AI | CHƯA gọi AI ngoài; trích xuất theo luật xác định. Điểm gắn AI sau: `core/trich-xuat.mjs` (đầu vào đã qua `an-danh` + cổng độ mật) | |
+| AI | Claude nền cho giao việc theo file và hỏi–đáp bộ não (ADR-006); còn lại trích xuất theo luật. Điểm gắn AI sau: `core/trich-xuat.mjs` (đầu vào đã qua `an-danh` + cổng độ mật) | |
 
 Chạy: `npm run seed:lam-lai` (nạp dữ liệu MẪU) → `npm start` → mở http://127.0.0.1:3939 · Kiểm: `npm run check`.
 

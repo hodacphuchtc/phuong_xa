@@ -1,4 +1,5 @@
 import { h, get, post, thongBao, loiHien, dangKyTrang } from "/ui.mjs";
+import { khungChat } from "/trang-bn-chat.mjs";
 
 // ---------- Nạp vào bộ não (chat · giọng nói · tệp · link) + Google Drive + tra cứu ----------
 const NHAN_LOAI = { "van-ban": "Văn bản", "bao-cao": "Báo cáo", lich: "Lịch", "cong-viec": "Công việc", "mau-bieu": "Biểu mẫu", "ghi-chep": "Ghi chép" };
@@ -26,7 +27,7 @@ dangKyTrang("bo-nao", async (toi) => {
   let cheDo = "chu", mat = laChuTich ? "han-che" : "noi-bo"; // mặc định: chỉ Chủ tịch xem
   const o = h("textarea", { rows: 5, placeholder: "Gõ, hoặc bấm micro 🎙 trên bàn phím điện thoại để nói: ý kiến chỉ đạo, ghi chép cuộc họp, điều cần nhớ…" });
   const lk = h("input", { type: "url", inputmode: "url", placeholder: "Dán link bài báo / văn bản (https://…)" });
-  const tep = h("input", { type: "file", multiple: true, accept: ".txt,.md,.csv,.docx,.doc,.rtf,.odt,.pdf,.html,.htm,.jpg,.jpeg,.png,.xlsx" });
+  const tep = h("input", { type: "file", multiple: true });
   // Nhận giọng nói ngay trong trang chỉ chạy ổn trên máy tính/Android Chrome; iPhone/iPad (Safari, Chrome iOS) KHÔNG dùng được → dùng micro trên bàn phím điện thoại.
   const SR = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? null : (window.SpeechRecognition ?? window.webkitSpeechRecognition);
   const GOI_Y_MIC = "Trang web chưa dùng được micro trên máy này. Hãy bấm biểu tượng micro 🎙 trên bàn phím điện thoại để nói.";
@@ -115,21 +116,9 @@ dangKyTrang("bo-nao", async (toi) => {
     } catch (e) { ganDay.replaceChildren(h("div", { class: "loi" }, e.message)); }
   }
 
-  // ----- Tra cứu (gõ hoặc nói) — ĐẶT ĐẦU TRANG -----
-  // Nói = dùng micro TRÊN BÀN PHÍM điện thoại (chạy mọi trình duyệt, không cần cấp quyền cho trang web); chữ hiện ra thì tự tìm sau khi ngừng gõ/nói.
-  let hen = null;
-  const q = h("input", { type: "search", enterkeyhint: "search", autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: "Bấm vào đây rồi gõ hoặc nói…",
-    on: { keydown: (e) => { if (e.key === "Enter") { clearTimeout(hen); q.blur(); tim(); } }, input: () => { clearTimeout(hen); if (q.value.trim().length >= 3) hen = setTimeout(tim, 1400); } } });
-  const kq = h("div", {});
-  let dangTim = 0;
-  async function tim() {
-    const cau = q.value.trim(); if (!cau) return;
-    const luot = ++dangTim; kq.replaceChildren(h("div", { class: "rong" }, "Đang tìm…"));
-    try { const r = await get("/api/tra-cuu?q=" + encodeURIComponent(cau)); if (luot !== dangTim) return; kq.replaceChildren(...(r.length ? r.map((k) => h("div", { class: "card", style: "margin-top:10px" }, h("span", { class: "nguon" }, "Nguồn: " + k.nguon), h("p", { style: "white-space:pre-wrap" }, "…" + k.trich + "…"))) : [h("div", { class: "rong" }, "Không tìm thấy. Hãy nạp thêm hoặc đổi từ khóa.")])); } catch (e) { kq.replaceChildren(h("div", { class: "loi" }, e.message)); }
-  }
-
+  // ----- Hỏi–đáp kiểu cửa sổ chat (đính kèm tệp, trích dẫn nguồn, xuất tài liệu) — ĐẶT ĐẦU TRANG -----
   vung.replaceChildren(h("h1", {}, "🧠 Bộ não"), h("p", { class: "sub" }, toi.don_vi + " · chỉ xem được bộ não đơn vị mình và kho văn bản chung"),
-    h("section", { class: "card bn-the bn-tc" }, h("h2", {}, "🔎 Tra cứu trong bộ não"), h("div", { class: "bn-tim" }, q, h("button", { class: "btn", type: "button", on: { click: () => { clearTimeout(hen); tim(); } } }, "🔎 Tìm")), h("p", { class: "bn-goiy" }, "🎙 Muốn nói: bấm vào ô rồi chạm biểu tượng micro trên bàn phím điện thoại. Hệ thống tự tìm khi bạn ngừng nói."), kq),
+    khungChat(toi, { sauKhiNap: () => capNhatGanDay() }),
     oNap, oDrive,
     duocNap ? h("section", { class: "card bn-the" }, h("h2", {}, "🕘 Lịch sử nạp"), tabsGan, ganDay) : null);
   await Promise.all([taiTrangThai(), capNhatGanDay()]);

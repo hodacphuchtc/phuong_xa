@@ -8,7 +8,7 @@ import * as nhatKy from "../core/nhat-ky.mjs";
 import { kiemTraNap } from "../core/cong-do-mat.mjs";
 import { anDanh } from "../core/an-danh.mjs";
 import { trichXuatNhiemVu } from "../core/trich-xuat.mjs";
-import { timTrongVault } from "../core/vault.mjs";
+import { timTrongVault, doanKhop } from "../core/vault.mjs";
 import { duongNao } from "../core/duong-nao.mjs";
 import cfg from "../core/cau-hinh.mjs";
 import { dangKyGiaoFile } from "./giao-file.mjs";
@@ -150,21 +150,22 @@ export function khoiTao({ db, route, goc }) {
   }
   function boNhieu(n, ids) { let k = 0; for (const id of [...new Set((ids ?? []).map(Number))].slice(0, 200)) { try { bo(n, id); k++; } catch { /* đã xử lý */ } } return { da_bo: k }; }
   // Tra cứu: văn bản trong CSDL + vault đơn vị (BO_NAO/<ma>) + vault CHUNG; mỗi kết quả có nguồn. Vault bị khóa vào đúng gốc.
-  function tim(n, cau) {
+  function tim(n, cau, { loai = null, soDoan = 3 } = {}) {
     yeuCau(n.vai_tro !== "quan_tri", "Quản trị hệ thống không tra cứu nội dung.");
     const kws = String(cau ?? "").normalize("NFC").toLowerCase().split(/\s+/).filter((w) => w.length > 1);
     const kq = [];
-    for (const v of db.prepare(`SELECT id, so_hieu, trich_yeu, noi_dung FROM vb_van_ban WHERE ma_don_vi = ? AND ${dkDoMat(n)}`).all(n.ma_don_vi)) {
+    for (const v of db.prepare(`SELECT id, so_hieu, trich_yeu, noi_dung, ngay, do_mat FROM vb_van_ban WHERE ma_don_vi = ? AND ${dkDoMat(n)}`).all(n.ma_don_vi)) {
+      if (loai && loai !== "van-ban") break;
       const t = `${v.trich_yeu} ${v.noi_dung}`.normalize("NFC").toLowerCase();
       const diem = kws.reduce((s, w) => s + (t.includes(w) ? 1 : 0), 0);
       if (kws.length && diem >= Math.max(1, Math.ceil(kws.length / 2))) {
         const i = Math.max(0, t.indexOf(kws.find((w) => t.includes(w))));
-        kq.push({ diem, nguon: `Văn bản đơn vị · ${v.so_hieu ?? `#${v.id}`}`, loai: "van-ban", ref: v.id, trich: v.noi_dung.replace(/\s+/g, " ").slice(Math.max(0, i - 30), i + 200) });
+        kq.push({ diem, nguon: `Văn bản đơn vị · ${v.so_hieu ?? `#${v.id}`}`, loai: "van-ban", ref: v.id, tieu_de: v.trich_yeu, loai_ghi_chu: "van-ban", ngay: v.ngay, do_mat: v.do_mat, doan: doanKhop(v.noi_dung, kws, soDoan), trich: v.noi_dung.replace(/\s+/g, " ").slice(Math.max(0, i - 30), i + 200) });
       }
     }
     // Bộ não theo cây (ADR-004): vault đơn vị mình + vault chung thành phố + vault chung cả nước; chỉ đọc đúng các gốc này.
     for (const g of duongNao(db, n, goc)) {
-      for (const k of timTrongVault(g.duong, cau, { xemHanChe: xemHanChe(n), vaiTro: n.vai_that ?? n.vai_tro, nguon: g.nhan })) kq.push({ ...k, loai: g.cap === "phuong-xa" ? "vault" : "chung", ref: k.tep });
+      for (const k of timTrongVault(g.duong, cau, { xemHanChe: xemHanChe(n), vaiTro: n.vai_that ?? n.vai_tro, nguon: g.nhan, loai, soDoan })) kq.push({ ...k, loai: g.cap === "phuong-xa" ? "vault" : "chung", ref: k.tep });
     }
     nhatKy.ghi(db, { maDonVi: n.ma_don_vi, nguoiId: n.id, loai: "tra-cuu" }); // không ghi nội dung câu hỏi
     return kq.sort((a, b) => b.diem - a.diem).slice(0, 8);
