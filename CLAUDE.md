@@ -47,23 +47,23 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - Chi tiết: `.claude/rules/` (workflow, security, module-boundaries, co-lap-bo-nao, tech-defaults,
   ngon-ngu-ui).
 
-## BÀN GIAO PHIÊN GẦN NHẤT (25/12/2026 — ghi đè mỗi phiên)
+## BÀN GIAO PHIÊN GẦN NHẤT (25/12/2026 18:40 — ghi đè mỗi phiên)
 
-1. **Vừa xong:** (a) GĐ 13 + 14.1–14.2 (hỏi–đáp bộ não kiểu chat, mẫu tài liệu có logo Phường, Excel) — push `9137301`, **đang chạy web thật**. (b) 14.3 đính kèm biểu mẫu → thống kê, điền, tải về — push `8f92ae1`, **CHƯA khởi động lại máy chủ**. (c) phiên khác: máy chủ dự phòng `e63d514` (chưa nghiệm thu), tải 73 văn bản pháp luật vào `OUTPUT/` (chưa nạp bộ não).
-2. **Đang dở:** (a) 14.3: chờ duyệt kickstart (nút 📋 đã hiện trên web nhưng bấm báo lỗi vì `app/web` phục vụ ngay còn máy chủ chạy bản 17:19). (b) Kho văn bản chung: 3 quyết định ở `OUTPUT/huong-tra/van-ban-phap-luat/BAO-CAO-PHUONG-AN-BO-NAO.md` mục 5 (danh mục `DANH-MUC-VAN-BAN.csv`; đợt 1: 38 văn bản, tách theo Điều). (c) cũ: icon 3D · 8.6 · 8.7 · 9.9 · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · 13.3; còn `window.confirm` ở `trang-ns.mjs`, `trang-gf.mjs`.
-3. **Chặn NGƯỜI/NGOÀI:** kickstart + một biểu mẫu thật của Phường · nghiệm thu GĐ 10–14 trên web (Office thật) · 3 quyết định mục 2b · 13.3 (gửi ảnh văn bản cho AI) · khởi động lại máy không đăng nhập để nghiệm thu máy chủ dự phòng · token Telegram (token cũ từng hiện trong phiên — xoay) · dữ liệu thật của Phường.
-4. **Đã đo, đừng đo lại:** tìm văn bản pháp luật (10 câu, đúng đầu / top 5): 1 ghi chú/văn bản 1/10, 4/10; tách theo Điều 4/10, 7/10; + BM25 mô phỏng 7/10, 10/10. Bản quét Chính phủ/Đảng OCR được bằng Vision `vi-VT`. Claude nền đọc 1 PDF ~10 giây, trả lời hỏi–đáp ~4 giây. Cổng nhà nước không có RSS.
-5. **Cạm bẫy:** (a) NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có bản gốc). (b) macOS không phân biệt hoa/thường: `BO_NAO/chung/…` sẽ lọt vào `BO_NAO/CHUNG` → mọi phường đọc; phải chuyển 3 tầng trước. (c) PDF luật: chuẩn hóa NFKC, kiểm dãy Điều liên tục. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) Test “hỏi–đáp: có nguồn…” đỏ từ trước (đọc vault thật) — bản commit chạy riêng đạt 163/163. (f) Điền biểu mẫu: xem `modules/bo-nao/OVERVIEW.md` mục 5.
+1. **Vừa xong:** (a) trang Thông tin chỉ còn MỘT ô tìm (bỏ ô ở thanh trên, `app/web/app.mjs`), đã commit + push, đang chạy web. (b) đã push GĐ 13–14 + `2a3dfea`. (c) phiên khác: máy chủ dự phòng `e63d514` (chưa nghiệm thu), 73 văn bản pháp luật ở `OUTPUT/` (chưa nạp).
+2. **Đang dở:** (a) GĐ 15 lưu phiên chat (ADR-007) do phiên khác làm: **CHƯA commit** (`phien.mjs`, `bn-phien.mjs`, `server.mjs`, `modules/bo-nao/*`, PLAN…), máy chủ đã khởi động lại 18:26 nên đang chạy bản đó; 15.2 chờ thử thật. (b) 14.3: chờ thử biểu mẫu thật. (c) Kho văn bản chung: 3 quyết định ở `OUTPUT/huong-tra/van-ban-phap-luat/BAO-CAO-PHUONG-AN-BO-NAO.md` mục 5. (d) cũ: icon 3D · 8.6 · 8.7 · 9.9 · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · 13.3; còn `window.confirm` ở `trang-ns.mjs`, `trang-gf.mjs`.
+3. **Chặn NGƯỜI/NGOÀI:** nghiệm thu GĐ 10–15 trên web/điện thoại (Office thật) · một biểu mẫu thật của Phường · 3 quyết định mục 2c · 13.3 (gửi ảnh văn bản cho AI) · khởi động lại máy không đăng nhập để nghiệm thu máy chủ dự phòng · token Telegram (token cũ từng hiện — xoay) · dữ liệu thật của Phường.
+4. **Đã đo, đừng đo lại:** tìm văn bản pháp luật (10 câu, đúng đầu / top 5): 1 ghi chú/văn bản 1/10, 4/10; tách theo Điều 4/10, 7/10; + BM25 mô phỏng 7/10, 10/10. Bản quét Chính phủ/Đảng OCR được bằng Vision `vi-VT`. Claude nền đọc 1 PDF ~10 giây, hỏi–đáp ~4 giây. Cổng nhà nước không có RSS. 25/12 18:35: `npm run check` 172/173 (đỏ 1 là test cũ ở mục 5e).
+5. **Cạm bẫy:** (a) NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có bản gốc). (b) macOS không phân biệt hoa/thường: `BO_NAO/chung/…` sẽ lọt vào `BO_NAO/CHUNG` → mọi phường đọc; phải chuyển 3 tầng trước. (c) PDF luật: chuẩn hóa NFKC, kiểm dãy Điều liên tục. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) Test “hỏi–đáp: có nguồn…” đỏ từ trước (đọc vault thật). (f) Điền biểu mẫu: `modules/bo-nao/OVERVIEW.md`. (g) Claude in Chrome mở cửa sổ CHƯA đăng nhập web — không tự xem được trang trong.
 6. **Lệnh:** `npm run check` · `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940, xin phép trước) · xem `data/giam-sat.log`, `data/du-phong.log`. Đừng `launchctl print` không lọc (lộ token).
-7. **Vận hành:** **DÙNG THẬT từ 25/12** — chỉ 3 tài khoản hoạt động (5 tài khoản phó/văn phòng/trưởng phòng đã khóa); bản sao trước khi dọn `data/sao-luu/truoc-don-20261225/`. Tự đăng nhập sau khởi động chưa chạy → máy chủ dự phòng (`docs/sop/KHOI-DONG-LAI-MAY.md`).
+7. **Vận hành:** **DÙNG THẬT từ 25/12** — chỉ 3 tài khoản hoạt động (5 tài khoản còn lại đã khóa); bản sao trước khi dọn `data/sao-luu/truoc-don-20261225/`. Tự đăng nhập sau khởi động chưa chạy → máy chủ dự phòng (`docs/sop/KHOI-DONG-LAI-MAY.md`).
 
 ## TRẠNG THÁI (cập nhật 25/12/2026)
 
 **Đã xong:** bộ khung · cô lập bộ não 3 cấp (ADR-002/004) · thương hiệu + giao diện điện thoại · web thật chutich.agentceo.vn (giám sát 60 giây) · hỏi–đáp bộ não kiểu chat (ADR-006) · mẫu tài liệu có logo Phường · các hạng mục đã tick trong `PLAN/PLAN.md`.
 
-**Đang dở:** 14.3 (chờ khởi động lại) · kho văn bản chung (chờ 3 quyết định) · bot Telegram thật (1.3) · đo trên văn bản/mẫu báo cáo thật (2.2, 3.2) · 5.1.
+**Đang dở:** GĐ 15 (chưa commit, 15.2 chờ thử thật) · 14.3 (chờ thử biểu mẫu thật) · kho văn bản chung (chờ 3 quyết định) · bot Telegram thật (1.3) · đo trên văn bản/mẫu báo cáo thật (2.2, 3.2) · 5.1.
 
-**Bước tiếp theo:** (1) Duyệt kickstart → thử 14.3 bằng biểu mẫu thật. (2) CEO trả lời 3 quyết định → công cụ nạp kho chung + nâng xếp hạng, thử lại 10 câu. (3) Nghiệm thu GĐ 13–14 + máy chủ dự phòng.
+**Bước tiếp theo:** (1) Commit GĐ 15 (ở phiên đã làm nó), thử phiên chat + 14.3 trên web/điện thoại. (2) CEO trả lời 3 quyết định → công cụ nạp kho chung + nâng xếp hạng, thử lại 10 câu. (3) Nghiệm thu GĐ 13–15 + máy chủ dự phòng.
 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
