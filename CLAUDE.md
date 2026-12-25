@@ -47,42 +47,22 @@ Quyết định kiến trúc: `docs/decisions/ADR-*`. Stack bản chạy thử: 
 - Chi tiết: `.claude/rules/` (workflow, security, module-boundaries, co-lap-bo-nao, tech-defaults,
   ngon-ngu-ui).
 
-## BÀN GIAO PHIÊN GẦN NHẤT (22/12/2026 — ghi đè mỗi phiên)
+## BÀN GIAO PHIÊN GẦN NHẤT (25/12/2026 — ghi đè mỗi phiên)
 
-0. **Hạ tầng (21/12, đã push `582444f`):** `scripts/giam-sat-may-chu.mjs` (launchd `vn.satarobo.lanh-dao-giam-sat`, 60 giây/lần) tự kickstart máy chủ 3940 khi chết/treo, lỗi ghi `data/giam-sat.log` (trống = ổn); tự bật lại khi khởi động (autologin + `pmset autorestart=1` + KeepAlive); 502 lúc máy tắt/khởi động tự hết sau ~15–60 giây. Không dùng LaunchDaemon (CEO).
-1. **Vừa xong (sửa lỗi giao diện điện thoại, chưa push, KHÔNG thuộc hạng mục PLAN nào nên không tick):** (a) hộp thoại `.hop-thoai` z-index 20→70 (thanh tab dưới z=30 từng ĐÈ đáy hộp, che nút Lưu) · (b) hộp chi tiết việc trên ≤700px cuộn được cả khối, khung nhập dính đáy (`cong-viec.css`) · (c) khung đáy chi tiết việc = 2 NÚT CÙNG HÀNG "Lưu tiến độ | Báo hoàn thành" (`khungTienDo`), Chủ tịch/Phó "Xác nhận | Trả lại" (`khungXacNhan`) trong `trang-a.mjs`; ô ghi chú dùng chung (báo hoàn thành gửi ghi chú làm bằng chứng; trả lại bắt buộc có lý do), bỏ `window.prompt` ở đây · (d) hộp "Công việc ngày…" (lịch) tự MỞ LẠI đúng ngày với số liệu mới sau khi lưu/báo/xác nhận (`lamMoiNgay` + `st.moNgay` trong `trang-cv.mjs`). Thêm test canh z-index hộp > menu. **Chưa kiểm trên điện thoại thật.**
-2. **Đang dở:** icon 3D bằng GPM/ChatGPT · 8.6 · 8.7 · 9.9 (chờ CEO, ADR-005) · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · đo 360/390 px thanh tab dưới + khối Sinh nhật + khung 2 nút mới. Còn `window.confirm` ở `trang-ns.mjs` (xóa nhân sự) và `trang-gf.mjs` (bỏ đề xuất) — chưa đồng nhất theo kiểu hộp riêng.
-3. **Chặn NGƯỜI/NGOÀI:** CEO bấm thử GĐ 10–12 + 11.5 + 4 sửa lỗi ở mục 1 trên chutich.agentceo.vn (Cmd+Shift+R) · máy chủ thật phục vụ file tĩnh mới ngay, nhưng code `app/`/`modules/` đổi thì phải kickstart (mỗi phiên xin lại) · token Telegram từng người · email 5 tài khoản (8.7) · CEO chốt 9.4/9.9 · dữ liệu thật của Phường.
-4. **Đã đo, đừng đo lại:** Claude nền đọc 1 công văn PDF ~10 giây, 7/7 việc đúng; cổng Chính phủ/Nhân Dân/Đà Nẵng/phường KHÔNG có RSS; Google News RSS ~50 bài/90 ngày; DuckDuckGo/Bing/FB/API Meta không dùng được; Gemini trong GPM sai tài khoản → ChatGPT.
-5. **Cạm bẫy:** (a) **1 test ĐỎ không do phiên này: "hỏi–đáp: có nguồn; không có căn cứ…" (`node --test tests/` = 136/137)** — test đọc vault thật `BO_NAO/huong-tra`; sửa bằng chọn chủ đề lạ, đừng xóa. (b) **`cv-tab`/`cv-tabs` là lớp CÓ SẴN của tab trang Công việc — đừng đặt tên lớp mới trùng** (phiên này suýt vỡ giao diện). (c) hộp thoại mới phải nằm TRÊN `.menu` (z-index) — test canh. (d) mẫu tin Zalo `config/loi-chuc.json` đọc lúc khởi động → sửa xong phải kickstart. (e) test/lệnh thử không đặt `KHONG_GHI_BO_NAO=1` sẽ ghi vào vault thật. (f) `rm -rf`, kickstart máy chủ thật bị chặn tự động. (g) `npm run seed:lam-lai` xóa DB thật. (h) nhiều phiên cùng repo: stage theo đường dẫn. (i) KHÔNG đăng nhập FB/GPM để cào. (j) `npm run plan:tien-do` không tồn tại ở dự án này.
-6. **Lệnh:** `node --test tests/` · `npm run check` · web thật: `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940) · sáng 23/12 xem `data/giam-sat.log`, `data/sinh-nhat.log` (lịch 4:10), `data/tin-ngay/nhat-ky.log` (9.2), báo cáo tuần thứ 5 (`data/lich-nen.json`).
+1. **Vừa xong:** (a) tra cứu + tải văn bản pháp luật cho Chủ tịch phường (73 đầu văn bản, 68 có tệp chính, 121 tệp) vào `OUTPUT/CHUNG/van-ban-phap-luat/{quoc-gia,da-nang}/` + `OUTPUT/huong-tra/van-ban-phap-luat/` (gitignore, KHÔNG thuộc hạng mục PLAN). **Chưa nạp bộ não.** (b) đã push `e63d514`: máy chủ dự phòng khi chưa đăng nhập (đã cài, CHƯA nghiệm thu — `docs/sop/KHOI-DONG-LAI-MAY.md`).
+2. **Đang dở:** (a) văn bản pháp luật — chờ CEO quyết 3 việc trong `OUTPUT/huong-tra/van-ban-phap-luat/BAO-CAO-PHUONG-AN-BO-NAO.md` mục 5 (đợt 1: 38 văn bản, 33 tách đủ Điều; đổi sang 1 Điều = 1 ghi chú + nâng xếp hạng tìm; bố cục 3 tầng). Danh mục: `DANH-MUC-VAN-BAN.csv`. (b) **phiên Claude khác đang làm GĐ 13/14** (`modules/bo-nao/`, `modules/core/mau/`, PLAN.md chưa commit) — đừng gom. (c) cũ: icon 3D · 8.6 · 8.7 · 9.9 · 0.1c · 0.1e · 0.2 · 0.3 · 1.3 · 2.2 · 3.2 · 5.1 · đo 360/390 px; còn `window.confirm` ở `trang-ns.mjs`, `trang-gf.mjs`.
+3. **Chặn NGƯỜI/NGOÀI:** 3 quyết định ở mục 2a · nghiệm thu GĐ 10–14 trên web thật · khởi động lại không đăng nhập để nghiệm thu máy chủ dự phòng · token Telegram · email tài khoản (8.7) · chốt 9.4/9.9 · dữ liệu thật của Phường.
+4. **Đã đo, đừng đo lại:** thử 10 câu hỏi (đúng văn bản đầu / top 5): 1 văn bản = 1 ghi chú 1/10, 4/10; tách theo Điều 4/10, 7/10; thêm xếp hạng BM25 (mô phỏng) 7/10, 10/10. Bản quét của Chính phủ/Đảng OCR được bằng Vision `vi-VT` tại chỗ. Claude nền đọc 1 PDF ~10 giây; cổng nhà nước không có RSS; Google News RSS ~50 bài/90 ngày.
+5. **Cạm bẫy:** (a) **NĐ 129, 128, 120/2025 + QĐ 91/2026 Đà Nẵng hết hạn 01/3/2027; Luật NSNN 59/2026 hiệu lực 01/01/2027 (chưa có văn bản gốc).** (b) macOS không phân biệt hoa/thường: tạo `BO_NAO/chung/tinh-tp/...` sẽ lọt vào `BO_NAO/CHUNG` → phường nào cũng đọc; phải chuyển 3 tầng trước. (c) PDF luật có chữ Unicode tách dấu + số chú thích trước "Điều" → chuẩn hóa NFKC, kiểm dãy Điều liên tục; docx Công báo đọc bằng `unzip -p f 'word*document.xml'`. (d) `cv-tab`/`cv-tabs` là lớp có sẵn; hộp thoại phải trên `.menu`. (e) lệnh thử đặt `KHONG_GHI_BO_NAO=1`; `seed:lam-lai` xóa DB thật; mẫu `config/loi-chuc.json` sửa xong phải kickstart. (f) không đăng nhập FB/GPM để cào. (g) không có `npm run plan:tien-do`.
+6. **Lệnh:** `npm run check` · `launchctl kickstart -k gui/$(id -u)/vn.satarobo.lanh-dao-server` (cổng 3940) · xem `data/giam-sat.log`, `data/du-phong.log`.
 
-## TRẠNG THÁI (cập nhật 18/12/2026)
+## TRẠNG THÁI (cập nhật 25/12/2026)
 
-### ĐÃ XONG
+**Đã xong:** bộ khung dự án · cô lập bộ não theo cây 3 cấp (ADR-002/004) · thương hiệu + giao diện điện thoại · web thật chutich.agentceo.vn (cổng 3940, giám sát 60 giây) · các giai đoạn đã tick trong `PLAN/PLAN.md` (48/65 ô ngày 25/12).
 
-- Khởi tạo bộ khung dự án (skill `khoi-tao-du-an`): CLAUDE.md, PLAN/PLAN.md, `.claude/`,
-  docs/, config/, `scripts/check-structure.mjs` — `node scripts/check-structure.mjs` xanh.
-- Bộ não Obsidian cô lập THEO ĐƠN VỊ + vault CHUNG (17/12, ADR-002 thay một phần ADR-001): khuôn `_MAU`/`_MAU_CHUNG`, vault `huong-tra` (Phường Hương Trà) + `CHUNG`, `scripts/tao-don-vi.mjs`, `scripts/kiem-tra-co-lap-nao.mjs` (test dương + âm xanh), rule `co-lap-bo-nao`.
-- Điều khiển GPM vẽ ảnh qua ChatGPT (CEO duyệt rule 17/12): `config/gpm.json`, `scripts/gpm/`, `.claude/rules/gpm-dieu-khien.md`.
-- Bộ nhận diện "Trợ lý Điều hành" (CEO chốt hướng A chàm–ngọc, không mascot): `config/thuong-hieu.json`, logo SVG/PNG `UI/nhan-dien/logo/`, `scripts/sinh-token-ui.mjs`→`UI/tokens.css`, rule `thuong-hieu.md` + `giao-dien.md`, trang xem `UI/nhan-dien/bo-nhan-dien.html`, mockup `UI/mockup/{hom-nay,admin-khoi-tao}.html` (dữ liệu mẫu).
-- Bản chạy thử local Gói A–C + họp + đề xuất quyết định + hỏi–đáp + báo cáo điều hành (17/12): `modules/{core,cong-viec,van-ban,chi-tieu,bao-cao,cuoc-hop,phan-tich}`, `app/` (máy chủ, giao diện, bot, seed), `tests/` 29 test xanh, `scripts/kiem-ranh-gioi-module.mjs`, cổng độ mật chặn mật nhà nước, ẩn danh hóa trước AI, kiểm đối chiếu 6 loại lỗi có nguồn.
-- Lộ trình chuyển vào thư mục `PLAN/` (PLAN/PLAN.md).
-- GĐ 7 (18/12, PLAN 7.1–7.10): cây phạm vi 3 cấp (ADR-004) + bộ não 3 tầng + bảng tin chính sách (3 phạm vi × 3 mốc, ảnh thật/AI, quét hằng ngày 5:30, tự dọn > 30 ngày) + nạp bộ não (chat/giọng nói/tệp/link/Drive 4:00) + giao diện điện thoại/3D. Đã commit `5303bf2`, đã push.
-- `INPUT/`, `OUTPUT/` + symlink `~/TRUYEN_DATA/LANH_DAO_PHUONG_XA/{INPUT,OUTPUT}` (mẫu AGENT_CEO); dữ liệu thật gitignore.
+**Đang dở:** GĐ 13–14 (hỏi–đáp bộ não, mẫu tài liệu) · kho văn bản chung cho bộ não (chờ duyệt) · bot Telegram thật (1.3) · đo trên văn bản/mẫu báo cáo thật (2.2, 3.2) · 5.1.
 
-### ĐANG DỞ
-
-- Bản CHẠY THỬ LOCAL đã có (CEO ủy quyền 17/12/2026): chạy `npm run seed:lam-lai && npm start` → http://127.0.0.1:3939 (đăng nhập demo chọn tài khoản MẪU). Code ở `app/` + `modules/`, test `npm test` (29 test), kiểm `npm run check`. Dữ liệu trong `data/` (gitignore) là DỮ LIỆU GIẢ có lỗi cài sẵn.
-- Đăng nhập: có đăng nhập THẬT tên + mật khẩu (scrypt, khoá 60s sau 5 lần sai) + đăng nhập demo; tài khoản tạo bằng `scripts/tao-tai-khoan.mjs`; vẫn chỉ 127.0.0.1, chưa đổi mật khẩu/HTTPS.
-- Chưa làm / dở (xem PLAN/PLAN.md): 1.3 bot Telegram thật (thiếu token) · 2.2 đo độ chính xác trích xuất trên văn bản thật · 3.2 thử mẫu báo cáo thật · 5.1 kiểm thẩm quyền/thể thức + công cụ nạp/quét CHUNG (0.1e) · xuất .docx đúng mẫu Phường · xác thực thật (hiện là đăng nhập demo, chỉ 127.0.0.1) · AI ngoài (chưa gọi; trích xuất theo luật).
-
-### BƯỚC TIẾP THEO (theo thứ tự)
-
-1. Nghiệm thu 7.6/7.7 (xem bàn giao mục 3) rồi xử lý máy canh ranh giới đang đỏ (bo-nao ghi `cfg_cai_dat`).
-2. CEO góp ý giao diện mới; nạp thật (CEO/Phường): phòng/ban + chỉ tiêu năm + mẫu báo cáo + văn bản chỉ đạo không mật → đo lại 2.2 và 3.2.
-3. Token bot Telegram các lãnh đạo còn lại + Telegram ID → hoàn tất 1.3; chuyển vault thật sang bố cục 3 tầng khi CEO chốt (hiện bố cục cũ vẫn dùng được).
-4. Chốt 4 điểm ADR-003 cho bản thật (CSDL, hosting, nhà cung cấp AI, Zalo) + xác thực thật; cân nhắc chuyển repo GitHub sang Private.
+**Bước tiếp theo:** (1) CEO trả lời 3 quyết định bộ não → viết công cụ nạp kho chung (tách Điều/khoản) + nâng xếp hạng, thử lại 10 câu trước khi nạp thật. (2) Lấy văn bản Luật NSNN 59/2026 và các văn bản còn thiếu. (3) Nghiệm thu GĐ 13–14 + máy chủ dự phòng.
 
 ### CHỜ NGOÀI (thiếu key/env/dịch vụ — ghi vào đây rồi làm tiếp, đừng dừng)
 
