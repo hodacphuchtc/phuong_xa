@@ -2,11 +2,12 @@
 // Đường hầm Cloudflare chạy bằng root (tự bật lại qua KeepAlive) — ở đây chỉ ghi nhật ký nếu cổng công khai lỗi.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const CONG = process.env.CONG || "3940";
 const NHAN = "vn.satarobo.lanh-dao-server";
-const LOG = new URL("../data/giam-sat.log", import.meta.url).pathname;
-mkdirSync(new URL("../data/", import.meta.url).pathname, { recursive: true });
+const LOG = fileURLToPath(new URL("../data/giam-sat.log", import.meta.url));
+mkdirSync(fileURLToPath(new URL("../data/", import.meta.url)), { recursive: true });
 const ghi = (s) => appendFileSync(LOG, `${new Date().toISOString()} ${s}\n`);
 
 async function song(url) {
